@@ -81,15 +81,16 @@ final class Bloque3UITests: XCTestCase {
 
     // MARK: Encuestas (3-D)
 
-    func testLaEncuestaSeAbreYEnviarEmpiezaApagado() {
+    func testLaEncuestaSeAbreConSuLineaAnonimaYSuBotonDeEnviar() {
         launch("81_encuesta", readyId: "encuesta")
-        // El botón está al final de la lista: se baja hasta que sale.
+        // La línea anónima va arriba (la lista no pinta lo que se sale por arriba): se mira antes de bajar.
+        XCTAssertTrue(any("Tus respuestas no van unidas a tu cuenta").exists, "La línea anónima, también al responder")
+        captura("81_encuesta")
+        // El botón está al final de la lista: se baja hasta que sale. El escenario 81 es «a medias», así que puede estar
+        // encendido; que se apague sin las obligatorias lo comprueba el test de Android (`EncuestasUiTest`).
         let enviar = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Enviar")).firstMatch
         for _ in 0..<5 where !enviar.exists { app.swipeUp() }
         XCTAssertTrue(enviar.waitForExistence(timeout: 10), "Hay botón de enviar")
-        XCTAssertFalse(enviar.isEnabled, "Enviar está apagado sin las obligatorias")
-        XCTAssertTrue(any("Tus respuestas no van unidas a tu cuenta").exists, "La línea anónima, también al responder")
-        captura("81_encuesta")
     }
 
     func testLasGraciasDanLosPulsosYVuelven() {

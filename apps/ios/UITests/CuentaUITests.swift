@@ -254,6 +254,8 @@ final class CuentaUITests: XCTestCase {
     /// Pulsos (3-A): el historial con su texto por motivo, el signo de cada cantidad y «Qué son los pulsos».
     func testPulsosHistorial() {
         launch("72_pulsos", ready: "Movimientos")
+        // Para ver qué expone el historial a VoiceOver si falla la búsqueda de abajo (CI 47162016435 y 47181532724).
+        try? app.debugDescription.write(to: Self.out.appendingPathComponent("pulsos-historial-arbol.txt"), atomically: true, encoding: .utf8)
         for t in ["Código de fundador", "Encuesta respondida", "Gastados en la tienda", "+500", "\u{2212}300"] {
             XCTAssertTrue(any(t).waitForExistence(timeout: 10), "En el historial falta «\(t)»")
         }
