@@ -25,6 +25,21 @@ final class CuentaUITests: XCTestCase {
     private func bajarHasta(_ e: XCUIElement) {
         for _ in 0..<6 where !e.exists || !e.isHittable { app.swipeUp() }
     }
+    /// Toca una fila y espera la pantalla que abre. Tras `swipeUp` la lista sigue con la inercia y un toque en ese
+    /// momento sólo la frena (no abre nada): eso hacía fallar `testTengoUnCodigo` en la CI 46057164770. Se espera a
+    /// que la fila esté quieta y, si la pantalla no sale, se toca otra vez (la primera vez sólo pudo frenar la lista).
+    private func abrir(_ fila: XCUIElement, espera pantalla: XCUIElement) {
+        XCTAssertTrue(fila.waitForExistence(timeout: 5))
+        var antes = fila.frame
+        for _ in 0..<10 {
+            Thread.sleep(forTimeInterval: 0.25)
+            let ahora = fila.frame
+            if ahora == antes && fila.isHittable { break }
+            antes = ahora
+        }
+        fila.tap()
+        if !pantalla.waitForExistence(timeout: 5) { fila.tap() }
+    }
     private func shot(_ name: String) {
         try? XCUIScreen.main.screenshot().pngRepresentation
             .write(to: Self.out.appendingPathComponent("\(self.name.filter { $0.isLetter || $0.isNumber })-\(name).png"))
@@ -248,7 +263,7 @@ final class CuentaUITests: XCTestCase {
         launch("67_cuenta_conectada", ready: "Tus dispositivos") // desde Cuenta: así se va por NavCuenta de verdad
         let pulsos = id("filaPulsos")
         bajarHasta(pulsos)
-        pulsos.tap()
+        abrir(pulsos, espera: titulo("Pulsos"))
         XCTAssertTrue(titulo("Pulsos").waitForExistence(timeout: 5))
         let fila = id("filaTengoCodigo")
         XCTAssertTrue(fila.waitForExistence(timeout: 5), "Pulsos ofrece «Tengo un código»")
@@ -329,7 +344,7 @@ final class CuentaUITests: XCTestCase {
         aviso.buttons["Cerrar sesión"].tap()
         XCTAssertTrue(any("Tu música en todos tus dispositivos").waitForExistence(timeout: 10), "Vuelve a Cuenta, ya sin cuenta")
         XCTAssertTrue(titulo("Cuenta").exists)
-        XCTAssertTrue(any("Has cerrado sesión").waitForExistence(timeout: 3), "Dice que la biblioteca sigue aquí") // el aviso dura 3 s: esperarlo, no mirarlo una vez
+        XCTAssertTrue(any("Has cerrado sesión").waitForExistence(timeout: 10), "Dice que la biblioteca sigue aquí") // en el modo de capturas el aviso dura 15 s (3 s de verdad): el simulador de la CI llegaba tarde
         shot("sesion-cerrada")
         app.terminate()
         launch("70b_cuenta_cerrar_sesion_unico", ready: "Cerrar sesión en este dispositivo")

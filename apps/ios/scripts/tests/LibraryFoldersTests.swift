@@ -9,13 +9,7 @@ func igual<T: Equatable>(_ a: T, _ b: T, _ que: String) {
 }
 func cierto(_ c: Bool, _ que: String) { if !c { fallos += 1; print("❌ \(que)") } }
 
-// `Song` vive en Client.swift, que no compila en Linux: aquí, el mismo struct (mismas claves).
-struct Song: Identifiable, Hashable, Codable {
-    let id: String
-    let title: String
-    let artist: String
-    let thumbnail: URL?
-}
+// `Song` es la de verdad (LibraryModel.swift, 3-E).
 
 let dir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "../../shared/library")
 func datos(_ nombre: String) -> Data { try! Data(contentsOf: dir.appendingPathComponent(nombre)) }
@@ -290,18 +284,28 @@ cierto(PlaylistFolders.canMoveIntoNew(f002, folders: fs), "Pierna (2 niveles) ca
 cierto(PlaylistFolders.canMoveIntoNew(viajes, folders: fs), "Viajes (1 nivel) cabe en una carpeta nueva")
 
 // MARK: Ordenar «Tu música» con las flechas o el asa (mismos casos que MusicOrderTest.kt)
-let todos = MusicOrder.defaults // playlists, downloads, favorites, albums, songs, artists, recents, stats
+let todos = MusicOrder.defaults // playlists, downloads, local, favorites, albums, songs, artists, recents, stats
 let vistos = todos.filter { $0 != "downloads" && $0 != "favorites" }
 igual(MusicOrder.moved("playlists", by: 1, visible: vistos, all: todos),
-      ["albums", "downloads", "favorites", "playlists", "songs", "artists", "recents", "stats"],
-      "Tu música: bajar Playlists la deja detrás de Tus álbumes; Descargadas y Favoritos (que no se ven) no se mueven")
+      ["local", "downloads", "playlists", "favorites", "albums", "songs", "artists", "recents", "stats"],
+      "Tu música: bajar Playlists la deja detrás de Música propia; Descargadas y Favoritos (que no se ven) no se mueven")
 igual(MusicOrder.moved("playlists", by: -1, visible: vistos, all: todos), todos, "Tu música: la primera no sube")
 igual(MusicOrder.moved("stats", by: 1, visible: vistos, all: todos), todos, "Tu música: la última no baja")
 igual(MusicOrder.moved("downloads", by: 1, visible: vistos, all: todos), todos, "Tu música: lo que no se ve no se mueve")
 igual(MusicOrder.moved("stats", by: -3, visible: todos, all: todos).suffix(3).map { $0 }, ["artists", "stats", "recents"],
       "Tu música: un paso cada vez, aunque se pida más")
 igual(MusicOrder.decode(MusicOrder.moved("songs", by: -1, visible: todos, all: todos).joined(separator: ",")),
-      ["playlists", "downloads", "favorites", "songs", "albums", "artists", "recents", "stats"], "Tu música: se guarda y se lee igual")
+      ["playlists", "downloads", "local", "favorites", "songs", "albums", "artists", "recents", "stats"], "Tu música: se guarda y se lee igual")
+igual(MusicOrder.merged(todos, visible: ["albums", "playlists", "local", "songs", "artists", "recents", "stats"]),
+      ["albums", "downloads", "playlists", "favorites", "local", "songs", "artists", "recents", "stats"],
+      "Tu música: al soltar, los que no se ven conservan su sitio")
+// 3-E: «local» entra en su sitio de fábrica; lo que no se conoce se conserva en su sitio (MusicOrderTest.carpetaNuevaEnSuSitio).
+igual(MusicOrder.decode("songs,albums,downloads,favorites,artists,recents,stats").first, "playlists", "Tu música: Playlists arriba")
+igual(Array(MusicOrder.decode("songs,albums,downloads,favorites,artists,recents,stats").prefix(4)), ["playlists", "songs", "local", "albums"],
+      "Tu música: «local» en su sitio de fábrica")
+igual(MusicOrder.decode(nil), MusicOrder.defaults, "Tu música: sin orden, el de fábrica")
+igual(MusicOrder.decode("raro,otro"), MusicOrder.defaults, "Tu música: sólo desconocidos, el de fábrica")
+cierto(MusicOrder.decode("playlists,amigos,songs").contains("amigos"), "Tu música: un apartado de una versión nueva se conserva")
 
 // MARK: Una carpeta con el mismo id que una playlist o que «downloads» (copia hecha a mano): sin claves repetidas
 let mismo = "0000000A-0000-0000-0000-00000000D001"

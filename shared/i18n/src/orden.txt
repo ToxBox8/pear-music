@@ -1581,3 +1581,217 @@ Ver más
 pulso
 pulsos
 {0} pulsos
+Ahora tienes {0} pulsos. Gracias por estar desde el principio.
+Canjea tu código de fundador
+Canjeando…
+Canjear
+Da igual mayúsculas, espacios o guiones.
+Ese código no existe. Revisa que esté bien escrito
+Ese código ya ha caducado
+Ese código ya lo ha usado otra cuenta
+Lo lucirás en tu perfil cuando llegue.
+Lo que tienes
+Marco Fundador
+Revisa el código: algún carácter no cuadra
+Te lo damos por Instagram al mandarnos la palabra del canal de WhatsApp. Vale una vez por cuenta: 500 pulsos y el marco Fundador.
+Tengo un código
+Tu código de fundador
+Ya canjeaste un código de fundador en esta cuenta
+{0} pulsos más
+¡Ya eres fundador!
+Ajustes y tu cuenta
+Créala gratis y sin contraseña: tu música viaja cifrada entre tus dispositivos y ganas pulsos.
+Dispositivos, sincronización y seguridad
+El nombre de la cuenta es para ti: va cifrado y lo ven tus dispositivos. Al crear un Jam se propone como tu nombre, y puedes cambiarlo. No es un nombre de usuario: nadie te puede buscar por él.
+En Inicio, tu círculo
+En Inicio, ⋯ › Cuenta
+En Inicio, ⋯ › Pulsos
+En el dispositivo nuevo, abre Inicio › ⋯ › Cuenta › Entrar con otro dispositivo y apunta la cámara a su código.
+En tu otro dispositivo, abre Inicio › ⋯ › Cuenta › Añadir un dispositivo y escanea este código.
+En ⋯ están Ajustes (tema, reproductor, widgets, tus datos y ayuda), tu cuenta opcional y tus pulsos.
+Fundador
+Lo verán quienes se unan.
+Movimientos y qué son
+Ponle nombre en Cuenta › Seguridad y cuenta.
+Tu cuenta
+Tu perfil
+Tu perfil va con tu cuenta
+Ya tengo cuenta
+cuenta correo nube sincronizar copia cifrada clave recuperación iniciar sesión dispositivos cerrar sesión
+perfil nombre fundador
+pulsos saldo código fundador marco puntos
++{0} pulsos · hasta el {1}
+1: {0} · 5: {1}
+Ahora tienes {0} pulsos.
+Con una cuenta, respondes encuestas cortas y ganas pulsos. Las respuestas no van unidas a tu cuenta.
+Contesta las preguntas que no dicen «opcional» para enviarla.
+Crea tu cuenta para responderlas
+Cuando haya una nueva, saldrá aquí.
+Elige hasta {0}.
+Elige todas las que quieras.
+Encuesta
+Encuestas
+Enviando…
+Enviar · +{0} pulsos
+Escribe aquí
+Esta encuesta ya está cerrada
+Esta encuesta ya no está
+Hecha. ¡Gracias!
+No hay encuestas ahora
+No pongas tu nombre ni datos personales. {0} de {1}.
+Puede que ya la hayas hecho o que se haya cerrado.
+Responde y gana {0} pulsos.
+Tus respuestas no van unidas a tu cuenta: se guardan aparte, sin tu nombre ni tu dispositivo.
+Volver a Pulsos
+Ya respondiste esta encuesta
+{0} (opcional)
+¡Gracias por responder!
+Sólo se responde una vez por cuenta. ¡Gracias!
+ Una canción propia no viaja en el QR.
+ {0} canciones propias no viajan en el QR.
+Archivo sin nombre
+Artista desconocido
+Añade canciones que ya tengas en el dispositivo: mp3, m4a, flac, ogg, opus o wav.
+Añadida al Jam
+Añadida al Jam. Una canción propia no se ha añadido.
+Añadida al Jam. {0} canciones propias no se han añadido.
+Añadiendo tu canción…
+Añadiendo {0} de {1}…
+Añadir el archivo…
+Añadir música propia
+Aún no hay ninguna en este dispositivo.
+Borrar el archivo
+Borrar el archivo de este dispositivo
+Buscar en YouTube
+El archivo está dañado o no se puede leer.
+En tus otros dispositivos
+Este formato no se puede escuchar en este dispositivo.
+Está protegido con DRM y no se puede escuchar fuera de su tienda.
+Liberas espacio. La canción se queda en tus playlists como «No está en este dispositivo».
+Los archivos que has añadido, copiados dentro de Jiyu Pulse. Sólo están en este dispositivo.
+Mantén para borrar la música propia
+Música propia
+No está en este dispositivo
+No hay espacio suficiente
+No queda espacio en el dispositivo.
+No se ha duplicado nada.
+No se ha podido añadir
+No se han podido añadir
+No se han podido añadir:
+Para añadir lo que has elegido hacen falta unos {0} libres y quedan {1}. Libera espacio y vuelve a intentarlo.
+Plegar «En tus otros dispositivos»
+Quitar de la biblioteca
+Sale de Música propia, de tus playlists y de favoritos, en todos tus dispositivos. El archivo de este dispositivo también se borra.
+Se borran sólo de este dispositivo. Las canciones se quedan en tu biblioteca y en tus playlists como «No está en este dispositivo».
+Se copia dentro de Jiyu Pulse. Nunca sale de tus dispositivos.
+Si quieres, puedes borrar el original para ahorrar espacio.
+Si quieres, puedes borrar los originales para ahorrar espacio.
+Sin título
+Sólo tiene música propia, y eso no viaja en un QR.
+Una ya estaba.
+Ver
+Ver «En tus otros dispositivos»
+Y {0} más.
+Ya estaba en Jiyu Pulse
+Ya estaban en Jiyu Pulse
+Ya está en Jiyu Pulse
+Ya están en Jiyu Pulse
+{0} GB
+{0} MB
+{0} ya estaban.
+«{0}» es un archivo de otro de tus dispositivos. Puedes buscarla en YouTube o añadir aquí el mismo archivo.
+«{0}»: {1}
+¿Borrar el archivo de este dispositivo?
+¿Quitar «{0}» de la biblioteca?
+1 escucha este mes
+Abre la playlist en Apple Music.
+Abre la playlist en Spotify y toca ⋯ › Compartir › Copiar enlace.
+Abre la playlist o el álbum en YouTube Music (o en YouTube).
+Abre la playlist o el álbum → Compartir → Copiar enlace. Pública u oculta.
+Abre la playlist → ⋯ → Compartir → Copiar enlace. Llegan hasta unas 100 canciones.
+Abre la playlist → ⋯ → Compartir → Copiar enlace. Tiene que ser pública.
+Aquí, en «Desde Spotify», toca «Elegir el archivo de Exportify» y elige ese archivo.
+Aquí, toca «Copia de SimpMusic» y elige ese archivo.
+Aquí, toca «Importar copia» y elige ese archivo. Se añade lo que no tengas y no se borra nada.
+Arrastra las playlists para colocarlas donde quieras.
+Busca la playlist y toca «Export»: se guarda un archivo .csv en Descargas.
+Busca tus canciones. Suelen estar en «Audio», «Música» o «Descargas».
+Cambiar portada
+Canción añadida
+Con el enlace de una playlist
+Con el enlace de una playlist o un álbum. Llegan exactas.
+Con el enlace o con un archivo de Exportify
+Cuando acabe, puedes borrar los originales si quieres ahorrar espacio.
+Cómo se hace
+Cómo se hace: {0}
+Desde Apple Music
+Desde Spotify
+Desde YouTube Music
+Elegir el archivo de Exportify
+Elegir una foto
+En Inicio, tu círculo › Tu perfil
+En SimpMusic, ve a Ajustes › Copia de seguridad y haz una copia. Se guarda un archivo .backup.
+En el otro móvil, abre Biblioteca › + › Importar música › «Exportar copia». Se guarda un archivo library.json.
+Enlace de Apple Music
+Enlace de Spotify
+Enlace de YouTube Music
+Es el mismo archivo que ya está en Música propia. No se ha duplicado.
+Es una mezcla automática y cambia cada vez. Guarda las canciones en una playlist tuya y copia su enlace.
+Esa lista es privada: sólo se puede ver con tu cuenta. Hazla pública u oculta y copia el enlace otra vez.
+Ese enlace no es de YouTube Music. Copia el de una playlist o un álbum (Compartir › Copiar enlace).
+Está en Tu música › Música propia. Si quieres, puedes borrar el original para ahorrar espacio.
+Están en Tu música › Música propia. Si quieres, puedes borrar los originales para ahorrar espacio.
+Guarda tu biblioteca en un library.json
+Hacerlo ahora
+Importar música
+Las playlists vuelven a ordenarse por recientes y Buscar a Inicio. No se borra ninguna playlist.
+Marca las playlists que quieras traer y toca «Importar».
+Música de este dispositivo
+No hace falta iniciar sesión, pero la lista tiene que ser pública u oculta: las privadas no se pueden leer.
+No hemos podido leer canciones de ese enlace. Comprueba que la lista es pública u oculta, no privada.
+No se ha podido usar esa foto
+No se pudo leer el enlace. Comprueba tu conexión y vuelve a intentarlo.
+Otras
+Para elegir varias, mantén pulsada una y después toca las demás.
+Para listas más largas: el archivo .csv de exportify.app trae todas las canciones y las empareja mejor. El ⓘ te dice cómo.
+Playlist de YouTube Music
+Portada de «{0}»
+Prueba con otra imagen (JPEG, PNG o WebP).
+Pásalo a este móvil (por ejemplo, por correo o con tu nube).
+Quitar portada
+Son los mismos archivos que ya están en Música propia. No se ha duplicado nada.
+Sus playlists, exactas
+Sólo se guarda en este dispositivo: no se sincroniza.
+Toca Compartir › Copiar enlace.
+Toca «Importar». Buscamos cada canción en YouTube Music y te enseñamos las dudosas antes de guardar.
+Toca «Música de este dispositivo». Se abre el selector de archivos de tu móvil.
+Toca «Seleccionar» o «Abrir». Jiyu Pulse hace una copia de cada una.
+Toca ⋯ (los tres puntos) › Compartir › Copiar enlace.
+Tus archivos de audio. Mantén pulsada una para elegir varias.
+Tus archivos se copian dentro de Jiyu Pulse y nunca salen de tus dispositivos.
+Un library.json de Jiyu Pulse, sin borrar nada
+Una ya la tenías: no se ha duplicado.
+Vuelve aquí, toca «Desde Apple Music» y después «Pegar».
+Vuelve aquí, toca «Desde Spotify», «Pegar» e «Importar». Así llegan unas 100 canciones como mucho.
+Vuelve aquí, toca «Desde YouTube Music», «Pegar» e «Importar».
+Ya la tenías
+Ya las tenías
+estadísticas escuchas más escuchado mes año resumen
+perfil nombre fundador estadísticas
+{0} canciones añadidas
+{0} canciones, iguales que en YouTube Music. Ya está en tu Biblioteca; no se ha descargado nada.
+{0} escuchas este mes
+{0} ya las tenías: no se han duplicado.
+¿Es más larga? En el navegador, entra en exportify.app y toca «Get started» para entrar con tu cuenta de Spotify.
+Álbum de YouTube Music
+Se guarda una al día y se dejan las {0} últimas. Para recuperarla: Biblioteca › + › Importar música › Importar copia.
+Apple y Apple Music son marcas de Apple Inc., registradas en EE. UU. y en otros países. Spotify es una marca de Spotify AB. YouTube Music es una marca de Google LLC. Jiyu Pulse no está afiliada a ninguna de ellas.
+Marcas
+38 de 40 canciones. Ya está en tu Biblioteca; no se ha descargado nada (usa «Descargar todo» si la quieres sin conexión). Las 2 que faltan quedan en la playlist, en «Sin añadir», para buscarlas otra vez.
+Añade canciones que ya tengas en el dispositivo: mp3, m4a, flac o wav.
+En ⋯ están Ajustes (tema, reproductor, tus datos y ayuda), tu cuenta opcional y tus pulsos.
+Ese enlace es de una mezcla (Mix): YouTube Music la hace para ti y no se puede importar. Copia el de una playlist o un álbum.
+No se puede escuchar en iPhone
+Para elegir varias, toca «Seleccionar» y después toca las que quieras.
+Tus archivos de audio. Toca «Seleccionar» para elegir varias.
+«Verano 2026» importada

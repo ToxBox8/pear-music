@@ -1,8 +1,86 @@
 import Foundation
 
-// Modelo de la biblioteca (library.json, docs/LIBRARY_FORMAT.md). Sólo Foundation: se prueba en Linux con
-// scripts/test-linux.sh. La persistencia y la interfaz siguen en Store.swift. Mismo formato y reglas que
-// data/Library.kt y data/PlaylistFolders.kt en Android.
+// Modelo de la biblioteca (library.json, docs/LIBRARY_FORMAT.md). Sólo Foundation (con JsonValor.swift): se prueba en
+// Linux con scripts/test-linux.sh. La persistencia y la interfaz siguen en Store.swift. Mismo formato y reglas que
+// data/Library.kt, data/Song.kt y data/PlaylistFolders.kt en Android. Lo que no se conoce se conserva en cada nivel
+// (`extra`, 3-E).
+
+/// Canción o vídeo de YouTube Music. Música propia (3-E): el `id` es `local:<huella>` (`MusicaPropia.huella`) y
+/// `local` lleva lo de sus etiquetas. `extra`: lo que esta versión no conoce, tal cual. Igual que `Song` de Android.
+struct Song: Identifiable, Hashable, Codable {
+    let id: String          // videoId, o local:<huella>
+    let title: String
+    let artist: String
+    let thumbnail: URL?
+    var local: LocalInfo? = nil
+    var extra: [String: JV]? = nil
+
+    static let prefijoLocal = "local:"
+    /// Una canción de un archivo propio del usuario (3-E): YouTube no la conoce.
+    var isLocal: Bool { id.hasPrefix(Song.prefijoLocal) }
+
+    private static let conocidas: Set<String> = ["id", "title", "artist", "thumbnail"]
+
+    /// Sólo el `id` es obligatorio; sin título o artista quedan vacíos, y una carátula que no es una dirección es como si
+    /// no estuviera. Un `local` que no es un objeto no se entiende, pero se conserva (con lo demás que no se conoce).
+    /// Igual que `Song.fromJson` en Android.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: ClaveJSON.self)
+        id = try c.decode(String.self, forKey: ClaveJSON("id"))
+        func text(_ k: String) -> String? { (try? c.decodeIfPresent(String.self, forKey: ClaveJSON(k))) ?? nil }
+        title = text("title") ?? ""
+        artist = text("artist") ?? ""
+        thumbnail = text("thumbnail").flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : URL(string: $0) }
+        local = (try? c.decodeIfPresent(LocalInfo.self, forKey: ClaveJSON("local"))) ?? nil
+        extra = JsonExtra.de(decoder, conocidas: local != nil ? Song.conocidas.union(["local"]) : Song.conocidas)
+    }
+
+    init(id: String, title: String, artist: String, thumbnail: URL?, local: LocalInfo? = nil, extra: [String: JV]? = nil) {
+        self.id = id; self.title = title; self.artist = artist; self.thumbnail = thumbnail; self.local = local; self.extra = extra
+    }
+
+    /// Siempre `id`, `title`, `artist` y `thumbnail` (null si no hay, como Android); `local` si lo hay; lo desconocido.
+    func encode(to encoder: Encoder) throws {
+        var w = EscritorJSON(encoder)
+        try w.pon(id, "id"); try w.pon(title, "title"); try w.pon(artist, "artist")
+        try w.ponONulo(thumbnail?.absoluteString, "thumbnail")
+        try w.ponSiHay(local, "local")
+        try w.extra(extra)
+    }
+}
+
+/// Lo que una canción propia trae de sus etiquetas (3-E; docs/LIBRARY_FORMAT.md › «Música propia»): duración en ms,
+/// álbum y formato (`mp3`, `m4a`, `aac`, `flac`, `ogg`, `opus`, `wav`). Todo opcional; un valor de otro tipo, como si no
+/// estuviera, pero se conserva tal cual al guardar (con lo que no se conoce, en `extra`). Igual que `LocalInfo`.
+struct LocalInfo: Hashable, Codable {
+    var dur: Int64? = nil
+    var album: String? = nil
+    var fmt: String? = nil
+    var extra: [String: JV]? = nil
+
+    init(dur: Int64? = nil, album: String? = nil, fmt: String? = nil, extra: [String: JV]? = nil) {
+        self.dur = dur; self.album = album; self.fmt = fmt; self.extra = extra
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: ClaveJSON.self)
+        dur = WholeNumber.decode(c, ClaveJSON("dur")).flatMap { $0 >= 0 ? $0 : nil }
+        album = (try? c.decodeIfPresent(String.self, forKey: ClaveJSON("album"))) ?? nil
+        fmt = (try? c.decodeIfPresent(String.self, forKey: ClaveJSON("fmt"))) ?? nil
+        // Lo que no se ha entendido (también un `dur` de otro tipo) se guarda como estaba.
+        var usadas = Set<String>()
+        if dur != nil { usadas.insert("dur") }
+        if album != nil { usadas.insert("album") }
+        if fmt != nil { usadas.insert("fmt") }
+        extra = JsonExtra.de(decoder, conocidas: usadas)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var w = EscritorJSON(encoder)
+        try w.ponSiHay(dur, "dur"); try w.ponSiHay(album, "album"); try w.ponSiHay(fmt, "fmt")
+        try w.extra(extra)
+    }
+}
 
 struct Playlist: Identifiable, Codable {
     var id = UUID()
@@ -16,6 +94,8 @@ struct Playlist: Identifiable, Codable {
     var pinned: Bool?
     /// Carpeta en la que está (3.0, bloque 1). nil = fuera de las carpetas. Los álbumes no van en carpetas.
     var folder: String?
+    /// Lo que esta versión no conoce, tal cual (3-E).
+    var extra: [String: JV]? = nil
 }
 
 extension Playlist {
@@ -34,22 +114,24 @@ extension Playlist {
         album = (try? c.decodeIfPresent(AlbumInfo.self, forKey: .album)) ?? nil
         pinned = (try? c.decodeIfPresent(Bool.self, forKey: .pinned)) ?? nil
         folder = (try? c.decodeIfPresent(String.self, forKey: .folder)) ?? nil
+        extra = JsonExtra.de(decoder, conocidas: ["id", "name", "songs", "icon", "tint", "album", "pinned", "folder"])
     }
+
+    func encode(to encoder: Encoder) throws {
+        var w = EscritorJSON(encoder)
+        try w.pon(id, "id"); try w.pon(name, "name"); try w.pon(songs, "songs")
+        try w.ponSiHay(icon, "icon"); try w.ponSiHay(tint, "tint"); try w.ponSiHay(album, "album")
+        try w.ponSiHay(pinned, "pinned"); try w.ponSiHay(folder, "folder")
+        try w.extra(extra)
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, songs, icon, tint, album, pinned, folder }
 }
 
-/// Una canción de library.json leída como en Android (`Song.fromJson`): sólo el `id` es obligatorio; sin título o
-/// artista quedan vacíos, y una carátula que no es una dirección es como si no estuviera.
+/// Una canción de library.json leída como en Android (`Song.fromJson`; la lectura tolerante está en `Song`).
 struct StoredSong: Decodable {
     let song: Song
-    private enum Keys: String, CodingKey { case id, title, artist, thumbnail }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: Keys.self)
-        let id = try c.decode(String.self, forKey: .id)
-        func text(_ k: Keys) -> String? { (try? c.decodeIfPresent(String.self, forKey: k)) ?? nil }
-        let thumb = text(.thumbnail).flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : URL(string: $0) }
-        song = Song(id: id, title: text(.title) ?? "", artist: text(.artist) ?? "", thumbnail: thumb)
-    }
+    init(from decoder: Decoder) throws { song = try Song(from: decoder) }
 
     /// La lista de `key` sin las canciones que no se pueden leer; nil si la clave falta o no es una lista.
     static func list<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> [Song]? {
@@ -62,6 +144,22 @@ struct AlbumInfo: Codable, Hashable {
     var browseId: String    // "MPREb_…"
     var artist: String?
     var year: String?
+    /// Lo que esta versión no conoce, tal cual (3-E).
+    var extra: [String: JV]? = nil
+
+    private enum CodingKeys: String, CodingKey { case browseId, artist, year }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        browseId = try c.decode(String.self, forKey: .browseId)
+        artist = (try? c.decodeIfPresent(String.self, forKey: .artist)) ?? nil
+        year = (try? c.decodeIfPresent(String.self, forKey: .year)) ?? nil
+        extra = JsonExtra.de(decoder, conocidas: ["browseId", "artist", "year"])
+    }
+    func encode(to encoder: Encoder) throws {
+        var w = EscritorJSON(encoder)
+        try w.pon(browseId, "browseId"); try w.ponSiHay(artist, "artist"); try w.ponSiHay(year, "year")
+        try w.extra(extra)
+    }
 
     /// Del subtítulo de YouTube Music: «Álbum • Artista • 2024» o «Artista • 2024».
     init(browseId: String, subtitle: String) {
@@ -94,9 +192,18 @@ struct PlaylistFolder: Identifiable, Codable, Hashable {
     /// `shownTint`), para que una versión futura con más iconos no los pierda al pasar por ésta.
     var icon: String?
     var tint: Int?
+    /// Lo que esta versión no conoce, tal cual (3-E).
+    var extra: [String: JV]? = nil
 
     init(id: String = UUID().uuidString, name: String, parent: String? = nil, icon: String? = nil, tint: Int? = nil) {
         self.id = id; self.name = name; self.parent = parent; self.icon = icon; self.tint = tint
+    }
+    private enum CodingKeys: String, CodingKey { case id, name, parent, icon, tint }
+    func encode(to encoder: Encoder) throws {
+        var w = EscritorJSON(encoder)
+        try w.pon(id, "id"); try w.pon(name, "name"); try w.ponSiHay(parent, "parent")
+        try w.ponSiHay(icon, "icon"); try w.ponSiHay(tint, "tint")
+        try w.extra(extra)
     }
 
     /// `id` y `name` tienen que ser textos; lo demás, si no es del tipo esperado, se lee como si no estuviera: un
@@ -111,6 +218,7 @@ struct PlaylistFolder: Identifiable, Codable, Hashable {
         icon = i?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? i : nil
         // Como Android (un `Int` de 32 bits): fuera de ese rango, como si no estuviera.
         tint = WholeNumber.decode(c, .tint).flatMap { Int32(exactly: $0) }.map(Int.init)
+        extra = JsonExtra.de(decoder, conocidas: ["id", "name", "parent", "icon", "tint"])
     }
 
     /// El icono que se pinta: sólo si es uno de los 24. Sin él, la portada es el mosaico.
@@ -514,16 +622,25 @@ extension LibraryOrder {
 
 /// Orden de las carpetas de «Tu música» (`musicOrder`, separadas por comas). Igual que `Prefs.musicOrder` en Android.
 enum MusicOrder {
-    // «playlists» (2.9 de x.1.1): la carpeta con todas las playlists, arriba del todo.
-    static let defaults = ["playlists", "downloads", "favorites", "albums", "songs", "artists", "recents", "stats"]
-    /// Lo guardado más lo que falte, sin repetir ni desconocidos. Lo que falta entra en su sitio de fábrica (así
-    /// «Playlists» sale arriba también a quien ya tenía un orden propio).
+    // «playlists» (2.9 de x.1.1): la carpeta con todas las playlists, arriba del todo. «local» (3-E): «Música propia»,
+    // junto a Descargadas.
+    static let defaults = ["playlists", "downloads", "local", "favorites", "albums", "songs", "artists", "recents", "stats"]
+    /// Lo guardado más lo que falte, sin repetir. Lo que falta entra en su sitio de fábrica (así «Playlists» sale arriba
+    /// también a quien ya tenía un orden propio). Un apartado que esta versión no conoce (de una más nueva) se conserva
+    /// en su sitio sin pintarse (3-E: así no se pierde al volver a guardar). Igual que `Prefs.decodeMusicOrder`.
     static func decode(_ raw: String?) -> [String] {
         var seen = Set<String>()
-        var out = (raw ?? "").split(separator: ",").map(String.init).filter { defaults.contains($0) && seen.insert($0).inserted }
-        if out.isEmpty { return defaults }
+        var out = (raw ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { $0.range(of: "^[A-Za-z0-9_:-]{1,40}$", options: .regularExpression) != nil && seen.insert($0).inserted }
+        if !out.contains(where: defaults.contains) { return defaults }
         for (i, k) in defaults.enumerated() where !out.contains(k) { out.insert(k, at: min(i, out.count)) }
         return out
+    }
+    /// El orden completo con los apartados que se ven en su orden nuevo; los que no se ven conservan su sitio.
+    static func merged(_ all: [String], visible: [String]) -> [String] {
+        let shown = Set(visible)
+        var it = visible.makeIterator()
+        return all.map { shown.contains($0) ? (it.next() ?? $0) : $0 }
     }
 }
 
@@ -555,9 +672,17 @@ struct FollowedArtist: Identifiable, Codable, Hashable {
     var thumbnail: URL?
     /// Desde cuándo lo sigues, en milisegundos desde 1970 (como `at` de las estadísticas).
     var since: Int64
+    /// Lo que esta versión no conoce, tal cual (3-E).
+    var extra: [String: JV]? = nil
 
     init(browseId: String, name: String, thumbnail: URL? = nil, since: Int64) {
         self.browseId = browseId; self.name = name; self.thumbnail = thumbnail; self.since = since
+    }
+    private enum CodingKeys: String, CodingKey { case browseId, name, thumbnail, since }
+    func encode(to encoder: Encoder) throws {
+        var w = EscritorJSON(encoder)
+        try w.pon(browseId, "browseId"); try w.pon(name, "name"); try w.ponSiHay(thumbnail, "thumbnail"); try w.pon(since, "since")
+        try w.extra(extra)
     }
 
     /// `browseId` y `name` tienen que ser textos; `thumbnail` o `since` de otro tipo se leen como si no estuvieran.
@@ -567,6 +692,7 @@ struct FollowedArtist: Identifiable, Codable, Hashable {
         name = try c.decode(String.self, forKey: .name)
         thumbnail = (try? c.decodeIfPresent(URL.self, forKey: .thumbnail)) ?? nil
         since = (try? c.decodeIfPresent(Int64.self, forKey: .since)) ?? 0
+        extra = JsonExtra.de(decoder, conocidas: ["browseId", "name", "thumbnail", "since"])
     }
 }
 
@@ -631,13 +757,38 @@ struct LibraryFile: Codable {
     /// Carpetas de álbumes (3.0, T15): otro árbol, con la misma forma que `folders`. La 3.0 las lee, arregla, conserva
     /// y exporta, pero aún no tiene pantalla. Sólo se escribe si hay alguna.
     var albumFolders: [PlaylistFolder]?
+    /// «Música propia» (3-E): las canciones de archivos del usuario, la última primero (sólo la referencia; el archivo
+    /// nunca viaja). Sólo se escribe si hay alguna. Un `id` repetido o que no empieza por `local:` se salta al leer.
+    var localSongs: [Song]?
+    /// Las claves de arriba que esta versión no conoce, tal cual (3-E, como `albumFolders`).
+    var extra: [String: JV]?
 
     init(favorites: [Song], playlists: [Playlist], recents: [Song]?, folders: [PlaylistFolder]?,
-         followedArtists: [FollowedArtist]? = nil, albumFolders: [PlaylistFolder]? = nil) {
+         followedArtists: [FollowedArtist]? = nil, albumFolders: [PlaylistFolder]? = nil,
+         localSongs: [Song]? = nil, extra: [String: JV]? = nil) {
         self.favorites = favorites; self.playlists = playlists; self.recents = recents
         self.folders = folders?.isEmpty == false ? folders : nil
         self.followedArtists = followedArtists?.isEmpty == false ? followedArtists : nil
         self.albumFolders = albumFolders?.isEmpty == false ? albumFolders : nil
+        self.localSongs = localSongs?.isEmpty == false ? localSongs : nil
+        self.extra = extra
+    }
+
+    /// Lo que library.json lleva arriba y esta versión entiende (o es de la sync, o va a los ajustes: los órdenes y las
+    /// portadas). Lo demás se guarda en `extra`. Igual que `LibraryData.CONOCIDAS` de Android.
+    static let conocidas: Set<String> = [
+        "favorites", "playlists", "recents", "folders", "followedArtists", "albumFolders", "localSongs", "covers",
+        "playlistOrder", "playlistSort", "albumOrder", "albumSort", "accountName", "pinnedOrder", "musicOrder",
+        "vOrden", "deleted", "deletedHorizon",
+    ]
+    private enum CodingKeys: String, CodingKey { case favorites, playlists, recents, folders, followedArtists, albumFolders, localSongs }
+
+    func encode(to encoder: Encoder) throws {
+        var w = EscritorJSON(encoder)
+        try w.pon(favorites, "favorites"); try w.pon(playlists, "playlists"); try w.ponSiHay(recents, "recents")
+        try w.ponSiHay(folders, "folders"); try w.ponSiHay(followedArtists, "followedArtists")
+        try w.ponSiHay(albumFolders, "albumFolders"); try w.ponSiHay(localSongs, "localSongs")
+        try w.extra(extra)
     }
 
     /// Tolerante, como `LibraryData.fromJson` en Android: una canción, playlist o carpeta que no se puede leer se
@@ -650,11 +801,15 @@ struct LibraryFile: Codable {
         folders = (try? c.decodeIfPresent(LossyList<PlaylistFolder>.self, forKey: .folders))??.items
         followedArtists = (try? c.decodeIfPresent(LossyList<FollowedArtist>.self, forKey: .followedArtists))??.items
         albumFolders = (try? c.decodeIfPresent(LossyList<PlaylistFolder>.self, forKey: .albumFolders))??.items
+        var vistas = Set<String>()
+        let propias = (StoredSong.list(c, .localSongs) ?? []).filter { $0.isLocal && vistas.insert($0.id).inserted }
+        localSongs = propias.isEmpty ? nil : propias
+        extra = JsonExtra.de(decoder, conocidas: LibraryFile.conocidas)
     }
 
     /// Cuántas canciones y playlists tiene: para saber si al leer se saltó algo (`LibraryDisk`).
     var itemCount: Int {
-        favorites.count + (recents?.count ?? 0) + playlists.count + playlists.reduce(0) { $0 + $1.songs.count }
+        favorites.count + (recents?.count ?? 0) + playlists.count + playlists.reduce(0) { $0 + $1.songs.count } + (localSongs?.count ?? 0)
     }
 
     /// Los órdenes, que viven en los ajustes, dentro de la copia (`Library.exportData`, también para la sync):
@@ -730,7 +885,9 @@ struct LibraryFile: Codable {
             recents: Array((mine + (other.recents ?? []).filter { recentIDs.insert($0.id).inserted }).prefix(Self.maxRecents)),
             folders: folders,
             followedArtists: FollowedArtists.merge(followedArtists ?? [], other.followedArtists ?? []),
-            albumFolders: albumFolders)
+            albumFolders: albumFolders,
+            localSongs: (localSongs ?? []) + (other.localSongs ?? []).filter { s in !(localSongs ?? []).contains { $0.id == s.id } },
+            extra: JsonExtra.unir(extra, other.extra))
     }
 }
 

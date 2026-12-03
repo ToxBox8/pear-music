@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Modo de demostración para las capturas
 // `-screenshotScenario <nombre>` (argumento de lanzamiento, llega por UserDefaults) abre la app
@@ -12,7 +13,13 @@ enum Demo {
                  cuentaSinCrearAbierto, cuentaSeguridad, cuentaCerrarSesion, cuentaCerrarSesionUnico, cuentaTerminos,
                  cuentaQr, cuentaQrEmojis, cuentaAnadir, cuentaAnadirEmojis, cuentaConectada, cuentaSincronizado, cuentaBloqueado,
                  cuentaPulsos, cuentaPulsosVacio, cuentaPulsosSinCuenta,
-                 cuentaCodigo, cuentaCodigoMal, cuentaCodigoCanjeado }
+                 cuentaCodigo, cuentaCodigoMal, cuentaCodigoCanjeado,
+                 // 3-C (bloque 3): «Tu perfil» y Avisos vacío, apilados en Inicio.
+                 perfil, avisosVacio,
+                 // 3-D: una encuesta a medias (81) y enviada (82).
+                 cuentaEncuesta, cuentaEncuestaGracias,
+                 // 3-E: «Música propia», una playlist mezclada y Ajustes › Descargas.
+                 musicaPropia, mezcla, descargasAjustes }
 
     struct Scenario {
         var theme: AppTheme = .glass
@@ -24,6 +31,11 @@ enum Demo {
         var showPlayer = false
         var showJam = false
         var showImport = false
+        /// «Importar música» (90b–90g): el paso ya abierto ("guia:dispositivo", "guia:spotify", "guia:youtube",
+        /// "enlace:youtube"), el resumen del final (90f) o el error (90g), como `ImportarMusicaTest` en Android.
+        var importPaso: String? = nil
+        var importResumen = false
+        var importError = false
         var barStyle = "classic"
         var discover = true
         /// Texto ya escrito en el buscador de Inicio (tráiler v2).
@@ -49,6 +61,16 @@ enum Demo {
         /// temblar. Lo llevan las capturas de «Ordenar», como en Android (`ScreenshotTest` lo fuerza en todas), para
         /// que la pantalla se quede quieta y salga recta.
         var reduceMotion = false
+        /// 3-C: con la cuenta de prueba (y su nombre, saldo 1.250 y, si `fundador`, el marco), como `MascotaShotTest`.
+        var cuenta = false
+        var nombreCuenta = "Ana"
+        var fundador = true
+        /// 3-C: la pantalla de mantenimiento (nivel 3 sin firma), captura 78.
+        var mantenimiento = false
+        /// 3-E: las cinco canciones propias de `MusicaPropiaShotTest`, con el archivo de las `propias` primeras aquí.
+        var propias: Int? = nil
+        /// 3-E: al abrir, el aviso del final de añadir («anadir») o el de falta de espacio («sinEspacio»), 87 y 87b.
+        var avisoMusica: String? = nil
     }
 
     /// Los mismos nombres que las PNG de Android (shared/design/compare_shots.py los empareja).
@@ -68,6 +90,28 @@ enum Demo {
         "13_reproductor_neon": Scenario(theme: .neon, showPlayer: true),
         "14_jam": Scenario(playing: false, showJam: true),
         "15_importar": Scenario(playing: false, showImport: true),
+        // 3-E bis (DECISIONS 111 y 113): la hoja «Importar música» y sus pasos, en claro y oscuro, como ImportarMusicaTest.
+        "90_importar_musica": Scenario(playing: false, tab: .library, showImport: true),
+        "90_importar_musica_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, showImport: true),
+        "90b_guia_dispositivo": Scenario(playing: false, tab: .library, showImport: true, importPaso: "guia:dispositivo"),
+        "90b_guia_dispositivo_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, showImport: true, importPaso: "guia:dispositivo"),
+        "90c_guia_spotify": Scenario(playing: false, tab: .library, showImport: true, importPaso: "guia:spotify"),
+        "90c_guia_spotify_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, showImport: true, importPaso: "guia:spotify"),
+        "90d_guia_youtube": Scenario(playing: false, tab: .library, showImport: true, importPaso: "guia:youtube"),
+        "90d_guia_youtube_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, showImport: true, importPaso: "guia:youtube"),
+        "90e_enlace_youtube": Scenario(playing: false, tab: .library, showImport: true, importPaso: "enlace:youtube"),
+        "90e_enlace_youtube_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, showImport: true, importPaso: "enlace:youtube"),
+        "90f_importar_resumen": Scenario(playing: false, tab: .library, showImport: true, importResumen: true),
+        "90f_importar_resumen_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, showImport: true, importResumen: true),
+        "90g_importar_error": Scenario(playing: false, tab: .library, showImport: true, importPaso: "enlace:youtube", importError: true),
+        "90g_importar_error_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, showImport: true, importPaso: "enlace:youtube", importError: true),
+        // 91 (portada propia de una canción) no tiene captura en iOS: es el selector de fotos del sistema.
+        "92_perfil_sin_cuenta": Scenario(playing: false, route: .perfil),
+        "92_perfil_sin_cuenta_oscuro": Scenario(appearance: "dark", playing: false, route: .perfil),
+        "92b_perfil_con_cuenta": Scenario(playing: false, route: .perfil, cuenta: true),
+        "92b_perfil_con_cuenta_oscuro": Scenario(appearance: "dark", playing: false, route: .perfil, cuenta: true),
+        "93_tu_musica": Scenario(playing: false, tab: .library, propias: 3),
+        "93_tu_musica_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, propias: 3),
         // x.1.1 (1.5 y 1.3): con Descubrir oculta y Ajustes arriba quedan dos pestañas; tienen que ir centradas.
         "37_barra_dos_pestanas": Scenario(playing: false, discover: false),
         "38_barra_simpmusic_dos": Scenario(playing: false, barStyle: "simpmusic", discover: false),
@@ -76,6 +120,7 @@ enum Demo {
         "44_carpetas_oscuro": Scenario(appearance: "dark", tab: .library, route: .playlists, folders: true),
         "45_carpeta": Scenario(tab: .library, route: .folder, folders: true),
         "46_mover_a": Scenario(tab: .library, route: .folder, folders: true, showMove: true),
+        "46_mover_a_oscuro": Scenario(appearance: "dark", tab: .library, route: .folder, folders: true, showMove: true),
         // Seguir artistas (3.0, bloque 1).
         "47_artistas_siguiendo": Scenario(tab: .library, route: .artists, artistsFollowing: true),
         "48_inicio_novedades": Scenario(playing: false, releases: true),
@@ -146,6 +191,44 @@ enum Demo {
         "72e_codigo_mal_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaCodigoMal),
         "72f_codigo_canjeado": Scenario(tab: .settings, route: .cuentaCodigoCanjeado),
         "72f_codigo_canjeado_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaCodigoCanjeado),
+        // La mascota, la cabecera de Inicio y «Tu perfil» (3-C), como MascotaShotTest de Android (el menú ⋯ abierto, la 74,
+        // la sacan los tests de interfaz: `CabeceraInicioUITests`).
+        "73_inicio_cabecera": Scenario(playing: false, cuenta: true),
+        "73_inicio_cabecera_oscuro": Scenario(appearance: "dark", playing: false, cuenta: true),
+        "73b_inicio_sin_cuenta": Scenario(playing: false),
+        "73b_inicio_sin_cuenta_oscuro": Scenario(appearance: "dark", playing: false),
+        "75_perfil": Scenario(playing: false, route: .perfil, cuenta: true),
+        "75_perfil_oscuro": Scenario(appearance: "dark", playing: false, route: .perfil, cuenta: true),
+        "75b_perfil_sin_nombre": Scenario(playing: false, route: .perfil, cuenta: true, nombreCuenta: "", fundador: false),
+        "76_perfil_sin_cuenta": Scenario(playing: false, route: .perfil),
+        "76_perfil_sin_cuenta_oscuro": Scenario(appearance: "dark", playing: false, route: .perfil),
+        "77_avisos_vacio": Scenario(playing: false, route: .avisosVacio),
+        "77_avisos_vacio_oscuro": Scenario(appearance: "dark", playing: false, route: .avisosVacio),
+        "78_mantenimiento": Scenario(playing: false, mantenimiento: true),
+        "78_mantenimiento_oscuro": Scenario(appearance: "dark", playing: false, mantenimiento: true),
+        "79_jam_nombre_cuenta": Scenario(playing: false, showJam: true, cuenta: true),
+        "79_jam_nombre_cuenta_oscuro": Scenario(appearance: "dark", playing: false, showJam: true, cuenta: true),
+        // Encuestas (3-D): respondiendo (81) y enviada (82), como ScreenshotTest.encuesta* de Android.
+        "81_encuesta": Scenario(tab: .settings, route: .cuentaEncuesta),
+        "81_encuesta_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaEncuesta),
+        "82_encuesta_gracias": Scenario(tab: .settings, route: .cuentaEncuestaGracias),
+        "82_encuesta_gracias_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaEncuestaGracias),
+        // Música propia (3-E), como MusicaPropiaShotTest de Android: tres aquí y dos en otros dispositivos (el + abierto,
+        // 83b; tocar una que no está, 86; y su menú, 89, los sacan los tests de interfaz: `MusicaPropiaUITests`).
+        "83_biblioteca_musica_propia": Scenario(playing: false, tab: .library, propias: 3),
+        "83_biblioteca_musica_propia_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, propias: 3),
+        "84_musica_propia": Scenario(playing: false, tab: .library, route: .musicaPropia, propias: 3),
+        "84_musica_propia_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, route: .musicaPropia, propias: 3),
+        "84b_musica_propia_ninguna_aqui": Scenario(playing: false, tab: .library, route: .musicaPropia, propias: 0),
+        "85_playlist_mezclada_otro_dispositivo": Scenario(playing: false, tab: .library, route: .mezcla, propias: 0),
+        "85_playlist_mezclada_otro_dispositivo_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, route: .mezcla, propias: 0),
+        "87_resumen_anadir": Scenario(playing: false, tab: .library, propias: 3, avisoMusica: "anadir"),
+        "87_resumen_anadir_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, propias: 3, avisoMusica: "anadir"),
+        "87b_sin_espacio": Scenario(playing: false, tab: .library, propias: 3, avisoMusica: "sinEspacio"),
+        "88_ajustes_descargas": Scenario(playing: false, tab: .settings, route: .descargasAjustes, propias: 3),
+        "88_ajustes_descargas_oscuro": Scenario(appearance: "dark", playing: false, tab: .settings, route: .descargasAjustes, propias: 3),
+        // Sólo tests de interfaz (MusicaPropiaUITests): la Biblioteca con música propia, sin capturas propias.
+        "ui_musica_propia": Scenario(playing: false, tab: .library, propias: 3),
         // Sólo tests de interfaz (BibliotecaUITests): Playlists con 24 playlists más, para el desplazamiento al borde.
         "ui_muchas_playlists": Scenario(playing: false, tab: .library, route: .playlists, manyPlaylists: true),
         // Sólo tests de interfaz: la Biblioteca con «Reducir movimiento», para ver que en «Ordenar» nada tiembla.
@@ -204,8 +287,8 @@ enum Demo {
         // Los órdenes guardados por un escenario anterior (los tests de interfaz ordenan de verdad) no pasan al siguiente.
         ["musicOrder", "playlistOrder", "pinnedOrder", "albumOrder"].forEach { d.removeObject(forKey: $0) }
         d.set("recent", forKey: "albumSort")
-        d.set("playlists", forKey: "smartPlacement")
         d.set("", forKey: "jamName")
+        d.set(s.cuenta ? s.nombreCuenta : "", forKey: "accountName")
         d.set(s.barStyle, forKey: "barStyle")
         d.set(s.discover, forKey: "showDiscover")
     }
@@ -241,10 +324,45 @@ enum Demo {
             }
             folderID = gym
         }
+        // Música propia (3-E): las referencias en la biblioteca y los archivos (de mentira) de las primeras, con la carátula
+        // de las dos primeras, y la playlist mezclada de la 85. Los mismos datos que `MusicaPropiaShotTest`.
+        if let aqui = current?.propias {
+            let dir = LocalMusic.dir
+            try? FileManager.default.removeItem(at: dir)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            for s in propias.prefix(aqui) {
+                try? Data([1, 2, 3]).write(to: dir.appendingPathComponent("\(s.id.dropFirst(6)).\(s.local?.fmt ?? "mp3")"))
+            }
+            for (i, colores) in [(UIColor(red: 0.24, green: 0.35, blue: 0.5, alpha: 1), UIColor(red: 0.89, green: 0.66, blue: 0.23, alpha: 1)),
+                                 (UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1), UIColor(red: 0.71, green: 0.2, blue: 0.06, alpha: 1))].enumerated() where i < aqui {
+                let img = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 300)).image { c in
+                    let g = CGGradient(colorsSpace: nil, colors: [colores.0.cgColor, colores.1.cgColor] as CFArray, locations: [0, 1])!
+                    c.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 300, y: 300), options: [])
+                }
+                try? img.jpegData(compressionQuality: 0.85)?.write(to: dir.appendingPathComponent("\(propias[i].id.dropFirst(6)).jpg"))
+            }
+            LocalMusic.shared.refrescar()
+            library.localSongs = propias
+            if current?.route == .mezcla {
+                var p = Playlist(name: "Mezcla del finde", songs: [songs[0], propias[0], songs[1], propias[1], propias[3]], icon: "party.popper.fill", tint: 5)
+                p.id = UUID(uuidString: "0000000E-0000-4000-8000-000000000085")!
+                library.playlists.append(p)
+            }
+        }
         if current?.artistsFollowing == true || current?.releases == true || current?.followed == true {
             for a in followed.reversed() { library.follow(browseId: a.browseId, name: a.name, thumbnail: nil, since: a.since) }
         }
     }
+
+    /// Las canciones propias de `MusicaPropiaShotTest` (3-E): huellas de mentira, sin archivo de verdad.
+    static let propias: [Song] = [
+        ("a", "Maqueta del garaje", "Los Lunes", Int64(214_000), "Demos 2019", "flac"),
+        ("b", "Directo en la sala Clamores", "Los Lunes", 305_000, "En directo", "mp3"),
+        ("c", "Nana para Lía", "", 98_000, nil, "m4a"),
+        ("d", "Concierto de fin de curso", "Conservatorio de Gijón", 1_200_000, nil, "wav"),
+        ("e", "Grabación del móvil", "", 60_000, nil, "ogg"),
+    ].map { Song(id: "local:" + String(repeating: $0.0, count: 26), title: $0.1, artist: $0.2, thumbnail: nil,
+                 local: LocalInfo(dur: $0.3, album: $0.4, fmt: $0.5)) }
 
     /// Los mismos seguidos que `seedFollowed()` en ScreenshotTest.kt (sin foto: las capturas no tienen red).
     static let followed = [
@@ -278,6 +396,22 @@ enum Demo {
         if s.playing { player.preview(queue: queue, index: 0, progress: 74, duration: 200) }
         player.showFullPlayer = s.showPlayer
         jam.showSheet = s.showJam
+        // 3-C: el saldo y el marco de la cuenta de prueba; Avisos vacío; el mantenimiento.
+        if s.cuenta { PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250, expansiones: s.fundador ? [PulsosModel.marcoFundador] : [])) }
+        if s.route == .avisosVacio { AvisosStore.shared.estadoDePrueba(.listo([], sinConexion: false)) }
+        // Música propia (3-E): el aviso del final de añadir (87) y el de falta de espacio (87b), como Android.
+        if s.avisoMusica == "anadir" {
+            var r = LocalMusic.Resumen()
+            r.nuevas = Array(propias.prefix(3)); r.yaEstaban = 1; r.fallos = [("Comprada en iTunes.m4p", .protegido)]
+            LocalMusic.avisar(r) {}
+        } else if s.avisoMusica == "sinEspacio" {
+            AppAlert.show(L("No hay espacio suficiente"),
+                          message: L("Para añadir lo que has elegido hacen falta unos {0} libres y quedan {1}. Libera espacio y vuelve a intentarlo.",
+                                     "1,6 GB", "820 MB")) // i18n: no
+        }
+        if s.mantenimiento {
+            Incident.shared.estadoDePrueba(.init(level: 3, message: "Estamos actualizando los servidores. Vuelve en un rato.", counter: 1)) // i18n: no
+        }
     }
 }
 

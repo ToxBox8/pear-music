@@ -20,33 +20,39 @@ cp scripts/tests/AppVersionTests.swift "$OUT/main.swift"
 
 mkdir "$OUT/carpetas"
 cp scripts/tests/LibraryFoldersTests.swift "$OUT/carpetas/main.swift"
-"$SWIFT" -o "$OUT/carpetas/tests" Sources/LibraryModel.swift Sources/I18n.swift "$OUT/carpetas/main.swift"
+"$SWIFT" -o "$OUT/carpetas/tests" Sources/LibraryModel.swift Sources/JsonValor.swift Sources/I18n.swift "$OUT/carpetas/main.swift"
 "$OUT/carpetas/tests" ../../shared/library
 
 mkdir "$OUT/seguidos"
 cp scripts/tests/FollowedArtistsTests.swift "$OUT/seguidos/main.swift"
-"$SWIFT" -o "$OUT/seguidos/tests" Sources/LibraryModel.swift Sources/ReleasesModel.swift Sources/I18n.swift "$OUT/seguidos/main.swift"
+"$SWIFT" -o "$OUT/seguidos/tests" Sources/LibraryModel.swift Sources/JsonValor.swift Sources/ReleasesModel.swift Sources/I18n.swift "$OUT/seguidos/main.swift"
 "$OUT/seguidos/tests" ../../shared/library
 
 mkdir "$OUT/disco"
 cp scripts/tests/LibraryDiskTests.swift "$OUT/disco/main.swift"
-"$SWIFT" -o "$OUT/disco/tests" Sources/LibraryModel.swift Sources/I18n.swift "$OUT/disco/main.swift"
+"$SWIFT" -o "$OUT/disco/tests" Sources/LibraryModel.swift Sources/JsonValor.swift Sources/I18n.swift "$OUT/disco/main.swift"
 "$OUT/disco/tests"
 
 mkdir "$OUT/ordenar"
 cp scripts/tests/GridOrderTests.swift "$OUT/ordenar/main.swift"
-"$SWIFT" -o "$OUT/ordenar/tests" Sources/LibraryModel.swift Sources/I18n.swift "$OUT/ordenar/main.swift"
+"$SWIFT" -o "$OUT/ordenar/tests" Sources/LibraryModel.swift Sources/JsonValor.swift Sources/I18n.swift "$OUT/ordenar/main.swift"
 "$OUT/ordenar/tests"
 
 mkdir "$OUT/sync"
 cp scripts/tests/SyncModelTests.swift "$OUT/sync/main.swift"
-"$SWIFT" -o "$OUT/sync/tests" Sources/SyncModel.swift "$OUT/sync/main.swift"
+"$SWIFT" -o "$OUT/sync/tests" Sources/SyncModel.swift Sources/JsonValor.swift "$OUT/sync/main.swift"
 "$OUT/sync/tests" ../../shared/library
 
 mkdir "$OUT/sync-carpetas"
 cp scripts/tests/SyncCarpetasTests.swift "$OUT/sync-carpetas/main.swift"
-"$SWIFT" -o "$OUT/sync-carpetas/tests" Sources/LibraryModel.swift Sources/I18n.swift Sources/SyncModel.swift "$OUT/sync-carpetas/main.swift"
+"$SWIFT" -o "$OUT/sync-carpetas/tests" Sources/LibraryModel.swift Sources/JsonValor.swift Sources/I18n.swift Sources/SyncModel.swift "$OUT/sync-carpetas/main.swift"
 "$OUT/sync-carpetas/tests"
+
+# Música propia (3-E): lo que no se conoce se conserva (también por la sync) y cómo se lee una canción propia.
+mkdir "$OUT/musica-propia"
+cp scripts/tests/MusicaPropiaTests.swift "$OUT/musica-propia/main.swift"
+"$SWIFT" -o "$OUT/musica-propia/tests" Sources/LibraryModel.swift Sources/JsonValor.swift Sources/I18n.swift Sources/SyncModel.swift "$OUT/musica-propia/main.swift"
+"$OUT/musica-propia/tests" ../../shared/library
 
 mkdir "$OUT/errores"
 cp scripts/tests/ErroresCuentaTests.swift "$OUT/errores/main.swift"

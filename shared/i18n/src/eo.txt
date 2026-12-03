@@ -1581,3 +1581,217 @@
 1581	pulso
 1582	pulsoj
 1583	{0} pulsoj
+1584	Nun vi havas {0} pulsojn. Dankon, ke vi estas ĉi tie ekde la komenco.
+1585	Elaĉetu vian fondinto-kodon
+1586	Elaĉetante…
+1587	Elaĉeti
+1588	Ne gravas majuskloj, spacoj aŭ streketoj.
+1589	Tiu kodo ne ekzistas. Kontrolu, ke ĝi estas ĝuste skribita
+1590	Tiu kodo jam eksvalidiĝis
+1591	Alia konto jam uzis tiun kodon
+1592	Vi montros ĝin en via profilo, kiam ĝi alvenos.
+1593	Kion vi havas
+1594	Fondinta kadro
+1595	Kontrolu la kodon: iu signo ne kongruas
+1596	Ni donas ĝin al vi per Instagram, kiam vi sendas al ni la vorton de la WhatsApp-kanalo. Ĝi validas unufoje por ĉiu konto: 500 pulsoj kaj la Fondinta kadro.
+1597	Mi havas kodon
+1598	Via fondinto-kodo
+1599	Vi jam elaĉetis fondinto-kodon en ĉi tiu konto
+1600	{0} pulsoj pli
+1601	Vi nun estas fondinto!
+1602	Agordoj kaj via konto
+1603	Kreu ĝin senpage kaj sen pasvorto: via muziko vojaĝas ĉifrita inter viaj aparatoj kaj vi gajnas pulsojn.
+1604	Aparatoj, sinkronigo kaj sekureco
+1605	La kontonomo estas por vi: ĝi estas ĉifrita kaj viaj aparatoj vidas ĝin. Kiam vi kreas Jam, ĝi estas proponata kiel via nomo, kaj vi povas ŝanĝi ĝin. Ĝi ne estas uzantnomo: neniu povas serĉi vin per ĝi.
+1606	En Hejmo, via cirklo
+1607	En Hejmo, ⋯ › Konto
+1608	En Hejmo, ⋯ › Pulsoj
+1609	En la nova aparato, malfermu Hejmo › ⋯ › Konto › Eniri per alia aparato kaj celu la fotilon al ĝia kodo.
+1610	En via alia aparato, malfermu Hejmo › ⋯ › Konto › Aldoni aparaton kaj skanu ĉi tiun kodon.
+1611	En ⋯ estas Agordoj (etoso, ludilo, fenestraĵoj, viaj datumoj kaj helpo), via nedeviga konto kaj viaj pulsoj.
+1612	Fondinto
+1613	Tiuj, kiuj aliĝos, vidos ĝin.
+1614	Movoj kaj kio ili estas
+1615	Donu al ĝi nomon en Konto › Sekureco kaj konto.
+1616	Via konto
+1617	Via profilo
+1618	Via profilo iras kun via konto
+1619	Mi jam havas konton
+1620	konto retpoŝto nubo sinkronigi kopio ĉifrita ŝlosilo restaŭro ensaluti aparatoj elsaluti
+1621	profilo nomo fondinto
+1622	pulsoj saldo kodo fondinto kadro poentoj
+1623	+{0} pulsoj · ĝis {1}
+1624	1: {0} · 5: {1}
+1625	Nun vi havas {0} pulsojn.
+1626	Per konto, vi respondas mallongajn enketojn kaj gajnas pulsojn. La respondoj ne estas ligitaj al via konto.
+1627	Respondu la demandojn, kiuj ne diras «nedeviga», por sendi ĝin.
+1628	Kreu vian konton por respondi ilin
+1629	Kiam estos nova, ĝi aperos ĉi tie.
+1630	Elektu ĝis {0}.
+1631	Elektu tiom, kiom vi volas.
+1632	Enketo
+1633	Enketoj
+1634	Sendante…
+1635	Sendi · +{0} pulsoj
+1636	Skribu ĉi tie
+1637	Ĉi tiu enketo jam estas fermita
+1638	Ĉi tiu enketo ne plu estas ĉi tie
+1639	Farita. Dankon!
+1640	Nun ne estas enketoj
+1641	Ne skribu vian nomon nek personajn datumojn. {0} el {1}.
+1642	Eble vi jam faris ĝin, aŭ ĝi fermiĝis.
+1643	Respondu kaj gajnu {0} pulsojn.
+1644	Viaj respondoj ne estas ligitaj al via konto: ili estas konservataj aparte, sen via nomo kaj sen via aparato.
+1645	Reen al Pulsoj
+1646	Vi jam respondis ĉi tiun enketon
+1647	{0} (nedeviga)
+1648	Dankon pro la respondo!
+1649	Oni respondas nur unufoje po konto. Dankon!
+1650	 Unu propra kanto ne vojaĝas en la QR.
+1651	 {0} propraj kantoj ne vojaĝas en la QR.
+1652	Sennoma dosiero
+1653	Nekonata artisto
+1654	Aldonu kantojn, kiujn vi jam havas en la aparato: mp3, m4a, flac, ogg, opus aŭ wav.
+1655	Aldonita al la Jam
+1656	Aldonita al la Jam. Unu propra kanto ne estis aldonita.
+1657	Aldonita al la Jam. {0} propraj kantoj ne estis aldonitaj.
+1658	Aldonante vian kanton…
+1659	Aldonante {0} el {1}…
+1660	Aldoni la dosieron…
+1661	Aldoni propran muzikon
+1662	Ankoraŭ neniu en ĉi tiu aparato.
+1663	Forigi la dosieron
+1664	Forigi la dosieron el ĉi tiu aparato
+1665	Serĉi en YouTube
+1666	La dosiero estas difektita aŭ ne legebla.
+1667	En viaj aliaj aparatoj
+1668	Ĉi tiu formato ne aŭdeblas en ĉi tiu aparato.
+1669	Ĝi estas protektita per DRM kaj ne aŭdeblas ekster sia vendejo.
+1670	Vi liberigas spacon. La kanto restas en viaj ludlistoj kiel «Ne en ĉi tiu aparato».
+1671	La dosieroj, kiujn vi aldonis, kopiitaj en Jiyu Pulse. Ili estas nur en ĉi tiu aparato.
+1672	Tenu premita por forigi la propran muzikon
+1673	Propra muziko
+1674	Ne en ĉi tiu aparato
+1675	Ne sufiĉas spaco
+1676	Ne restas spaco en la aparato.
+1677	Nenio estis duobligita.
+1678	Ne eblis aldoni ĝin
+1679	Ne eblis aldoni ilin
+1680	Ne eblis aldoni:
+1681	Por aldoni tion, kion vi elektis, necesas ĉirkaŭ {0} liberaj kaj restas {1}. Liberigu spacon kaj reprovu.
+1682	Faldi «En viaj aliaj aparatoj»
+1683	Forigi el la biblioteko
+1684	Ĝi eliras el Propra muziko, viaj ludlistoj kaj ŝatataj, en ĉiuj viaj aparatoj. La dosiero en ĉi tiu aparato ankaŭ estas forigita.
+1685	Ili estas forigitaj nur el ĉi tiu aparato. La kantoj restas en via biblioteko kaj ludlistoj kiel «Ne en ĉi tiu aparato».
+1686	Ĝi estas kopiita en Jiyu Pulse. Ĝi neniam eliras el viaj aparatoj.
+1687	Se vi volas, vi povas forigi la originalon por ŝpari spacon.
+1688	Se vi volas, vi povas forigi la originalojn por ŝpari spacon.
+1689	Sen titolo
+1690	Ĝi havas nur propran muzikon, kaj tio ne vojaĝas en QR.
+1691	Unu jam estis.
+1692	Vidi
+1693	Vidi «En viaj aliaj aparatoj»
+1694	Kaj {0} pliaj.
+1695	Ĝi jam estis en Jiyu Pulse
+1696	Ili jam estis en Jiyu Pulse
+1697	Ĝi nun estas en Jiyu Pulse
+1698	Ili nun estas en Jiyu Pulse
+1699	{0} GB
+1700	{0} MB
+1701	{0} jam estis.
+1702	«{0}» estas dosiero de alia el viaj aparatoj. Vi povas serĉi ĝin en YouTube aŭ aldoni ĉi tie la saman dosieron.
+1703	«{0}»: {1}
+1704	Ĉu forigi la dosieron el ĉi tiu aparato?
+1705	Ĉu forigi «{0}» el la biblioteko?
+1706	1 aŭskulto ĉi-monate
+1707	Malfermu la ludliston en Apple Music.
+1708	Malfermu la ludliston en Spotify kaj tuŝu ⋯ › Kunhavigi › Kopii ligilon.
+1709	Malfermu la ludliston aŭ albumon en YouTube Music (aŭ en YouTube).
+1710	Malfermu la ludliston aŭ albumon → Kunhavigi → Kopii ligilon. Publika aŭ nelistigita.
+1711	Malfermu la ludliston → ⋯ → Kunhavigi → Kopii ligilon. Venas ĝis ĉirkaŭ 100 kantoj.
+1712	Malfermu la ludliston → ⋯ → Kunhavigi → Kopii ligilon. Ĝi devas esti publika.
+1713	Ĉi tie, en «El Spotify», tuŝu «Elekti la dosieron de Exportify» kaj elektu tiun dosieron.
+1714	Ĉi tie, tuŝu «Kopio de SimpMusic» kaj elektu tiun dosieron.
+1715	Ĉi tie, tuŝu «Importi kopion» kaj elektu tiun dosieron. Aldoniĝas tio, kion vi ne havas, kaj nenio estas forigita.
+1716	Trenu la ludlistojn por meti ilin kie ajn vi volas.
+1717	Serĉu la ludliston kaj tuŝu «Export»: .csv-dosiero konserviĝas en Elŝutoj.
+1718	Serĉu viajn kantojn. Ili kutime estas en «Aŭdio», «Muziko» aŭ «Elŝutoj».
+1719	Ŝanĝi kovrilon
+1720	Kanto aldonita
+1721	Per la ligilo de ludlisto
+1722	Per la ligilo de ludlisto aŭ albumo. Ili venas precize.
+1723	Per la ligilo aŭ per dosiero de Exportify
+1724	Kiam ĝi finiĝos, vi povas forigi la originalojn por ŝpari spacon.
+1725	Kiel fari
+1726	Kiel fari: {0}
+1727	El Apple Music
+1728	El Spotify
+1729	El YouTube Music
+1730	Elekti la dosieron de Exportify
+1731	Elekti foton
+1732	En Hejmo, via rondo › Via profilo
+1733	En SimpMusic, iru al Agordoj › Savkopio kaj faru kopion. .backup-dosiero konserviĝas.
+1734	En la alia telefono, malfermu Biblioteko › + › Importi muzikon › «Eksporti kopion». library.json-dosiero konserviĝas.
+1735	Ligilo de Apple Music
+1736	Ligilo de Spotify
+1737	Ligilo de YouTube Music
+1738	Ĝi estas la sama dosiero, kiu jam estas en Propra muziko. Nenio estis duobligita.
+1739	Ĝi estas aŭtomata miksaĵo kaj ŝanĝiĝas ĉiufoje. Konservu la kantojn en propra ludlisto kaj kopiu ĝian ligilon.
+1740	Tiu listo estas privata: nur via konto povas vidi ĝin. Faru ĝin publika aŭ nelistigita kaj kopiu la ligilon denove.
+1741	Tiu ligilo ne estas de YouTube Music. Kopiu tiun de ludlisto aŭ albumo (Kunhavigi › Kopii ligilon).
+1742	Ĝi estas en Via muziko › Propra muziko. Se vi volas, vi povas forigi la originalon por ŝpari spacon.
+1743	Ili estas en Via muziko › Propra muziko. Se vi volas, vi povas forigi la originalojn por ŝpari spacon.
+1744	Konservu vian bibliotekon en library.json
+1745	Fari nun
+1746	Importi muzikon
+1747	La ludlistoj denove ordiĝas laŭ freŝeco kaj Serĉi revenas al Hejmo. Neniu ludlisto estas forigita.
+1748	Marku la ludlistojn, kiujn vi volas alporti, kaj tuŝu «Importi».
+1749	Muziko de ĉi tiu aparato
+1750	Ne necesas ensaluti, sed la listo devas esti publika aŭ nelistigita: privatajn oni ne povas legi.
+1751	Ni ne povis legi kantojn el tiu ligilo. Kontrolu, ke la listo estas publika aŭ nelistigita, ne privata.
+1752	Ne eblis uzi tiun foton
+1753	Ne eblis legi la ligilon. Kontrolu vian konekton kaj reprovu.
+1754	Aliaj
+1755	Por elekti plurajn, tenu premita unu kaj poste tuŝu la aliajn.
+1756	Por pli longaj listoj: la .csv-dosiero de exportify.app alportas ĉiujn kantojn kaj kongruigas ilin pli bone. La ⓘ diras al vi kiel.
+1757	Ludlisto de YouTube Music
+1758	Kovrilo de «{0}»
+1759	Provu alian bildon (JPEG, PNG aŭ WebP).
+1760	Transigu ĝin al ĉi tiu telefono (ekzemple, per retpoŝto aŭ per via nubo).
+1761	Forigi kovrilon
+1762	Ili estas la samaj dosieroj, kiuj jam estas en Propra muziko. Nenio estis duobligita.
+1763	Ĝiaj ludlistoj, precize
+1764	Konservita nur en ĉi tiu aparato: ĝi ne sinkroniĝas.
+1765	Tuŝu Kunhavigi › Kopii ligilon.
+1766	Tuŝu «Importi». Ni serĉas ĉiun kanton en YouTube Music kaj montras al vi la dubindajn antaŭ ol konservi.
+1767	Tuŝu «Muziko de ĉi tiu aparato». Malfermiĝas la dosierelektilo de via telefono.
+1768	Tuŝu «Elekti» aŭ «Malfermi». Jiyu Pulse faras kopion de ĉiu.
+1769	Tuŝu ⋯ (la tri punktoj) › Kunhavigi › Kopii ligilon.
+1770	Viaj sondosieroj. Tenu premita unu por elekti plurajn.
+1771	Viaj dosieroj kopiiĝas en Jiyu Pulse kaj neniam forlasas viajn aparatojn.
+1772	library.json de Jiyu Pulse, sen forigi ion ajn
+1773	Unu vi jam havis: ĝi ne estis duobligita.
+1774	Revenu ĉi tien, tuŝu «El Apple Music» kaj poste «Alglui».
+1775	Revenu ĉi tien, tuŝu «El Spotify», «Alglui» kaj «Importi». Tiel venas maksimume ĉirkaŭ 100 kantoj.
+1776	Revenu ĉi tien, tuŝu «El YouTube Music», «Alglui» kaj «Importi».
+1777	Vi jam havis ĝin
+1778	Vi jam havis ilin
+1779	statistikoj aŭskultoj plej aŭskultita monato jaro resumo
+1780	profilo nomo fondinto statistikoj
+1781	{0} kantoj aldonitaj
+1782	{0} kantoj, samaj kiel en YouTube Music. Ĝi jam estas en via Biblioteko; nenio estis elŝutita.
+1783	{0} aŭskultoj ĉi-monate
+1784	{0} vi jam havis: ili ne estis duobligitaj.
+1785	Ĉu ĝi estas pli longa? En la retumilo, iru al exportify.app kaj tuŝu «Get started» por ensaluti per via Spotify-konto.
+1786	Albumo de YouTube Music
+1787	Unu konserviĝas ĉiutage kaj la {0} lastaj restas. Por restarigi ĝin: Biblioteko › + › Importi muzikon › Importi kopion.
+1788	Apple kaj Apple Music estas varmarkoj de Apple Inc., registritaj en Usono kaj aliaj landoj. Spotify estas varmarko de Spotify AB. YouTube Music estas varmarko de Google LLC. Jiyu Pulse ne estas aligita al iu ajn el ili.
+1789	Varmarkoj
+1790	38 el 40 kantoj. Ili jam estas en via Biblioteko; nenio estis elŝutita (uzu «Elŝuti ĉion» se vi volas ilin senrete). La 2 mankantaj restas en la ludlisto, en «Ne aldonitaj», por serĉi ilin denove.
+1791	Aldonu kantojn, kiujn vi jam havas en la aparato: mp3, m4a, flac aŭ wav.
+1792	Sub ⋯ troviĝas Agordoj (temo, ludilo, viaj datumoj kaj helpo), via nedeviga konto kaj viaj pulsoj.
+1793	Tiu ligilo estas de miksaĵo (Mix): YouTube Music faras ĝin por vi kaj ĝi ne povas esti importita. Kopiu tiun de ludlisto aŭ albumo.
+1794	Ne eblas aŭskulti sur iPhone
+1795	Por elekti plurajn, tuŝu «Elekti» kaj poste tuŝu tiujn, kiujn vi volas.
+1796	Viaj sondosieroj. Tuŝu «Elekti» por elekti plurajn.
+1797	«Somero 2026» importita

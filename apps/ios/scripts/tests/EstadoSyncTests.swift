@@ -45,5 +45,26 @@ comprobar(MarcasSoloAqui.alSalir([], cuenta: "1X99", conservar: true) == nil ? "
 comprobar(String(MarcasSoloAqui.siguen(en: "1X99", de: "1X99")), "true")
 comprobar(String(MarcasSoloAqui.siguen(en: "2B88", de: "1X99")), "false")
 comprobar(String(MarcasSoloAqui.siguen(en: "2B88", de: nil)), "true")
+// Notas del 2-12 (ModoFutbolTest.quitarLaCapsula… en Android): la cápsula del modo fútbol se quita y no vuelve por el mismo
+// corte; sólo si deja de estar bloqueado y vuelve a fallar. Quitarla no toca el reintento.
+var cap = VistaSync()
+cap.cerrarAvisoBloqueado() // sin corte no hace nada
+comprobar(String(cap.avisoCerrado), "false")
+_ = cap.trasFallo("bloqueado", ahora: ahora, espera: 60_000)
+cap.cerrarAvisoBloqueado()
+comprobar(String(cap.avisoCerrado), "true")
+comprobar(String(cap.bloqueado), "true")
+comprobar(String(cap.reintentoEn > ahora), "true")
+_ = cap.trasFallo("bloqueado", ahora: ahora + 60_000, espera: 120_000) // el mismo corte: no vuelve a salir
+comprobar(String(cap.avisoCerrado), "true")
+comprobar(String(cap.trasFallo("sin_conexion", ahora: ahora + 120_000, espera: 0)), "false")
+comprobar(String(cap.avisoCerrado), "false")
+_ = cap.trasFallo("bloqueado", ahora: ahora + 180_000, espera: 60_000)
+comprobar(String(cap.bloqueado) + String(cap.avisoCerrado), "truefalse")
+cap.cerrarAvisoBloqueado()
+_ = cap.trasFallo("demasiadas_sincronizaciones", ahora: ahora + 240_000, espera: 60_000)
+comprobar(String(cap.avisoCerrado), "false")
+cap.trasSalirBien()
+comprobar(String(cap.bloqueado || cap.limitado || cap.sinRed), "false")
 print("Estado de la sincronización: \(total - fallos)/\(total) bien")
 exit(fallos == 0 ? 0 : 1)

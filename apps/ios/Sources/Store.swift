@@ -56,6 +56,10 @@ final class Library: ObservableObject {
     @Published private(set) var recents: [Song] = [] { didSet { save(sync: false) } }
     /// Artistas seguidos (3.0, bloque 1), el último que sigues primero. Como mucho 500.
     @Published private(set) var followedArtists: [FollowedArtist] = [] { didSet { save() } }
+    /// «Música propia» (3-E): las canciones de archivos del usuario, la última primero (sólo la referencia).
+    @Published var localSongs: [Song] = [] { didSet { save() } }
+    /// Lo que library.json lleva arriba y esta versión no conoce, tal cual (3-E).
+    private var extraArriba: [String: JV]?
 
     init() {
         // Capturas: datos de ejemplo en memoria, sin leer ni escribir library.json.
@@ -68,6 +72,8 @@ final class Library: ObservableObject {
             playlists = s.playlists
             recents = s.recents ?? []
             followedArtists = s.followedArtists ?? []
+            localSongs = s.localSongs ?? []
+            extraArriba = s.extra
         }
         unreadableCopy = disk.unreadableCopy
         if unreadableCopy != nil { Logs.e("library", "library.json no se puede leer; copia guardada y escritura parada") }
@@ -89,8 +95,11 @@ final class Library: ObservableObject {
 
     private var snapshot: LibraryFile {
         LibraryFile(favorites: favorites, playlists: playlists, recents: recents, folders: folders,
-                    followedArtists: followedArtists, albumFolders: albumFolders)
+                    followedArtists: followedArtists, albumFolders: albumFolders, localSongs: localSongs, extra: extraArriba)
     }
+
+    /// Quitar una propia de los recientes (3-E, `removeLocalSong`).
+    func quitarDeRecientes(_ id: String) { recents.removeAll { $0.id == id } }
 
     func markPlayed(_ s: Song) {
         var r = recents.filter { $0.id != s.id }
@@ -188,6 +197,8 @@ final class Library: ObservableObject {
         albumFolders = (f.albumFolders ?? []).reversed()
         playlists = f.playlists.reversed()
         followedArtists = f.followedArtists ?? []
+        localSongs = f.localSongs ?? []
+        extraArriba = f.extra
         guard let extra = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
         if let covers = extra["covers"] as? [String: String] {
             for p in playlists {
@@ -215,6 +226,8 @@ final class Library: ObservableObject {
         playlists = merged.playlists
         recents = merged.recents ?? []
         followedArtists = merged.followedArtists ?? []
+        localSongs = merged.localSongs ?? []
+        extraArriba = merged.extra
         // Portadas donde no haya una propia, y el orden unido: el tuyo se respeta y lo nuevo va detrás; si este
         // iPhone no tenía orden propio, se adopta el de la copia. Igual que Library.importJson en Android.
         if let extra = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {

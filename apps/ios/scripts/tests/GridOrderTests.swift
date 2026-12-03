@@ -6,7 +6,7 @@ var fallos = 0
 func igual<T: Equatable>(_ a: T, _ b: T, _ que: String) {
     if a != b { fallos += 1; print("❌ \(que): \(a) ≠ \(b)") }
 }
-struct Song: Identifiable, Hashable, Codable { let id: String; let title: String; let artist: String; let thumbnail: URL? }
+// `Song` es la de verdad (LibraryModel.swift, 3-E).
 
 // Dos carpetas delante y tres playlists detrás, como en Playlists.
 let ids = ["f:Gim", "f:Via", "Noche", "Playa", "Correr"]

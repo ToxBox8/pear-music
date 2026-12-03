@@ -1,13 +1,13 @@
 import Foundation
 
-struct Song: Identifiable, Hashable, Codable {
-    let id: String          // videoId
-    let title: String
-    let artist: String
-    let thumbnail: URL?
-
-    /// Misma carátula a otra resolución (las URLs de YouTube Music admiten =wN-hN).
+// `Song` está en LibraryModel.swift (sólo Foundation: lo usan los tests de Linux con lo que no se conoce, 3-E).
+extension Song {
+    /// Misma carátula a otra resolución (las URLs de YouTube Music admiten =wN-hN). Una portada propia (3-E bis, sólo
+    /// en este dispositivo) manda sobre todo; una canción propia lleva la carátula de sus etiquetas si su archivo está
+    /// aquí (nunca viaja: en otro, la de la marca). Igual que `Song.thumb` de Android.
     func thumb(_ px: Int) -> URL? {
+        if let propia = SongCovers.url(id) { return propia }
+        if isLocal { return LocalMusic.caratula(id) }
         guard let t = thumbnail?.absoluteString,
               let r = t.range(of: "=w\\d+-h\\d+[^/]*$", options: .regularExpression) else { return thumbnail }
         return URL(string: t.replacingCharacters(in: r, with: "=w\(px)-h\(px)-l90-rj")) ?? thumbnail
@@ -376,6 +376,16 @@ enum YTClient {
     }
 
     private static let origin = ["Origin": "https://music.youtube.com"]
+
+    /// La página pública de un álbum o playlist (importar por enlace de YouTube Music, sin sesión; 3-E bis).
+    static func browsePublic(_ browseId: String) async throws -> [String: Any] { try await browse(["browseId": browseId]) }
+
+    /// La cola pública de una lista (`next`): de un álbum `OLAK5uy_…` sale aquí el `MPREb_…` de su página.
+    static func nextPublic(_ playlistId: String) async throws -> [String: Any] {
+        await ensureVisitorData()
+        return try await post("https://music.youtube.com/youtubei/v1/next?prettyPrint=false",
+                              body: ["context": webContext, "playlistId": playlistId], headers: origin)
+    }
     private static func browse(_ body: [String: Any], hl: String = "es") async throws -> [String: Any] {
         await ensureVisitorData()
         var b = body
@@ -740,5 +750,51 @@ enum YTClient {
         } else if let a = node as? [Any] {
             a.forEach { collect($0, key: key, found) }
         }
+    }
+}
+
+extension YouTubeImport {
+    /// Pide la lista a YouTube Music. Igual que `YouTubeImport.traer` de Android.
+    static func traer(_ enlace: Enlace) async throws -> Leida {
+        let browseId: String
+        switch enlace {
+        case .album(let b): browseId = b
+        case .lista(let id): browseId = "VL" + id
+        case .listaDeAlbum(let id):
+            var mpreb: String?
+            let cola = try await YTClient.nextPublic(id)
+            YTClient.collect(cola, key: "browseEndpoint") { b in
+                if mpreb == nil, let x = b["browseId"] as? String, x.hasPrefix("MPREb_") { mpreb = x }
+            }
+            browseId = mpreb ?? "VL" + id
+        }
+        let pagina = try await YTClient.browsePublic(browseId)
+        var cabecera: [String: Any]?
+        for k in ["musicResponsiveHeaderRenderer", "musicDetailHeaderRenderer", "musicEditablePlaylistDetailHeaderRenderer", "musicImmersiveHeaderRenderer"] where cabecera == nil {
+            YTClient.collect(pagina, key: k) { if cabecera == nil && $0["title"] != nil { cabecera = $0 } }
+        }
+        let esAlbum = browseId.hasPrefix("MPREb_")
+        let titulo = cabecera.map { YTClient.runsText($0["title"]) }.flatMap { $0.isEmpty ? nil : $0 }
+        let artista = cabecera.map { YTClient.runsText($0["straplineTextOne"]) }.flatMap { $0.isEmpty ? nil : $0 }
+        let anio = cabecera.map { YTClient.runsText($0["subtitle"]) }.flatMap { s in
+            s.range(of: "\\b(19|20)\\d{2}\\b", options: .regularExpression).map { String(s[$0]) }
+        }
+        var portada: URL?
+        if let cabecera {
+            YTClient.collect(cabecera, key: "musicThumbnailRenderer") { r in
+                guard portada == nil else { return }
+                let thumbs = (r["thumbnail"] as? [String: Any])?["thumbnails"] as? [[String: Any]]
+                portada = (thumbs?.last?["url"] as? String).flatMap(URL.init)
+            }
+        }
+        let canciones = try await YTClient.collectionSongs(RemoteCollection(id: browseId, title: titulo ?? "",
+                                                                           subtitle: artista.map { "• \($0)" } ?? "", thumbnail: portada))
+        if canciones.isEmpty {
+            throw NoSePuede(mensaje: L("No hemos podido leer canciones de ese enlace. Comprueba que la lista es pública u oculta, no privada."))
+        }
+        var album: AlbumInfo?
+        if esAlbum { album = AlbumInfo(browseId: browseId, subtitle: ""); album?.artist = artista; album?.year = anio }
+        return Leida(nombre: titulo ?? (esAlbum ? L("Álbum de YouTube Music") : L("Playlist de YouTube Music")),
+                     canciones: canciones, portada: portada, album: album)
     }
 }

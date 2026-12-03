@@ -19,6 +19,10 @@ final class Incident: ObservableObject {
     private let d = UserDefaults.standard
     private init() { load() }
 
+    /// Sólo capturas y tests: un estado sin firma (nivel 3 = la pantalla de mantenimiento). Como Android.
+    func estadoDePrueba(_ s: State) { dePrueba = true; state = s }
+    private var dePrueba = false
+
     nonisolated static func verify(payload: String, sig: String, publicKey: String = publicKey) -> [String: Any]? {
         guard let keyData = Data(base64Encoded: publicKey), let sigData = Data(base64Encoded: sig),
               let key = try? Curve25519.Signing.PublicKey(rawRepresentation: keyData),
@@ -74,6 +78,7 @@ final class Incident: ObservableObject {
     }
 
     private func apply(_ s: State) {
+        guard !dePrueba else { return }
         state = s
         d.set(s.level, forKey: "incident.level")
     }
@@ -124,7 +129,8 @@ struct IncidentOverlay: View {
             }
             if st.level == 3 && !bypass {
                 VStack(spacing: 10) {
-                    GradientIcon(systemName: "wrench.and.screwdriver.fill", palette: 3, size: 72).padding(.bottom, 14)
+                    // Servidor caído = «dormida» (3-C, brandbook pág. 18), en vez del icono de obras.
+                    Mascota(pose: "dormida", escala: 1.2).padding(.bottom, 14)
                     Text(L("En mantenimiento")).font(.largeTitle.bold()).multilineTextAlignment(.center)
                     Text(st.message).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     Text(L("Mientras tanto no se puede buscar, actualizar ni enviar nada. Tu música descargada sigue aquí."))

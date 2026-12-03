@@ -1581,3 +1581,217 @@
 1581	pulse
 1582	pulses
 1583	{0} pulses
+1584	You now have {0} pulses. Thanks for being here from the start.
+1585	Redeem your founder code
+1586	Redeeming…
+1587	Redeem
+1588	Capitals, spaces and dashes don't matter.
+1589	That code doesn't exist. Check it's typed correctly
+1590	That code has expired
+1591	Another account has already used that code
+1592	You'll show it on your profile when it arrives.
+1593	What you have
+1594	Founder frame
+1595	Check the code: a character doesn't match
+1596	We give it to you on Instagram when you send us the word from the WhatsApp channel. It works once per account: 500 pulses and the Founder frame.
+1597	I have a code
+1598	Your founder code
+1599	You've already redeemed a founder code on this account
+1600	{0} more pulses
+1601	You're a founder now!
+1602	Settings and your account
+1603	Create it for free, no password: your music travels encrypted between your devices and you earn pulses.
+1604	Devices, sync and security
+1605	The account name is for you: it's encrypted and your devices see it. When you start a Jam it's suggested as your name, and you can change it. It isn't a username: nobody can search for you by it.
+1606	On Home, your circle
+1607	On Home, ⋯ › Account
+1608	On Home, ⋯ › Pulses
+1609	On the new device, open Home › ⋯ › Account › Sign in with another device and point the camera at its code.
+1610	On your other device, open Home › ⋯ › Account › Add a device and scan this code.
+1611	In ⋯ you'll find Settings (theme, player, widgets, your data and help), your optional account and your pulses.
+1612	Founder
+1613	Whoever joins will see it.
+1614	Activity and what they are
+1615	Give it a name in Account › Security and account.
+1616	Your account
+1617	Your profile
+1618	Your profile comes with your account
+1619	I already have an account
+1620	account email cloud sync backup encrypted key recovery sign in devices sign out
+1621	profile name founder
+1622	pulses balance code founder frame points
+1623	+{0} pulses · until {1}
+1624	1: {0} · 5: {1}
+1625	You now have {0} pulses.
+1626	With an account, you answer short surveys and earn pulses. Answers aren't linked to your account.
+1627	Answer the questions that don't say «optional» to send it.
+1628	Create your account to answer them
+1629	When there's a new one, it'll show up here.
+1630	Choose up to {0}.
+1631	Choose as many as you like.
+1632	Survey
+1633	Surveys
+1634	Sending…
+1635	Send · +{0} pulses
+1636	Write here
+1637	This survey is already closed
+1638	This survey is no longer here
+1639	Done. Thanks!
+1640	No surveys right now
+1641	Don't write your name or personal details. {0} of {1}.
+1642	You may have done it already, or it has closed.
+1643	Answer and earn {0} pulses.
+1644	Your answers aren't linked to your account: they're stored separately, without your name or your device.
+1645	Back to Pulses
+1646	You've already answered this survey
+1647	{0} (optional)
+1648	Thanks for answering!
+1649	You can only answer once per account. Thanks!
+1650	 One own song doesn't travel in the QR.
+1651	 {0} own songs don't travel in the QR.
+1652	Unnamed file
+1653	Unknown artist
+1654	Add songs you already have on your device: mp3, m4a, flac, ogg, opus or wav.
+1655	Added to the Jam
+1656	Added to the Jam. One own song wasn't added.
+1657	Added to the Jam. {0} own songs weren't added.
+1658	Adding your song…
+1659	Adding {0} of {1}…
+1660	Add the file…
+1661	Add own music
+1662	None on this device yet.
+1663	Delete the file
+1664	Delete the file from this device
+1665	Search on YouTube
+1666	The file is damaged or can't be read.
+1667	On your other devices
+1668	This format can't be played on this device.
+1669	It's protected with DRM and can't be played outside its store.
+1670	You free up space. The song stays in your playlists as «Not on this device».
+1671	The files you've added, copied into Jiyu Pulse. They're only on this device.
+1672	Hold to delete your own music
+1673	Own music
+1674	Not on this device
+1675	Not enough space
+1676	There's no space left on the device.
+1677	Nothing was duplicated.
+1678	Couldn't add it
+1679	Couldn't add them
+1680	Couldn't add:
+1681	To add what you picked you need about {0} free and there's {1}. Free up space and try again.
+1682	Fold «On your other devices»
+1683	Remove from library
+1684	It leaves Own music, your playlists and favourites, on all your devices. The file on this device is deleted too.
+1685	They're deleted only from this device. The songs stay in your library and playlists as «Not on this device».
+1686	It's copied into Jiyu Pulse. It never leaves your devices.
+1687	If you want, you can delete the original to save space.
+1688	If you want, you can delete the originals to save space.
+1689	Untitled
+1690	It only has your own music, and that doesn't travel in a QR.
+1691	One was already here.
+1692	View
+1693	View «On your other devices»
+1694	And {0} more.
+1695	It was already in Jiyu Pulse
+1696	They were already in Jiyu Pulse
+1697	It's in Jiyu Pulse now
+1698	They're in Jiyu Pulse now
+1699	{0} GB
+1700	{0} MB
+1701	{0} were already here.
+1702	«{0}» is a file from another of your devices. You can search for it on YouTube or add the same file here.
+1703	«{0}»: {1}
+1704	Delete the file from this device?
+1705	Remove «{0}» from your library?
+1706	1 play this month
+1707	Open the playlist in Apple Music.
+1708	Open the playlist in Spotify and tap ⋯ › Share › Copy link.
+1709	Open the playlist or album in YouTube Music (or in YouTube).
+1710	Open the playlist or album → Share → Copy link. Public or unlisted.
+1711	Open the playlist → ⋯ → Share → Copy link. Up to about 100 songs come over.
+1712	Open the playlist → ⋯ → Share → Copy link. It has to be public.
+1713	Here, in «From Spotify», tap «Choose the Exportify file» and pick that file.
+1714	Here, tap «SimpMusic backup» and pick that file.
+1715	Here, tap «Import backup» and pick that file. Whatever you don't have is added and nothing is deleted.
+1716	Drag the playlists to put them wherever you like.
+1717	Find the playlist and tap «Export»: a .csv file is saved in Downloads.
+1718	Find your songs. They're usually in «Audio», «Music» or «Downloads».
+1719	Change cover
+1720	Song added
+1721	With a playlist link
+1722	With a playlist or album link. They arrive exact.
+1723	With the link or with an Exportify file
+1724	When it's done, you can delete the originals if you want to save space.
+1725	How to do it
+1726	How to do it: {0}
+1727	From Apple Music
+1728	From Spotify
+1729	From YouTube Music
+1730	Choose the Exportify file
+1731	Choose a photo
+1732	On Home, your circle › Your profile
+1733	In SimpMusic, go to Settings › Backup and make a backup. A .backup file is saved.
+1734	On the other phone, open Library › + › Import music › «Export backup». A library.json file is saved.
+1735	Apple Music link
+1736	Spotify link
+1737	YouTube Music link
+1738	It's the same file that's already in Own music. Nothing was duplicated.
+1739	It's an automatic mix and changes every time. Save the songs to a playlist of your own and copy its link.
+1740	That list is private: only your account can see it. Make it public or unlisted and copy the link again.
+1741	That link isn't from YouTube Music. Copy the one for a playlist or album (Share › Copy link).
+1742	It's in Your music › Own music. If you like, you can delete the original to save space.
+1743	They're in Your music › Own music. If you like, you can delete the originals to save space.
+1744	Save your library to a library.json
+1745	Do it now
+1746	Import music
+1747	Playlists go back to being sorted by recent and Search goes back to Home. No playlist is deleted.
+1748	Tick the playlists you want to bring and tap «Import».
+1749	Music on this device
+1750	You don't need to sign in, but the list has to be public or unlisted: private ones can't be read.
+1751	We couldn't read any songs from that link. Check that the list is public or unlisted, not private.
+1752	That photo couldn't be used
+1753	The link couldn't be read. Check your connection and try again.
+1754	Other
+1755	To choose several, press and hold one and then tap the others.
+1756	For longer lists: the .csv file from exportify.app brings every song and matches them better. The ⓘ tells you how.
+1757	YouTube Music playlist
+1758	Cover for «{0}»
+1759	Try another image (JPEG, PNG or WebP).
+1760	Get it onto this phone (for example, by email or through your cloud).
+1761	Remove cover
+1762	They're the same files that are already in Own music. Nothing was duplicated.
+1763	Its playlists, exact
+1764	Only saved on this device: it doesn't sync.
+1765	Tap Share › Copy link.
+1766	Tap «Import». We look up each song on YouTube Music and show you the doubtful ones before saving.
+1767	Tap «Music on this device». Your phone's file picker opens.
+1768	Tap «Select» or «Open». Jiyu Pulse makes a copy of each one.
+1769	Tap ⋯ (the three dots) › Share › Copy link.
+1770	Your audio files. Press and hold one to choose several.
+1771	Own music are copied into Jiyu Pulse and never leave your devices.
+1772	A Jiyu Pulse library.json, without deleting anything
+1773	You already had one: it wasn't duplicated.
+1774	Come back here, tap «From Apple Music» and then «Paste».
+1775	Come back here, tap «From Spotify», «Paste» and «Import». That way about 100 songs come over at most.
+1776	Come back here, tap «From YouTube Music», «Paste» and «Import».
+1777	You already had it
+1778	You already had them
+1779	statistics plays most played month year summary
+1780	profile name founder statistics
+1781	{0} songs added
+1782	{0} songs, same as on YouTube Music. It's in your Library now; nothing was downloaded.
+1783	{0} plays this month
+1784	You already had {0}: they weren't duplicated.
+1785	Is it longer? In the browser, go to exportify.app and tap «Get started» to sign in with your Spotify account.
+1786	YouTube Music album
+1787	One is saved each day and the last {0} are kept. To restore it: Library › + › Import music › Import backup.
+1788	Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries. Spotify is a trademark of Spotify AB. YouTube Music is a trademark of Google LLC. Jiyu Pulse is not affiliated with any of them.
+1789	Trademarks
+1790	38 of 40 songs. It's in your Library now; nothing was downloaded (use “Download all” if you want it offline). The 2 missing ones stay in the playlist, under “Not added”, so you can search for them again.
+1791	Add songs you already have on your device: mp3, m4a, flac or wav.
+1792	Under ⋯ you'll find Settings (theme, player, your data and help), your optional account and your pulses.
+1793	That link is a mix: YouTube Music makes it for you and it can't be imported. Copy the one of a playlist or an album.
+1794	Can't be played on iPhone
+1795	To choose several, tap “Select” and then tap the ones you want.
+1796	Your audio files. Tap “Select” to choose several.
+1797	“Summer 2026” imported

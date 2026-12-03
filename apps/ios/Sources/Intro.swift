@@ -38,8 +38,9 @@ struct TourOverlay: View {
         Step(key: "tab", tab: "discover", title: L("Descubrir"), text: L("Fragmentos de canciones que te pueden gustar, a pantalla completa. Desliza para la siguiente y toca dos veces para «Me gusta». Si no lo usas, deslízalo a la izquierda en Ajustes › Aspecto › Pestañas. Toca la pestaña Descubrir.")),
         Step(key: "tab", tab: "home", title: L("Inicio"), text: L("Lo último que has escuchado, radios hechas para ti, lo nuevo de tus artistas y lo que fijes arriba. La campana trae los avisos de Jiyu Pulse. Toca la pestaña Inicio.")),
         Step(key: "jam", tab: nil, title: L("Jam"), text: L("Una playlist compartida con quien esté contigo, aunque tenga un Android. Escanea el QR para entrar al momento, o escribe el código.")),
-        // Ajustes es el engranaje de arriba a la izquierda en Inicio (fase 0 de x.1.1): va mientras Inicio está a la vista.
-        Step(key: "settings", tab: nil, title: L("Ajustes"), text: L("Tema, reproductor (casete, vinilo, Air), tu cuenta opcional, tus datos y ayuda.")),
+        // Ajustes, Cuenta y Pulsos están en el ⋯ de arriba a la derecha de Inicio (3-C; antes, el engranaje de la izquierda).
+        // Sin «widgets»: iOS aún no los tiene (el texto de Android sí los nombra).
+        Step(key: "home:mas", tab: nil, title: L("Ajustes y tu cuenta"), text: L("En ⋯ están Ajustes (tema, reproductor, tus datos y ayuda), tu cuenta opcional y tus pulsos.")),
         Step(key: "tab", tab: "library", title: L("Biblioteca"), text: L("Tus playlists, favoritos y descargas, también sin conexión. Fija arriba lo que más escuches con la chincheta y toca un artista para ver toda su discografía. Toca la pestaña Biblioteca.")),
     ]
 
@@ -145,7 +146,6 @@ enum GuideSteps {
     static var settings: [GuideStep] { [
         GuideStep(keys: ["settings:search"], title: L("Buscar en Ajustes"), text: L("Escribe lo que buscas, por ejemplo «ecualizador» o «tema», y te lleva directo a la opción.")),
         GuideStep(keys: ["settings:mail"], title: L("Buzón y errores"), text: L("La carta abre el buzón de sugerencias y el escarabajo, «Informar de un error». Cada envío tiene número de ticket y la respuesta te llega sólo a ti, a la campana.")),
-        row(L("Cuenta"), L("Opcional. Guarda tu biblioteca en la nube, cifrada con una clave que sólo tienes tú, y pásala a otro móvil.")),
         row(L("Tema"), L("Cristal (luz con los colores de la carátula), Aire (plata), Neón (synthwave) o Sistema. Y claro, oscuro o según el móvil."), .aspect),
         row(L("Reproductor"), L("Normal, Casete, Vinilo o Air. También se cambia manteniendo pulsado el mini reproductor."), .aspect),
         row(L("Colores de la portada"), L("La app y el reproductor toman los colores de la canción que suena. Elige dónde y cuánto, con presets o a tu gusto."), .aspect),
@@ -160,7 +160,6 @@ enum GuideSteps {
         row(L("Fundido entre canciones"), L("La canción baja al final y la siguiente entra suave: 3, 6 o 10 segundos."), .audio),
         row(L("Descargas"), L("Cuánto ocupan tus canciones descargadas y borrarlas.")),
         row(L("Ordenar playlists por"), L("Recientes, A-Z, Z-A, por tamaño o a mano. Con «Editar playlists» las ordenas arrastrando."), .library),
-        row(L("Descargadas y Favoritos"), L("Como portada grande en Playlists o como fila en «Tu música»."), .library),
         row(L("Avisos"), L("Las caídas y novedades de Jiyu Pulse, también como notificación si quieres."), .help),
         row(L("Guía inicial"), L("Vuelve a ver la bienvenida, el recorrido y las historias."), .help),
         row(L("Tus datos"), L("Exporta todo lo que la app guarda de ti en un archivo o bórralo. Aquí también se activa o se quita la telemetría."), .help),

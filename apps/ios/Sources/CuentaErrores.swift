@@ -29,6 +29,9 @@ enum CuentaErrores {
         case "codigo_caducado": return L("Ese código ya ha caducado")
         case "codigo_usado": return L("Ese código ya lo ha usado otra cuenta")
         case "codigo_ya_canjeado": return L("Ya canjeaste un código de fundador en esta cuenta")
+        // Encuestas (3-D, puntos.md §6.10). Sólo el texto: la pantalla llega al final del bloque 3 (orden 13).
+        case "encuesta_respondida": return L("Ya respondiste esta encuesta")
+        case "encuesta_cerrada": return L("Esta encuesta ya está cerrada")
         case "codigo_mal_escrito": return L("Revisa el código: algún carácter no cuadra")
         case "version_bloque": return L("Actualiza la app para ver tu biblioteca")
         case "bloque_roto": return L("Tu biblioteca de la nube no se puede abrir")

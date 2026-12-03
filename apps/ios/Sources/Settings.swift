@@ -230,7 +230,6 @@ struct PlayerSettings: View {
 // MARK: Biblioteca
 struct LibrarySettings: View {
     @AppStorage("playlistSort") private var sort = "recent"
-    @AppStorage("smartPlacement") private var placement = "playlists"
     @ObservedObject private var skip = ReelsSkip.shared
     @State private var showReorder = false
 
@@ -252,21 +251,11 @@ struct LibrarySettings: View {
             Section {
                 Button { showReorder = true } label: { Label(L("Editar playlists"), systemImage: "line.3.horizontal") }
             } footer: {
-                Text(L("Arrastra las playlists, Descargadas y Favoritos para colocarlas donde quieras."))
+                Text(L("Arrastra las playlists para colocarlas donde quieras."))
             }
             .glassRow()
 
-            Section {
-                Picker(L("Descargadas y Favoritos"), selection: $placement) {
-                    Text(L("En Playlists (portada grande)")).tag("playlists")
-                    Text(L("En «Tu música» (fila)")).tag("music")
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            } header: { Text(L("Descargadas y Favoritos")).tourTarget("section:" + L("Descargadas y Favoritos")) } footer: {
-                Text(placement == "music" ? L("Aparecen como filas en «Tu música», encima de Canciones.") : L("Aparecen con su portada al principio de la carpeta Playlists, en «Tu música»."))
-            }
-            .glassRow()
+            // Descargadas y Favoritos van siempre en «Tu música» (cambio 5 del 3-E bis): ya no hay ajuste.
 
             // «No me interesa» de Descubrir (2.7 de x.1.1): cuántas hay y vaciarlas.
             Section {
@@ -297,7 +286,7 @@ struct LibrarySettings: View {
             }
             .glassRow()
 
-            ResetSection(section: L("Biblioteca"), what: L("Las playlists vuelven a ordenarse por recientes, Descargadas y Favoritos al carrusel y Buscar a Inicio. No se borra ninguna playlist.")) {
+            ResetSection(section: L("Biblioteca"), what: L("Las playlists vuelven a ordenarse por recientes y Buscar a Inicio. No se borra ninguna playlist.")) {
                 SettingsReset.library()
             }
         }
@@ -333,6 +322,13 @@ struct AboutView: View {
 
             Section {
                 Text(L("Cliente no oficial de YouTube Music. Usa una API no oficial de YouTube, así que puede dejar de funcionar si YouTube la cambia. Las descargas se guardan en este iPhone."))
+                    .font(.subheadline)
+            }
+            .glassRow()
+
+            // Marcas de terceros (docs/legal/marcas-terceros.md, DECISIONS 114): la frase que pide Apple donde hay texto legal.
+            Section(L("Marcas")) {
+                Text(L("Apple y Apple Music son marcas de Apple Inc., registradas en EE. UU. y en otros países. Spotify es una marca de Spotify AB. YouTube Music es una marca de Google LLC. Jiyu Pulse no está afiliada a ninguna de ellas."))
                     .font(.subheadline)
             }
             .glassRow()

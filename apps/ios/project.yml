@@ -46,6 +46,15 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.example.libremusic
             CFBundleURLSchemes: [libremusic]
+        # Música propia (3-E): «Abrir con Jiyu Pulse» / compartir un archivo de audio desde Archivos u otra app. La app
+        # recibe una copia (no lo abre en su sitio) y la copia dentro (LocalMusic, onOpenURL). Alternate: no se queda
+        # como la app de audio por defecto.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Audio
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.audio, public.mp3, public.mpeg-4-audio, com.apple.m4a-audio, public.aac-audio, org.xiph.flac, com.microsoft.waveform-audio]
+        LSSupportsOpeningDocumentsInPlace: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

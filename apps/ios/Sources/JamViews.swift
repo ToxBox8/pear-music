@@ -29,6 +29,8 @@ private struct JamStartView: View {
     @EnvironmentObject var jam: JamService
     @Environment(\.dismiss) private var dismiss
     @AppStorage("jamName") private var name = ""
+    @AppStorage("accountName") private var nombreCuenta = ""
+    @ObservedObject private var cuenta = CuentaPear.shared
     @State private var title = ""
     @State private var code = ""
     @State private var scanning = false
@@ -36,6 +38,12 @@ private struct JamStartView: View {
     private var hasName: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
+        contenido.onAppear {
+            if !hasName, cuenta.tieneCuenta { name = String(nombreCuenta.trimmingCharacters(in: .whitespacesAndNewlines).prefix(30)) }
+        }
+    }
+
+    private var contenido: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
                 VStack(alignment: .leading, spacing: 10) {
@@ -45,8 +53,12 @@ private struct JamStartView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                JamTextField(label: L("Tu nombre"), prompt: L("Así te verán los demás"), text: $name)
+                // Con cuenta, «Tu nombre» se rellena con el nombre de la cuenta (3-C, lo decidió Toxbox) si no habías
+                // escrito ya uno para el Jam; se puede cambiar antes de empezar. Igual que `JamStart` de Android.
+                JamTextField(label: L("Tu nombre"), prompt: L("Así te verán los demás"), text: $name,
+                             footer: cuenta.tieneCuenta ? L("Lo verán quienes se unan.") : nil)
                     .textContentType(.givenName)
+                    .accessibilityIdentifier("jamTuNombre")
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text(L("Crear uno")).font(.title3.bold())
@@ -118,6 +130,7 @@ private struct JamTextField: View {
     let label: String
     let prompt: String
     @Binding var text: String
+    var footer: String? = nil
     @AppStorage("theme") private var themeID = AppTheme.glass.rawValue
 
     var body: some View {
@@ -130,6 +143,7 @@ private struct JamTextField: View {
                 .background(ThemeSurface(radius: 14))
                 .submitLabel(.done)
                 .autocorrectionDisabled()
+            if let footer { Text(footer).font(.footnote).foregroundStyle(.secondary) }
         }
     }
 }
@@ -595,10 +609,10 @@ private struct JamAddSongsView: View {
             List {
                 if query.isEmpty {
                     if !library.favorites.isEmpty {
-                        Section(L("Tus favoritos")) { rows(Array(library.favorites.prefix(40))) }
+                        Section(L("Tus favoritos")) { rows(Array(library.favorites.filter { !$0.isLocal }.prefix(40))) }
                     }
                     if !library.recents.isEmpty {
-                        Section(L("Escuchado hace poco")) { rows(Array(library.recents.prefix(20))) }
+                        Section(L("Escuchado hace poco")) { rows(Array(library.recents.filter { !$0.isLocal }.prefix(20))) }
                     }
                 } else {
                     rows(results)

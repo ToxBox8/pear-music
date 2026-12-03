@@ -1,0 +1,136 @@
+{
+  "descripcion": "Lo que esta versión no conoce se conserva tal cual (3-E; lo decidió Toxbox el 2-12-2026, como albumFolders): leer «biblioteca» y guardarla da lo mismo (con las claves ordenadas), también tras pasarla por la sync (marcar y unir con otro dispositivo, y volver a ponerla en la app). «rutas»: lo desconocido que tiene que seguir ahí. Generado por tools/spec/generar-locales.mjs.",
+  "biblioteca": {
+    "favorites": [
+      {
+        "id": "f1",
+        "title": "Canción f1",
+        "artist": "Artista",
+        "thumbnail": null,
+        "bpm": 128
+      }
+    ],
+    "playlists": [
+      {
+        "id": "E621E1F8-C36C-495A-93FC-0C247A3E6E5F",
+        "name": "Mezcla",
+        "ritmo": 120,
+        "colaborativa": {
+          "con": [
+            "x"
+          ]
+        },
+        "songs": [
+          {
+            "id": "yt1",
+            "title": "Canción yt1",
+            "artist": "Artista",
+            "thumbnail": null,
+            "letra": {
+              "sync": true
+            }
+          },
+          {
+            "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+            "title": "Canción local:xj4bnp4pahh6uqkbidpf3lrcem",
+            "artist": "Artista",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac",
+              "bitrate": 900
+            }
+          }
+        ]
+      },
+      {
+        "id": "5F0C0000-0000-4000-8000-000000000001",
+        "name": "Currents",
+        "songs": [],
+        "album": {
+          "browseId": "MPREb_x",
+          "artist": "Tame Impala",
+          "year": "2015",
+          "sello": "Modular"
+        }
+      }
+    ],
+    "recents": [
+      {
+        "id": "r1",
+        "title": "Canción r1",
+        "artist": "Artista",
+        "thumbnail": null,
+        "veces": 3
+      }
+    ],
+    "folders": [
+      {
+        "id": "9B2F0C55-0000-4000-8000-000000000002",
+        "name": "Gimnasio",
+        "color2": "#123"
+      }
+    ],
+    "followedArtists": [
+      {
+        "browseId": "UC1",
+        "name": "Artista",
+        "since": 1763100000000,
+        "estrella": true
+      }
+    ],
+    "albumFolders": [
+      {
+        "id": "D7A1E3F0-0000-4000-8000-000000000003",
+        "name": "Años 70",
+        "orden": "z"
+      }
+    ],
+    "localSongs": [
+      {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "Canción local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "artist": "Artista",
+        "thumbnail": null,
+        "local": {
+          "dur": 215000,
+          "album": "Maqueta",
+          "fmt": "flac",
+          "bitrate": 900
+        }
+      }
+    ],
+    "futuro": {
+      "version": 2,
+      "lista": [
+        1,
+        2.5,
+        "tres",
+        null,
+        true
+      ]
+    },
+    "amigos": [
+      {
+        "id": "A1",
+        "nombre": "Ana"
+      }
+    ]
+  },
+  "rutas": [
+    "favorites/0/bpm",
+    "playlists/0/ritmo",
+    "playlists/0/colaborativa/con/0",
+    "playlists/0/songs/0/letra/sync",
+    "playlists/0/songs/1/local/bitrate",
+    "playlists/1/album/sello",
+    "recents/0/veces",
+    "folders/0/color2",
+    "followedArtists/0/estrella",
+    "albumFolders/0/orden",
+    "localSongs/0/local/bitrate",
+    "futuro/lista/1",
+    "amigos/0/nombre"
+  ]
+}

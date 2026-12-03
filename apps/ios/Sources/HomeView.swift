@@ -16,6 +16,9 @@ struct HomeView: View {
     // Capturas de Ajustes (07, 08): Ajustes ya no es una pestaña, así que se abre su hoja desde Inicio.
     @State private var showSettings = Demo.current?.tab == .settings
     @State private var showAvisos = false
+    @State private var showCuenta = false
+    @State private var showPulsos = false
+    @State private var showPerfil = false
     @ObservedObject private var avisos = AvisosStore.shared
     @State private var query = Demo.current?.query ?? ""
 
@@ -110,26 +113,42 @@ struct HomeView: View {
             .navigationDestination(for: RemoteArtist.self) { ArtistView(artist: $0) }
             .navigationDestination(for: UUID.self) { PlaylistV11View(playlistID: $0) }
             .toolbar {
-                // Ajustes vive siempre aquí, arriba a la izquierda; ya no puede ir en la barra (lo decidió Toxbox).
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { showSettings = true } label: { Image(systemName: "gearshape").tourTarget("settings") }
-                        .accessibilityLabel(L("Ajustes"))
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
+                // 3-C (lo decidió Toxbox): a la izquierda, el Jam y la campana; a la derecha, tu círculo («Tu perfil») y ⋯
+                // con Ajustes, Cuenta y Pulsos. Ya no hay engranaje. Igual que la cabecera de `HomeScreen` en Android.
+                ToolbarItemGroup(placement: .navigationBarLeading) {
                     Button { jam.showSheet = true } label: {
                         Image(systemName: jam.isActive ? "person.3.fill" : "person.3")
                             .tourTarget("jam")
                     }
                     .accessibilityLabel(jam.isActive ? L("Abrir el Jam") : L("Jam con amigos"))
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
                     AvisosBell { showAvisos = true }
+                }
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    BotonPerfil { showPerfil = true }
+                    MenuInicio(ajustes: { showSettings = true }, cuenta: { showCuenta = true }, pulsos: { showPulsos = true })
+                        .tourTarget("home:mas")
                 }
             }
             // Ajustes siempre va en hoja (fase 0): el tema y el modo se aplican dentro, que en iOS 16 no se heredan.
             .sheet(isPresented: $showSettings) { SettingsView().modifier(ThemeAppearance()) }
             // Guía de Ajustes o novedades (1.1): se abre la hoja de Ajustes.
             .onReceive(Guide.shared.$active) { if $0 != nil { showSettings = true } }
+            // Cuenta ya no está en la hoja de Ajustes (3-C): se apila aquí, como Avisos. ⋯ › Pulsos abre Pulsos sola (atrás
+            // vuelve a Inicio); al acabar un recorrido abierto desde ahí se llega a Cuenta (`CuentaSuelta`).
+            .navigationDestination(isPresented: $showCuenta) { CuentaView() }
+            .navigationDestination(isPresented: $showPulsos) { CuentaSuelta(inicio: .pulsos) }
+            .navigationDestination(isPresented: $showPerfil) { PerfilView() }
+            .demoRoute(.perfil) { PerfilView() }
+            .demoRoute(.avisosVacio) { AvisosView() }
+            // «Buscar en YouTube» de una canción propia que no está aquí (3-E), si Buscar está en Inicio.
+            .onReceive(Navegar.shared.$buscar.compactMap { $0 }) { q in
+                guard searchInHome else { return }
+                query = q; Navegar.shared.buscar = nil
+            }
+            .onReceive(CuentaAbrir.shared.$pedida.compactMap { $0 }) { p in
+                CuentaAbrir.shared.pedida = nil
+                if p == .cuenta { showCuenta = true } else { showPulsos = true }
+            }
             .navigationDestination(isPresented: $showAvisos) { AvisosView() }
             .onReceive(avisos.$abrir.filter { $0 }) { _ in
                 avisos.abrir = false

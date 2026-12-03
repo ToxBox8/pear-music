@@ -113,7 +113,7 @@ struct BackupSection: View {
             }
         } header: { Text(L("Copia automática")) } footer: {
             Text(backup.error ?? message ?? (backup.enabled
-                ? L("Se guarda una al día y se dejan las {0} últimas. Para recuperarla: Biblioteca › Importar › Importar copia.", AutoBackup.keep)
+                ? L("Se guarda una al día y se dejan las {0} últimas. Para recuperarla: Biblioteca › + › Importar música › Importar copia.", AutoBackup.keep)
                 : L("Una copia al día de tus favoritos, playlists y álbumes en la carpeta que elijas. Elige una que se sincronice (iCloud Drive, Google Drive…) para no perder nada al cambiar de móvil.")))
         }
         .glassRow()

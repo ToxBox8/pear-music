@@ -1,0 +1,18 @@
+{
+  "images": [
+    {
+      "filename": "mascota-enamorada@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "mascota-enamorada@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

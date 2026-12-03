@@ -89,7 +89,6 @@ struct PlaylistsListView: View {
     @EnvironmentObject var downloads: DownloadStore
     @AppStorage("playlistSort") private var sort = "recent"
     @AppStorage("playlistOrder") private var orderRaw = ""
-    @AppStorage("smartPlacement") private var placement = "playlists"
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var query = ""
@@ -134,7 +133,8 @@ struct PlaylistsListView: View {
     ] }
 
     private var folder: PlaylistFolder? { folderID.flatMap { id in library.folders.first { $0.id == id } } }
-    private var smartHere: Bool { folderID == nil && placement != "music" }
+    /// Descargadas y Favoritos ya no van en Playlists (cambio 5 del 3-E bis): siempre son filas de «Tu música».
+    private var smartHere: Bool { false }
 
     private var keys: [String] {
         LibraryOrder.level(folderID, playlists: library.userPlaylists, folders: library.folders, sort: sort,
@@ -1099,7 +1099,7 @@ struct ImportView: View {
     @State private var pending = ImportJob.pending()
     @State private var simpLists: [SimpPlaylist] = []
 
-    enum FileMode { case library, csv, simpMusic }
+    enum FileMode { case library, csv, simpMusic, audio }
 
     enum Status: Equatable {
         case idle
@@ -1119,148 +1119,236 @@ struct ImportView: View {
         }
     }
 
+    /// La hoja se abre en la lista (`ImportView(inicio:)` lo cambia sólo en las capturas).
+    @State private var path: [PasoImportar] = []
+    var inicio: [PasoImportar] = []
+    /// Sólo capturas (90f, 90g): el resumen del final o un error ya puestos.
+    var resumenInicial: (String, String)? = nil
+    var errorInicial: String? = nil
+    @State private var listo = false
+
+    /// Explícito: con propiedades privadas el de miembros no se ve desde otros archivos (las capturas lo usan).
+    init(inicio: [PasoImportar] = [], resumenInicial: (String, String)? = nil, errorInicial: String? = nil) {
+        self.inicio = inicio; self.resumenInicial = resumenInicial; self.errorInicial = errorInicial
+    }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                switch status {
-                case .review:
-                    if let job {
-                        ImportReviewSections(job: job, onCancel: { job.discard(); self.job = nil; status = .idle }) { songs, left in
-                            Task { await create(job.playlist, songs: songs, left: left) }
-                        }
+        NavigationStack(path: $path) {
+            Form { raiz }
+                .hojaConTema()
+                .navigationTitle(L("Importar música"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button(L("Cerrar")) { dismiss() }.disabled(busy) }
+                .navigationDestination(for: PasoImportar.self) { paso in
+                    switch paso {
+                    case .guia(let o):
+                        Form { GuiaImportar(o: o) { path = []; abrir(o) } }
+                            .hojaConTema()
+                            .navigationTitle(L("Cómo se hace")).navigationBarTitleDisplayMode(.inline)
+                    case .enlace(let o):
+                        Form { enlace(o) }
+                            .hojaConTema()
+                            .navigationTitle(o.titulo).navigationBarTitleDisplayMode(.inline)
                     }
-                case .simpPick:
-                    SimpMusicPickSections(lists: simpLists, onCancel: { status = .idle }) { chosen in
-                        Task { await importSimp(chosen) }
-                    }
-                case .matching(let name, let done, let total):
-                    Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(L("Importando «{0}»", name)).font(.headline)
-                            ProgressView(value: Double(done), total: Double(max(total, 1)))
-                            Text(L("Buscando en YouTube Music… {0} de {1}", done, total))
-                                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
-                        }
-                        .padding(.vertical, 4)
-                    } footer: { Text(L("Puedes cerrar la app: al volver, la importación sigue donde se quedó.")) }
-                case .finished(let title, let detail):
-                    Section {
-                        // Éxito: icono verde y texto del color del texto (docs/COLOR.md).
-                        Label { Text(title).foregroundStyle(.primary) } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
-                            .font(.headline)
-                        Text(detail).font(.subheadline)
-                        Button(L("Listo")) { dismiss() }
-                    }
-                case .reading:
-                    Section { HStack { ProgressView(); Text(L("Leyendo la playlist…")).padding(.leading, 8) } }
-                case .idle:
-                    EmptyView()
                 }
-
-                if status != .review && status != .simpPick {
-                if let p = pending, status == .idle {
-                    Section {
-                        LabeledContent("«\(p.playlist.name)»", value: "\(p.results.count) de \(p.playlist.tracks.count)")
-                        Button(L("Continuar")) { match(p) }
-                        Button(L("Descartar"), role: .destructive) { p.discard(); pending = nil }
-                    } header: { Text(L("Sin terminar")) } footer: { Text(L("Se cortó a medias; sigue donde se quedó.")) }
+        }
+        .interactiveDismissDisabled(busy)
+        // Un solo selector para todo (con varios, SwiftUI sólo presenta uno): la música propia elige varios a la vez.
+        .fileImporter(isPresented: $importingBackup, allowedContentTypes: tiposArchivo, allowsMultipleSelection: fileMode == .audio) { result in
+            let uno = result.map { $0.first }.flatMap { u -> Result<URL, Error> in u.map { .success($0) } ?? .failure(CocoaError(.userCancelled)) }
+            switch fileMode {
+            case .library: importBackup(uno)
+            case .csv: importCSV(uno)
+            case .simpMusic: importSimpFile(uno)
+            case .audio:
+                // Al volver del selector con archivos, la hoja se cierra: la cápsula de arriba dice cómo va.
+                if case .success(let urls) = result, !urls.isEmpty { LocalMusic.shared.anadir(urls, library: library); dismiss() }
+            }
+        }
+        .background {
+            Color.clear.fileExporter(isPresented: $exportingBackup, document: backup, contentType: .json,
+                                     defaultFilename: "pear-music-library.json") { result in
+                errorText = nil; notice = nil
+                switch result {
+                case .success: notice = L("Biblioteca exportada.")
+                case .failure(let e) where (e as NSError).code == NSUserCancelledError: break
+                case .failure: errorText = L("No se pudo exportar la biblioteca.")
                 }
+            }
+        }
+        .onAppear {
+            guard !listo else { return }
+            listo = true; path = inicio
+            if let r = resumenInicial { status = .finished(title: r.0, detail: r.1) }
+            errorText = errorInicial
+        }
+    }
 
+    private var tiposArchivo: [UTType] {
+        switch fileMode {
+        case .library: return [.json]
+        case .csv: return [.commaSeparatedText, .plainText]
+        case .simpMusic: return [.zip, .data]
+        case .audio: return tiposAudio
+        }
+    }
+
+    /// Lo que hace cada opción de la lista (o «Hacerlo ahora» de su guía).
+    private func abrir(_ o: Origen) {
+        errorText = nil; notice = nil
+        switch o {
+        case .dispositivo: fileMode = .audio; importingBackup = true
+        case .appleMusic, .spotify, .youTube: link = ""; path = [.enlace(o)]
+        case .simpMusic: fileMode = .simpMusic; importingBackup = true
+        case .copia: fileMode = .library; importingBackup = true
+        }
+    }
+
+    @ViewBuilder private var raiz: some View {
+        switch status {
+        case .review:
+            if let job {
+                ImportReviewSections(job: job, onCancel: { job.discard(); self.job = nil; status = .idle }) { songs, left in
+                    Task { await create(job.playlist, songs: songs, left: left) }
+                }
+            }
+        case .simpPick:
+            SimpMusicPickSections(lists: simpLists, onCancel: { status = .idle }) { chosen in
+                Task { await importSimp(chosen) }
+            }
+        case .matching(let name, let done, let total):
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L("Importando «{0}»", name)).font(.headline)
+                    ProgressView(value: Double(done), total: Double(max(total, 1)))
+                    Text(L("Buscando en YouTube Music… {0} de {1}", done, total))
+                        .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+                .padding(.vertical, 4)
+            } footer: { Text(L("Puedes cerrar la app: al volver, la importación sigue donde se quedó.")) }
+            .filaDeHoja()
+        case .finished(let title, let detail):
+            // El resumen: la mascota «con cascos» y «Listo», el único shu (DECISIONS 113).
+            ResultadoHoja(pose: "con-cascos", titulo: title, detalle: detail, boton: L("Listo"), id: "listoImportar") { dismiss() }
+        case .reading:
+            Section { HStack { ProgressView(); Text(L("Leyendo la playlist…")).padding(.leading, 8) } }.filaDeHoja()
+        case .idle:
+            if let p = pending {
                 Section {
-                    // String y no LocalizedStringKey: como Markdown, la URL salía en azul como un enlace.
-                    TextField(String(L("Enlace de Spotify o Apple Music")), text: $link)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    HStack {
-                        Button { link = UIPasteboard.general.string ?? link } label: { Label(L("Pegar"), systemImage: "doc.on.clipboard") }
-                            .buttonStyle(.bordered)
-                        Spacer()
-                        Button { Task { await importLink() } } label: { Label(L("Importar"), systemImage: "square.and.arrow.down") }
-                            .buttonStyle(.borderedProminent).tint(accentFill).foregroundStyle(onAccent)
-                            .disabled(link.isEmpty)
-                    }
-                } header: { Text(L("Desde un enlace")) } footer: {
-                    Text(L("Apple Music o Spotify: abre la playlist → Compartir → Copiar enlace. Tiene que ser pública. De Spotify llegan hasta unas 100 canciones; para listas más largas, usa el CSV de Exportify."))
-                }
-                .disabled(busy)
+                    LabeledContent("«\(p.playlist.name)»", value: "\(p.results.count) de \(p.playlist.tracks.count)")
+                    Button(L("Continuar")) { match(p) }
+                    Button(L("Descartar"), role: .destructive) { p.discard(); pending = nil }
+                } header: { Text(L("Sin terminar")) } footer: { Text(L("Se cortó a medias; sigue donde se quedó.")) }
+                .filaDeHoja()
+            }
+            ListaImportar(elegir: abrir, guia: { path = [.guia($0)] }, exportar: {
+                backup = LibraryBackup(data: library.exportData())
+                exportingBackup = true
+            }, activa: !busy)
+        }
+        if let notice { TarjetaAviso(texto: notice, icono: "checkmark.circle.fill", tinte: .green) }
+        if let errorText {
+            TarjetaAviso(texto: errorText, icono: "exclamationmark.triangle.fill", tinte: .orange).accessibilityIdentifier("errorImportar")
+        }
+    }
 
-                Section {
-                    Button { fileMode = .csv; importingBackup = true } label: { Label(L("CSV de Exportify (Spotify)"), systemImage: "doc.text") }
-                    Button { fileMode = .simpMusic; importingBackup = true } label: { Label(L("Copia de SimpMusic (.backup)"), systemImage: "clock.arrow.circlepath") }
-                } header: { Text(L("Desde un archivo")) } footer: {
-                    Text(L("Spotify: exporta la playlist en exportify.app (gratis, entra con tu cuenta de Spotify) y elige el .csv; trae todas las canciones y su ISRC, que empareja mejor. SimpMusic: Ajustes › Copia de seguridad, y elige el archivo .backup; sus canciones ya son de YouTube Music, así que llegan exactas."))
-                }
-                .disabled(busy)
-
-                Section {
-                    if let lists = localLists {
-                        if lists.isEmpty {
-                            Text(L("No hay playlists en la biblioteca de este iPhone.")).foregroundStyle(.secondary)
-                        }
-                        ForEach(lists) { pl in
-                            Button { Task { await importPlaylist(pl) } } label: {
-                                HStack(spacing: 12) {
-                                    GradientIcon(systemName: "music.note.list", palette: 0, size: 38)
-                                    VStack(alignment: .leading) {
-                                        Text(pl.name).foregroundStyle(.primary)
-                                        Text(songCount(pl.tracks.count)).font(.caption).foregroundStyle(.secondary)
-                                    }
+    /// El paso de un enlace: Apple Music, Spotify o YouTube Music.
+    @ViewBuilder private func enlace(_ o: Origen) -> some View {
+        Section {
+            // String y no LocalizedStringKey: como Markdown, la URL salía en azul como un enlace.
+            TextField(String(o == .appleMusic ? L("Enlace de Apple Music") : o == .spotify ? L("Enlace de Spotify") : L("Enlace de YouTube Music")), text: $link)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("campoEnlace")
+            HStack {
+                Button { link = UIPasteboard.general.string ?? link } label: { Label(L("Pegar"), systemImage: "doc.on.clipboard") }
+                    .buttonStyle(PillButtonStyle(prominent: false)).fixedSize()
+                Spacer()
+                Button { importar(o) } label: { Label(L("Importar"), systemImage: "square.and.arrow.down") }
+                    .buttonStyle(PillButtonStyle(prominent: true)).fixedSize()
+                    .disabled(link.trimmingCharacters(in: .whitespaces).isEmpty || busy)
+                    .accessibilityIdentifier("botonImportar")
+            }
+            .buttonStyle(.plain)
+        } footer: {
+            Text(o == .appleMusic ? L("Abre la playlist → ⋯ → Compartir → Copiar enlace. Tiene que ser pública.")
+                 : o == .spotify ? L("Abre la playlist → ⋯ → Compartir → Copiar enlace. Llegan hasta unas 100 canciones.")
+                 : L("Abre la playlist o el álbum → Compartir → Copiar enlace. Pública u oculta."))
+        }
+        .filaDeHoja()
+        .disabled(busy)
+        if o == .spotify {
+            Section {
+                Button { fileMode = .csv; importingBackup = true } label: { Label(L("Elegir el archivo de Exportify"), systemImage: "doc.text").foregroundStyle(.tint) }
+            } footer: { Text(L("Para listas más largas: el archivo .csv de exportify.app trae todas las canciones y las empareja mejor. El ⓘ te dice cómo.")) }
+            .filaDeHoja()
+            .disabled(busy)
+        }
+        if o == .appleMusic {
+            // Sólo en iOS: las playlists de la app Música de este iPhone (diferencia de siempre, docs/ARCHITECTURE.md).
+            Section {
+                if let lists = localLists {
+                    if lists.isEmpty { Text(L("No hay playlists en la biblioteca de este iPhone.")).foregroundStyle(.secondary) }
+                    ForEach(lists) { pl in
+                        Button { path = []; Task { await importPlaylist(pl) } } label: {
+                            HStack(spacing: 12) {
+                                GradientIcon(systemName: "music.note.list", palette: 0, size: 38)
+                                VStack(alignment: .leading) {
+                                    Text(pl.name).foregroundStyle(.primary)
+                                    Text(songCount(pl.tracks.count)).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                         }
-                    } else {
-                        Button { Task { await loadLocal() } } label: { Label(L("Ver mis playlists"), systemImage: "music.note.house") }
                     }
-                } header: { Text(L("Desde la app Música de este iPhone")) } footer: {
-                    Text(L("Lee las playlists de tu biblioteca (necesita «Sincronizar biblioteca» activado en Ajustes → Música)."))
+                } else {
+                    Button { Task { await loadLocal() } } label: { Label(L("Ver mis playlists"), systemImage: "music.note.house") }
                 }
-                .disabled(busy)
-
-                // Lo mismo que Android: la biblioteca entera en un archivo, para pasarla de un móvil a otro.
-                Section {
-                    Button { fileMode = .library; importingBackup = true } label: { Label(L("Importar copia"), systemImage: "square.and.arrow.down") }
-                    Button {
-                        backup = LibraryBackup(data: library.exportData())
-                        exportingBackup = true
-                    } label: { Label(L("Exportar copia"), systemImage: "square.and.arrow.up") }
-                } header: { Text(L("Copia de la biblioteca")) } footer: {
-                    Text(L("Archivo library.json de Jiyu Pulse (también el de Android). Se añade lo que no tengas, sin borrar nada."))
-                }
-                .disabled(busy)
-
-                if let notice {
-                    Section { Label { Text(notice).foregroundStyle(.primary) } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) } }
-                }
-                if let errorText {
-                    Section { Label(errorText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
-                }
-                }
+            } header: { Text(L("Desde la app Música de este iPhone")) } footer: {
+                Text(L("Lee las playlists de tu biblioteca (necesita «Sincronizar biblioteca» activado en Ajustes → Música)."))
             }
-            .fileImporter(isPresented: $importingBackup, allowedContentTypes: fileMode == .library ? [.json] : fileMode == .csv ? [.commaSeparatedText, .plainText] : [.zip, .data]) { result in
-                switch fileMode {
-                case .library: importBackup(result)
-                case .csv: importCSV(result)
-                case .simpMusic: importSimpFile(result)
-                }
-            }
-            .background {
-                // Un selector por vista: con los dos en la misma, SwiftUI sólo presenta uno.
-                Color.clear.fileExporter(isPresented: $exportingBackup, document: backup, contentType: .json,
-                                         defaultFilename: "pear-music-library.json") { result in
-                    errorText = nil; notice = nil
-                    switch result {
-                    case .success: notice = L("Biblioteca exportada.")
-                    case .failure(let e) where (e as NSError).code == NSUserCancelledError: break
-                    case .failure: errorText = L("No se pudo exportar la biblioteca.")
-                    }
-                }
-            }
-            .navigationTitle(L("Importar playlist"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button(L("Cerrar")) { dismiss() }.disabled(busy) }
-            .interactiveDismissDisabled(busy)
+            .filaDeHoja()
+            .disabled(busy)
         }
+        if let errorText {
+            TarjetaAviso(texto: errorText, icono: "exclamationmark.triangle.fill", tinte: .orange).accessibilityIdentifier("errorImportar")
+        }
+    }
+
+    /// «Importar» del paso del enlace. YouTube Music llega exacta, sin emparejar; un álbum va a «Tus álbumes».
+    private func importar(_ o: Origen) {
+        let l = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        errorText = nil
+        if o == .youTube || YouTubeImport.esDeYouTube(l) {
+            let e: YouTubeImport.Enlace
+            do {
+                guard let x = try YouTubeImport.leer(l) else {
+                    errorText = L("Ese enlace no es de YouTube Music. Copia el de una playlist o un álbum (Compartir › Copiar enlace).")
+                    return
+                }
+                e = x
+            } catch { errorText = error.localizedDescription; return }
+            path = []
+            status = .reading
+            Task {
+                do {
+                    let r = try await YouTubeImport.traer(e)
+                    var cover: Data?
+                    if let u = r.portada { cover = try? await URLSession.shared.data(from: u).0 }
+                    library.importPlaylist(name: r.nombre, songs: r.canciones, cover: cover, album: r.album)
+                    status = .finished(title: L("«{0}» importada", r.nombre),
+                                       detail: L("{0} canciones, iguales que en YouTube Music. Ya está en tu Biblioteca; no se ha descargado nada.", r.canciones.count))
+                } catch {
+                    status = .idle
+                    path = [.enlace(o)]
+                    errorText = (error as? YouTubeImport.NoSePuede)?.mensaje ?? L("No se pudo leer el enlace. Comprueba tu conexión y vuelve a intentarlo.")
+                }
+            }
+            return
+        }
+        path = []
+        // Si no se puede leer, se vuelve al paso del enlace con el error (como Android).
+        Task { await importLink(); if status == .idle && errorText != nil { path = [.enlace(o)] } }
     }
 
     private func importBackup(_ result: Result<URL, Error>) {

@@ -13,7 +13,9 @@ Copias de la biblioteca que leen los tests de las dos apps para comprobar que sa
 | `esperado.json` | Lo que tiene que salir de cada una (los dos árboles de carpetas, iconos y colores guardados y pintados, la carpeta de cada playlist y, en la de álbumes, las claves `folder:` que valen y el orden de «Tus álbumes»). |
 | `seguidos.json` | Artistas seguidos (3.0): repetido, sin `browseId`, id vacío o que no es texto, nombre vacío, `since` y foto de otro tipo. |
 | `esperado-seguidos.json` | Los seguidos que tienen que salir de cada copia, en orden. |
-| `sync-unir.json` | Unir dos versiones de la biblioteca entre móviles (`docs/spec/sync.md` §5): 14 casos con su entrada, su resultado y su aviso. Los escribe `node tools/spec/generar-sync.mjs` con la referencia `tools/spec/sync.mjs`; hoy sólo los pasa JS (`node --test tools/spec/vectores.test.mjs`); las dos apps, desde el 2-D. |
+| `canciones-locales.json` | Música propia (3-E): las huellas de varios archivos (el id `local:…`) y cómo se lee una canción con `local` (también con tipos raros: se conserva tal cual). Lo escribe `node tools/spec/generar-locales.mjs`; lo pasan JS (`vectores.test.mjs`) y Android (`MusicaPropiaTest`); iOS al final del bloque 3. |
+| `campos-desconocidos.json` | Una biblioteca con campos que esta versión no conoce en cada nivel (y `localSongs`): leer y guardar da lo mismo, y pasar por la sync no pierde ninguna de sus `rutas`. Mismo generador y mismos tests. |
+| `sync-unir.json` | Unir dos versiones de la biblioteca entre móviles (`docs/spec/sync.md` §5): 24 casos (los «3-E», música propia y lo que no se conoce) con su entrada, su resultado y su aviso. Los escribe `node tools/spec/generar-sync.mjs` con la referencia `tools/spec/sync.mjs`; los pasan JS (`node --test tools/spec/vectores.test.mjs`), Android (`SyncModelTest`) y Swift en Linux (`test-linux.sh`). |
 
 - iOS: `apps/ios/scripts/test-linux.sh` (`scripts/tests/LibraryFoldersTests.swift`, en Linux).
 - Android: `PlaylistFoldersTest` (`gradle testUsrDebugUnitTest --tests '*PlaylistFoldersTest'`).

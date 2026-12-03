@@ -1581,3 +1581,217 @@
 1581	pulso
 1582	pulsos
 1583	{0} pulsos
+1584	Agora tes {0} pulsos. Grazas por estar dende o principio.
+1585	Canxea o teu código de fundador
+1586	Canxeando…
+1587	Canxear
+1588	Dá igual maiúsculas, espazos ou guións.
+1589	Ese código non existe. Revisa que estea ben escrito
+1590	Ese código xa caducou
+1591	Ese código xa o usou outra conta
+1592	Lucirao no teu perfil cando chegue.
+1593	O que tes
+1594	Marco Fundador
+1595	Revisa o código: algún carácter non cadra
+1596	Dámoscho por Instagram ao mandarnos a palabra da canle de WhatsApp. Vale unha vez por conta: 500 pulsos e o marco Fundador.
+1597	Teño un código
+1598	O teu código de fundador
+1599	Xa canxeaches un código de fundador nesta conta
+1600	{0} pulsos máis
+1601	Xa es fundador!
+1602	Axustes e a túa conta
+1603	Créaa de balde e sen contrasinal: a túa música viaxa cifrada entre os teus dispositivos e gañas pulsos.
+1604	Dispositivos, sincronización e seguranza
+1605	O nome da conta é para ti: vai cifrado e véno os teus dispositivos. Ao crear un Jam proponse como o teu nome, e podes cambialo. Non é un nome de usuario: ninguén te pode buscar por el.
+1606	En Inicio, o teu círculo
+1607	En Inicio, ⋯ › Conta
+1608	En Inicio, ⋯ › Pulsos
+1609	No dispositivo novo, abre Inicio › ⋯ › Conta › Entrar con outro dispositivo e apunta a cámara ao seu código.
+1610	No teu outro dispositivo, abre Inicio › ⋯ › Conta › Engadir un dispositivo e escanea este código.
+1611	En ⋯ están os Axustes (tema, reprodutor, widgets, os teus datos e axuda), a túa conta opcional e os teus pulsos.
+1612	Fundador
+1613	Verano os que se unan.
+1614	Movementos e que son
+1615	Ponlle nome en Conta › Seguranza e conta.
+1616	A túa conta
+1617	O teu perfil
+1618	O teu perfil vai coa túa conta
+1619	Xa teño conta
+1620	conta correo nube sincronizar copia cifrada clave recuperación iniciar sesión dispositivos pechar sesión
+1621	perfil nome fundador
+1622	pulsos saldo código fundador marco puntos
+1623	+{0} pulsos · ata o {1}
+1624	1: {0} · 5: {1}
+1625	Agora tes {0} pulsos.
+1626	Cunha conta, respondes enquisas curtas e gañas pulsos. As respostas non van unidas á túa conta.
+1627	Contesta as preguntas que non din «opcional» para enviala.
+1628	Crea a túa conta para respondelas
+1629	Cando haxa unha nova, sairá aquí.
+1630	Escolle ata {0}.
+1631	Escolle todas as que queiras.
+1632	Enquisa
+1633	Enquisas
+1634	Enviando…
+1635	Enviar · +{0} pulsos
+1636	Escribe aquí
+1637	Esta enquisa xa está pechada
+1638	Esta enquisa xa non está
+1639	Feita. Grazas!
+1640	Agora non hai enquisas
+1641	Non poñas o teu nome nin datos persoais. {0} de {1}.
+1642	Pode que xa a fixeses ou que se pechase.
+1643	Responde e gaña {0} pulsos.
+1644	As túas respostas non van unidas á túa conta: gárdanse á parte, sen o teu nome nin o teu dispositivo.
+1645	Volver a Pulsos
+1646	Xa respondiches esta enquisa
+1647	{0} (opcional)
+1648	Grazas por responder!
+1649	Só se responde unha vez por conta. Grazas!
+1650	 Unha canción propia non viaxa no QR.
+1651	 {0} cancións propias non viaxan no QR.
+1652	Ficheiro sen nome
+1653	Artista descoñecido
+1654	Engade cancións que xa teñas no dispositivo: mp3, m4a, flac, ogg, opus ou wav.
+1655	Engadida ao Jam
+1656	Engadida ao Jam. Unha canción propia non se engadiu.
+1657	Engadida ao Jam. {0} cancións propias non se engadiron.
+1658	Engadindo a túa canción…
+1659	Engadindo {0} de {1}…
+1660	Engadir o ficheiro…
+1661	Engadir música propia
+1662	Aínda non hai ningunha neste dispositivo.
+1663	Borrar o ficheiro
+1664	Borrar o ficheiro deste dispositivo
+1665	Buscar en YouTube
+1666	O ficheiro está danado ou non se pode ler.
+1667	Nos teus outros dispositivos
+1668	Este formato non se pode escoitar neste dispositivo.
+1669	Está protexido con DRM e non se pode escoitar fóra da súa tenda.
+1670	Liberas espazo. A canción queda nas túas playlists como «Non está neste dispositivo».
+1671	Os ficheiros que engadiches, copiados dentro de Jiyu Pulse. Só están neste dispositivo.
+1672	Mantén premido para borrar a música propia
+1673	Música propia
+1674	Non está neste dispositivo
+1675	Non hai espazo abondo
+1676	Non queda espazo no dispositivo.
+1677	Non se duplicou nada.
+1678	Non se puido engadir
+1679	Non se puideron engadir
+1680	Non se puideron engadir:
+1681	Para engadir o que escolliches fan falta uns {0} libres e quedan {1}. Libera espazo e téntao de novo.
+1682	Pregar «Nos teus outros dispositivos»
+1683	Quitar da biblioteca
+1684	Sae de Música propia, das túas playlists e dos favoritos, en todos os teus dispositivos. O ficheiro deste dispositivo tamén se borra.
+1685	Bórranse só deste dispositivo. As cancións quedan na biblioteca e nas playlists como «Non está neste dispositivo».
+1686	Cópiase dentro de Jiyu Pulse. Nunca sae dos teus dispositivos.
+1687	Se queres, podes borrar o orixinal para aforrar espazo.
+1688	Se queres, podes borrar os orixinais para aforrar espazo.
+1689	Sen título
+1690	Só ten música propia, e iso non viaxa nun QR.
+1691	Unha xa estaba.
+1692	Ver
+1693	Ver «Nos teus outros dispositivos»
+1694	E {0} máis.
+1695	Xa estaba en Jiyu Pulse
+1696	Xa estaban en Jiyu Pulse
+1697	Xa está en Jiyu Pulse
+1698	Xa están en Jiyu Pulse
+1699	{0} GB
+1700	{0} MB
+1701	{0} xa estaban.
+1702	«{0}» é un ficheiro doutro dos teus dispositivos. Podes buscala en YouTube ou engadir aquí o mesmo ficheiro.
+1703	«{0}»: {1}
+1704	Borrar o ficheiro deste dispositivo?
+1705	Quitar «{0}» da biblioteca?
+1706	1 escoita este mes
+1707	Abre a lista en Apple Music.
+1708	Abre a lista en Spotify e toca ⋯ › Compartir › Copiar ligazón.
+1709	Abre a lista ou o álbum en YouTube Music (ou en YouTube).
+1710	Abre a lista ou o álbum → Compartir → Copiar ligazón. Pública ou oculta.
+1711	Abre a lista → ⋯ → Compartir → Copiar ligazón. Chegan ata unhas 100 cancións.
+1712	Abre a lista → ⋯ → Compartir → Copiar ligazón. Ten que ser pública.
+1713	Aquí, en «Desde Spotify», toca «Escoller o ficheiro de Exportify» e escolle ese ficheiro.
+1714	Aquí, toca «Copia de SimpMusic» e escolle ese ficheiro.
+1715	Aquí, toca «Importar copia» e escolle ese ficheiro. Engádese o que non teñas e non se borra nada.
+1716	Arrastra as listas para poñelas onde queiras.
+1717	Busca a lista e toca «Export»: gárdase un ficheiro .csv en Descargas.
+1718	Busca as túas cancións. Adoitan estar en «Audio», «Música» ou «Descargas».
+1719	Cambiar portada
+1720	Canción engadida
+1721	Coa ligazón dunha lista
+1722	Coa ligazón dunha lista ou un álbum. Chegan exactas.
+1723	Coa ligazón ou cun ficheiro de Exportify
+1724	Cando remate, podes borrar os orixinais se queres aforrar espazo.
+1725	Como se fai
+1726	Como se fai: {0}
+1727	Desde Apple Music
+1728	Desde Spotify
+1729	Desde YouTube Music
+1730	Escoller o ficheiro de Exportify
+1731	Escoller unha foto
+1732	En Inicio, o teu círculo › O teu perfil
+1733	En SimpMusic, vai a Axustes › Copia de seguridade e fai unha copia. Gárdase un ficheiro .backup.
+1734	No outro móbil, abre Biblioteca › + › Importar música › «Exportar copia». Gárdase un ficheiro library.json.
+1735	Ligazón de Apple Music
+1736	Ligazón de Spotify
+1737	Ligazón de YouTube Music
+1738	É o mesmo ficheiro que xa está en Música propia. Non se duplicou.
+1739	É unha mestura automática e cambia cada vez. Garda as cancións nunha lista túa e copia a súa ligazón.
+1740	Esa lista é privada: só se pode ver coa túa conta. Faina pública ou oculta e copia a ligazón outra vez.
+1741	Esa ligazón non é de YouTube Music. Copia a dunha lista ou un álbum (Compartir › Copiar ligazón).
+1742	Está en A túa música › Música propia. Se queres, podes borrar o orixinal para aforrar espazo.
+1743	Están en A túa música › Música propia. Se queres, podes borrar os orixinais para aforrar espazo.
+1744	Garda a túa biblioteca nun library.json
+1745	Facelo agora
+1746	Importar música
+1747	As listas volven ordenarse por recentes e Buscar volve a Inicio. Non se borra ningunha lista.
+1748	Marca as listas que queiras traer e toca «Importar».
+1749	Música deste dispositivo
+1750	Non fai falta iniciar sesión, pero a lista ten que ser pública ou oculta: as privadas non se poden ler.
+1751	Non puidemos ler cancións desa ligazón. Comproba que a lista é pública ou oculta, non privada.
+1752	Non se puido usar esa foto
+1753	Non se puido ler a ligazón. Comproba a túa conexión e téntao de novo.
+1754	Outras
+1755	Para escoller varias, mantén premida unha e despois toca as demais.
+1756	Para listas máis longas: o ficheiro .csv de exportify.app trae todas as cancións e emparéllaas mellor. O ⓘ explícache como.
+1757	Lista de YouTube Music
+1758	Portada de «{0}»
+1759	Proba con outra imaxe (JPEG, PNG ou WebP).
+1760	Pásao a este móbil (por exemplo, por correo ou coa túa nube).
+1761	Quitar portada
+1762	Son os mesmos ficheiros que xa están en Música propia. Non se duplicou nada.
+1763	As súas listas, exactas
+1764	Só se garda neste dispositivo: non se sincroniza.
+1765	Toca Compartir › Copiar ligazón.
+1766	Toca «Importar». Buscamos cada canción en YouTube Music e ensinámosche as dubidosas antes de gardar.
+1767	Toca «Música deste dispositivo». Ábrese o selector de ficheiros do teu móbil.
+1768	Toca «Seleccionar» ou «Abrir». Jiyu Pulse fai unha copia de cada unha.
+1769	Toca ⋯ (os tres puntos) › Compartir › Copiar ligazón.
+1770	Os teus ficheiros de audio. Mantén premida unha para escoller varias.
+1771	Os teus ficheiros cópianse dentro de Jiyu Pulse e nunca saen dos teus dispositivos.
+1772	Un library.json de Jiyu Pulse, sen borrar nada
+1773	Unha xa a tiñas: non se duplicou.
+1774	Volve aquí, toca «Desde Apple Music» e despois «Pegar».
+1775	Volve aquí, toca «Desde Spotify», «Pegar» e «Importar». Así chegan unhas 100 cancións como moito.
+1776	Volve aquí, toca «Desde YouTube Music», «Pegar» e «Importar».
+1777	Xa a tiñas
+1778	Xa as tiñas
+1779	estatísticas escoitas máis escoitado mes ano resumo
+1780	perfil nome fundador estatísticas
+1781	{0} cancións engadidas
+1782	{0} cancións, iguais ca en YouTube Music. Xa está na túa Biblioteca; non se descargou nada.
+1783	{0} escoitas este mes
+1784	{0} xa as tiñas: non se duplicaron.
+1785	É máis longa? No navegador, entra en exportify.app e toca «Get started» para entrar coa túa conta de Spotify.
+1786	Álbum de YouTube Music
+1787	Gárdase unha ao día e déixanse as {0} últimas. Para recuperala: Biblioteca › + › Importar música › Importar copia.
+1788	Apple e Apple Music son marcas de Apple Inc., rexistradas nos EUA e noutros países. Spotify é unha marca de Spotify AB. YouTube Music é unha marca de Google LLC. Jiyu Pulse non está afiliada a ningunha delas.
+1789	Marcas
+1790	38 de 40 cancións. Xa está na túa Biblioteca; non se descargou nada (usa «Descargar todo» se a queres sen conexión). As 2 que faltan quedan na playlist, en «Sen engadir», para buscalas outra vez.
+1791	Engade cancións que xa teñas no dispositivo: mp3, m4a, flac ou wav.
+1792	En ⋯ están Axustes (tema, reprodutor, os teus datos e axuda), a túa conta opcional e os teus pulsos.
+1793	Esa ligazón é dunha mestura (Mix): YouTube Music faina para ti e non se pode importar. Copia a dunha playlist ou dun álbum.
+1794	Non se pode escoitar no iPhone
+1795	Para escoller varias, toca «Seleccionar» e despois toca as que queiras.
+1796	Os teus ficheiros de audio. Toca «Seleccionar» para escoller varios.
+1797	«Verán 2026» importada

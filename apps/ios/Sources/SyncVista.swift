@@ -30,6 +30,30 @@ struct VistaSync: Equatable {
     /// El servidor ha dicho `demasiadas_sincronizaciones` (revisión del bloque 2, B2-6: 120 escrituras o 600 lecturas por
     /// hora y dispositivo): lo cambiado sigue pendiente y no se intenta hasta `reintentoEn`, cuando se reintenta sola.
     var limitado = false
+    /// Notas del 2-12: la cápsula del modo fútbol se ha quitado (deslizándola, «Intentar más tarde» o «Cerrar» con
+    /// VoiceOver) y no vuelve por el mismo corte: sólo si deja de estar bloqueado y vuelve a fallar. Igual que
+    /// `Vista.avisoCerrado` en Android.
+    var avisoCerrado = false
+
+    /// Quita la cápsula del modo fútbol hasta el próximo corte; sin corte no hace nada. No toca el reintento.
+    mutating func cerrarAvisoBloqueado() { if bloqueado { avisoCerrado = true } }
+
+    /// Lo que cambia la vista tras un intento fallido con `codigo` y la espera `espera` (ms). Devuelve `false` si no es un
+    /// corte (`bloqueado`) ni el límite (B2-6) y no hay que programar otro intento. Igual que `alFallar` en Android.
+    mutating func trasFallo(_ codigo: String?, ahora: Double, espera: Double) -> Bool {
+        let limite = codigo == "demasiadas_sincronizaciones"
+        guard codigo == "bloqueado" || limite else {
+            sinRed = codigo == "sin_conexion"; bloqueado = false; limitado = false; reintentoEn = 0; avisoCerrado = false
+            return false
+        }
+        if limite { sinRed = false; bloqueado = false; limitado = true; avisoCerrado = false }
+        else { sinRed = true; bloqueado = true; limitado = false } // el mismo corte: sigue cerrada si ya se quitó
+        reintentoEn = ahora + espera
+        return true
+    }
+
+    /// Tras llegar al servidor: todo vuelve a la normalidad.
+    mutating func trasSalirBien() { sinRed = false; bloqueado = false; limitado = false; reintentoEn = 0; avisoCerrado = false }
 
     static var textoBloqueado: String { L("No se puede llegar al servidor") }
     static var detalleBloqueado: String { L("En España pasa a veces durante los partidos de fútbol. Se volverá a intentar sola.") }

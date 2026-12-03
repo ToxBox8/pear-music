@@ -43,6 +43,10 @@ final class AvisosStore: ObservableObject {
     /// true al pulsar una notificación de aviso: Inicio abre la pantalla y lo vuelve a poner a false.
     @Published var abrir = false
 
+    private var dePrueba = false
+    /// Sólo capturas y tests: un estado fijo que no se pisa al refrescar (nil = volver a lo normal). Como Android.
+    func estadoDePrueba(_ e: EstadoAvisos?) { dePrueba = e != nil; estado = e ?? .cargando }
+
     private let d = UserDefaults.standard
     private enum Clave {
         static let json = "avisos.ultimaRespuesta"
@@ -62,7 +66,7 @@ final class AvisosStore: ObservableObject {
 
     /// Pinta la copia guardada al instante; luego hay que llamar a `refrescar()`.
     func cargarCopia() {
-        guard let data = d.data(forKey: Clave.json), let generales = try? Self.parsear(data) else { return }
+        guard !dePrueba, let data = d.data(forKey: Clave.json), let generales = try? Self.parsear(data) else { return }
         let avisos = Self.juntar(generales, d.data(forKey: Clave.personales).flatMap { try? Self.parsearPersonales($0) } ?? [])
         estado = .listo(avisos, sinConexion: false)
         recalcularSinLeer(avisos)
@@ -71,6 +75,7 @@ final class AvisosStore: ObservableObject {
     /// Descarga los avisos. Devuelve la lista nueva, o nil si no se pudo.
     @discardableResult
     func refrescar() async -> [Aviso]? {
+        if dePrueba { return nil }
         var req = URLRequest(url: Self.url, timeoutInterval: 10)
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
@@ -316,7 +321,8 @@ struct AvisosView: View {
             case .error:
                 Section {
                     VStack(spacing: 8) {
-                        Image(systemName: "icloud.slash").font(.largeTitle).foregroundStyle(.tertiary)
+                        // Con mascota (3-C: avisos vacíos y servidor caído = «dormida», tranquila, nunca triste).
+                        Mascota(pose: "dormida")
                         Text(L("No se han podido cargar")).font(.headline)
                         Text(L("Comprueba la conexión y vuelve a intentarlo.")).font(.subheadline).foregroundStyle(.secondary)
                         Button(L("Reintentar")) { Task { await store.refrescar() } }.buttonStyle(.bordered)
@@ -327,7 +333,7 @@ struct AvisosView: View {
                 if avisos.isEmpty {
                     Section {
                         VStack(spacing: 8) {
-                            Image(systemName: "bell.slash").font(.largeTitle).foregroundStyle(.tertiary)
+                            Mascota(pose: "dormida")
                             Text(L("No hay avisos")).font(.headline)
                             Text(L("Cuando haya algo importante saldrá aquí.")).font(.subheadline).foregroundStyle(.secondary)
                         }

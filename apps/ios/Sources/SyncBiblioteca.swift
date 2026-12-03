@@ -78,28 +78,21 @@ final class SyncBiblioteca: ObservableObject {
     /// vista lo explica y se programa el siguiente intento; `esperaS` es el `Retry-After` del servidor. Igual en Android.
     func alFallar(_ codigo: String?, ahora: Double = Date().timeIntervalSince1970 * 1000, esperaS: Int? = nil) {
         let limitado = codigo == "demasiadas_sincronizaciones"
-        guard codigo == "bloqueado" || limitado else {
+        let espera: Double = limitado ? VistaSync.esperaLimitado(esperaS) : (codigo == "bloqueado" ? VistaSync.esperaBloqueado(intentosBloqueado) : 0)
+        guard vista.trasFallo(codigo, ahora: ahora, espera: espera) else {
             reintento.cancelar(); intentosBloqueado = 0
-            vista.sinRed = codigo == "sin_conexion"; vista.bloqueado = false; vista.limitado = false; vista.reintentoEn = 0
             return
         }
-        let espera: Double
-        if limitado {
-            espera = VistaSync.esperaLimitado(esperaS)
-            vista.sinRed = false; vista.bloqueado = false; vista.limitado = true
-        } else {
-            espera = VistaSync.esperaBloqueado(intentosBloqueado)
-            intentosBloqueado += 1
-            vista.sinRed = true; vista.bloqueado = true; vista.limitado = false
-        }
-        vista.reintentoEn = ahora + espera
+        if !limitado { intentosBloqueado += 1 }
         // Sin cancelarse a sí mismo si es el propio reintento el que vuelve a fallar (ReintentoBloqueado).
         reintento.programar(espera: espera) { [weak self] in await self?.sincronizar(); await self?.sincronizarEstadisticas() }
     }
     private func alSalirBien() {
         reintento.cancelar(); intentosBloqueado = 0
-        vista.sinRed = false; vista.bloqueado = false; vista.limitado = false; vista.reintentoEn = 0
+        vista.trasSalirBien()
     }
+    /// Quita la cápsula del modo fútbol hasta el próximo corte (`VistaSync.avisoCerrado`); el reintento sigue. Igual en Android.
+    func cerrarAvisoBloqueado() { vista.cerrarAvisoBloqueado() }
 
     /// Sólo capturas (`-screenshotScenario`): un estado fijo, como `vistaDePrueba` en Android.
     func vistaDePrueba(_ v: VistaSync) { vista = v }

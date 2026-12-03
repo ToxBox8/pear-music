@@ -5,13 +5,7 @@ import Foundation
 // lo mismo que usan `Library.exportData` y `Library.adoptarSync`) y, en medio, `SyncModel.marcar` y `unir` como
 // `SyncBiblioteca.sincronizar`, contra un servidor de mentira. Igual que `SyncCarpetasTest` en Android.
 
-// `Song` vive en Client.swift, que no compila en Linux: aquí, el mismo struct (mismas claves).
-struct Song: Identifiable, Hashable, Codable {
-    let id: String
-    let title: String
-    let artist: String
-    let thumbnail: URL?
-}
+// `Song` es la de verdad (LibraryModel.swift, 3-E).
 
 var fallos = 0, total = 0
 func comprobar(_ ok: Bool, _ que: String) { total += 1; if !ok { fallos += 1; print("FALLA: \(que)") } }

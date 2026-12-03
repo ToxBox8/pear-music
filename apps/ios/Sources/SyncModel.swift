@@ -5,76 +5,7 @@ import Foundation
 // la app no conozca). Sólo Foundation: se prueba en Linux con shared/library/sync-unir.json y sync-marcar.json
 // (scripts/test-linux.sh). Android: data/SyncModel.kt, igual.
 
-/// Un valor JSON cualquiera.
-enum JV: Equatable, Codable {
-    case null, bool(Bool), num(Double), str(String), arr([JV]), obj([String: JV])
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.singleValueContainer()
-        if c.decodeNil() { self = .null }
-        else if let b = try? c.decode(Bool.self) { self = .bool(b) }
-        else if let n = try? c.decode(Double.self) { self = .num(n) }
-        else if let s = try? c.decode(String.self) { self = .str(s) }
-        else if let a = try? c.decode([JV].self) { self = .arr(a) }
-        else { self = .obj(try c.decode([String: JV].self)) }
-    }
-    func encode(to encoder: Encoder) throws {
-        var c = encoder.singleValueContainer()
-        switch self {
-        case .null: try c.encodeNil()
-        case .bool(let b): try c.encode(b)
-        case .num(let n): if n == n.rounded(), abs(n) < 9e15 { try c.encode(Int64(n)) } else { try c.encode(n) }
-        case .str(let s): try c.encode(s)
-        case .arr(let a): try c.encode(a)
-        case .obj(let o): try c.encode(o)
-        }
-    }
-    static func leer(_ data: Data) throws -> JV { try JSONDecoder().decode(JV.self, from: data) }
-    func datos() -> Data { (try? JSONEncoder().encode(self)) ?? Data("null".utf8) }
-
-    subscript(_ k: String) -> JV? {
-        get { if case .obj(let o) = self { return o[k] }; return nil }
-        set { if case .obj(var o) = self { o[k] = newValue; self = .obj(o) } }
-    }
-    var lista: [JV]? { if case .arr(let a) = self { return a }; return nil }
-    var texto: String? { if case .str(let s) = self { return s }; return nil }
-    var objeto: [String: JV]? { if case .obj(let o) = self { return o }; return nil }
-    var esNulo: Bool { self == .null }
-
-    /// Como `JSON.stringify` de JS con las claves ordenadas (el `canon` de la referencia): sirve para comparar
-    /// contenidos igual en las tres implementaciones.
-    var canon: String {
-        switch self {
-        case .null: return "null"
-        case .bool(let b): return b ? "true" : "false"
-        case .num(let n): return n == n.rounded() && abs(n) < 9e15 ? String(Int64(n)) : "\(n)"
-        case .str(let s): return JV.citar(s)
-        case .arr(let a): return "[" + a.map(\.canon).joined(separator: ",") + "]"
-        case .obj(let o):
-            return "{" + o.keys.sorted(by: JV.menorUtf16).map { JV.citar($0) + ":" + o[$0]!.canon }.joined(separator: ",") + "}"
-        }
-    }
-    static func citar(_ s: String) -> String {
-        var r = "\""
-        for u in s.unicodeScalars {
-            switch u {
-            case "\"": r += "\\\""
-            case "\\": r += "\\\\"
-            case "\n": r += "\\n"
-            case "\r": r += "\\r"
-            case "\t": r += "\\t"
-            case "\u{08}": r += "\\b"
-            case "\u{0C}": r += "\\f"
-            default:
-                if u.value < 0x20 { r += String(format: "\\u%04x", u.value) } else { r.unicodeScalars.append(u) }
-            }
-        }
-        return r + "\""
-    }
-    /// El `<` de las cadenas de JS (por unidades de UTF-16).
-    static func menorUtf16(_ a: String, _ b: String) -> Bool { a.utf16.lexicographicallyPrecedes(b.utf16) }
-    static func mayorOIgual(_ a: String, _ b: String) -> Bool { !menorUtf16(a, b) }
-}
+// `JV` (un valor JSON cualquiera) está en JsonValor.swift: también lo usa library.json para lo que no se conoce (3-E).
 
 /// Marca de versión `[t, c, d]` (sync.md §5.1).
 struct Marca: Comparable {
@@ -111,11 +42,15 @@ enum SyncModel {
         Tipo(campo: "folders", k: "folder", idKey: "id"),
         Tipo(campo: "albumFolders", k: "albumFolder", idKey: "id"),
         Tipo(campo: "playlists", k: "playlist", idKey: "id"),
+        // Música propia (3-E): como las favoritas, sin `v`; baja `k: "local"`.
+        Tipo(campo: "localSongs", k: "local", idKey: "id"),
     ]
     static let conV: Set<String> = ["folders", "albumFolders", "playlists"]
     static let ordenes = ["playlistOrder", "albumOrder", "musicOrder", "playlistSort", "albumSort", "accountName"]
     static let marcas = ["a", "v", "vCanciones"]
     static let propios: Set<String> = Set(tipos.map(\.campo) + ordenes + ["vOrden", "deleted", "deletedHorizon", "covers"])
+    /// Lo que es de cada móvil (sync.md §1): gana lo del móvil.
+    static let delMovil: Set<String> = ["recents", "pinnedOrder"]
 
     private static func idDe(_ t: Tipo, _ x: JV) -> String { x[t.idKey]?.texto ?? "" }
     private static func sinMarcas(_ x: JV) -> JV {
@@ -144,7 +79,7 @@ enum SyncModel {
         if let bs = l["deleted"]?.lista { l["deleted"] = .arr(bs.map { b in var b = b; b["m"] = r(b["m"]); return b }) }
         if tiene(l, "deletedHorizon") { l["deletedHorizon"] = r(l["deletedHorizon"]) }
         if var vo = l["vOrden"]?.objeto {
-            for o in ordenes where vo[o] != nil && !(vo[o]!.esNulo) { vo[o] = r(vo[o]) }
+            for o in Array(vo.keys) where vo[o] != nil && !(vo[o]!.esNulo) { vo[o] = r(vo[o]) }
             l["vOrden"] = .obj(vo)
         }
         return l
@@ -196,7 +131,9 @@ enum SyncModel {
     /// ¿Tienen lo mismo en lo que se sincroniza? (Colecciones, órdenes, marcas, bajas y portadas; no los recientes ni
     /// lo que es de cada móvil.) Sirve para saber si hay que subir y si hay que poner lo unido en la app.
     static func mismoContenido(_ a: JV, _ b: JV) -> Bool {
-        for k in propios where (a[k] ?? .null).canon != (b[k] ?? .null).canon { return false }
+        // También lo que no se conoce (3-E): si sólo este móvil lo tiene, hay que subirlo para no perderlo.
+        let claves = Set((a.objeto ?? [:]).keys).union((b.objeto ?? [:]).keys).subtracting(delMovil)
+        for k in claves where (a[k] ?? .null).canon != (b[k] ?? .null).canon { return false }
         return true
     }
 
@@ -304,6 +241,12 @@ enum SyncModel {
             vo[o] = max(vl, vn).jv
             out["vOrden"] = .obj(vo)
         }
+        // La marca de un orden que no se conoce (3-E): la mayor de las dos.
+        for o in Set((local["vOrden"]?.objeto ?? [:]).keys).union((nube["vOrden"]?.objeto ?? [:]).keys) where !ordenes.contains(o) {
+            var vo = out["vOrden"]?.objeto ?? [:]
+            vo[o] = max(Marca(local["vOrden"]?[o]) ?? .cero, Marca(nube["vOrden"]?[o]) ?? .cero).jv
+            out["vOrden"] = .obj(vo)
+        }
 
         // 5. Portadas.
         if tiene(local, "covers") || tiene(nube, "covers") {
@@ -325,10 +268,11 @@ enum SyncModel {
             out["covers"] = .obj(covers)
         }
 
-        // 6. Lo demás: lo del móvil.
+        // 6. Lo de cada móvil (recientes, orden de Fijados): lo del móvil; si no lo tiene, lo de la nube. Lo que no se
+        //    conoce (3-E): lo de la nube; si la nube no lo tiene, lo del móvil (este móvil no sabe cambiarlo).
         let claves = Set((local.objeto ?? [:]).keys).union((nube.objeto ?? [:]).keys)
         for k in claves where !propios.contains(k) {
-            if let v = localIn[k] { out[k] = v } else { out[k] = nube[k] }
+            if delMovil.contains(k) { out[k] = localIn[k] ?? nubeIn[k] } else { out[k] = nubeIn[k] ?? localIn[k] }
         }
 
         let finales = quedan.sorted { menor(claveBaja($0), claveBaja($1)) }
@@ -441,6 +385,12 @@ enum SyncModel {
             let igual = v.canon == (p[o] ?? .null).canon && antes != nil && !antes!.esNulo
             var vo = l["vOrden"]?.objeto ?? [:]
             vo[o] = igual ? antes! : nueva()
+            l["vOrden"] = .obj(vo)
+        }
+        // Las marcas de los órdenes que no se conocen (3-E) pasan como estaban.
+        for (o, m) in p["vOrden"]?.objeto ?? [:] where !ordenes.contains(o) {
+            var vo = l["vOrden"]?.objeto ?? [:]
+            vo[o] = m
             l["vOrden"] = .obj(vo)
         }
         if !bajas.isEmpty { l["deleted"] = .arr(bajas.values.sorted { menor(claveBaja($0), claveBaja($1)) }) }

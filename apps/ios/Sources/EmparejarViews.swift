@@ -66,7 +66,7 @@ private struct CabeceraQr: View {
     let pose: String, titulo: String, texto: String
     var body: some View {
         VStack(spacing: 10) {
-            Image("mascota-\(pose)").resizable().scaledToFit().frame(height: 120).frame(maxWidth: .infinity).accessibilityHidden(true)
+            Mascota(pose: pose).frame(maxWidth: .infinity) // a su tamaño (3-C), como `Cabecera` de Android
             Text(titulo).font(.title2.bold()).multilineTextAlignment(.center)
             Text(texto).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -92,6 +92,7 @@ private func mensaje(_ e: Error) -> String {
 // MARK: Móvil nuevo: «Entrar desde otro móvil»
 
 struct QrNuevoView: View {
+    @Environment(\.navCuenta) private var nav
     /// Sólo capturas (`-screenshotScenario`): el QR o los emojis de los vectores, sin red ni claves.
     enum Prueba { case qr, emojis }
     var prueba: Prueba? = nil
@@ -114,8 +115,9 @@ struct QrNuevoView: View {
                 CabeceraQr(pose: "corriendo", titulo: L("Entrar con otro dispositivo"), texto: L("Preparando el código…"))
                 Section { ProgressView().frame(maxWidth: .infinity) }
             case .qr:
-                CabeceraQr(pose: "corriendo", titulo: L("Entrar con otro dispositivo"),
-                           texto: L("En tu otro dispositivo, abre Ajustes › Cuenta › Añadir un dispositivo y escanea este código."))
+                // Con el código ya en pantalla no está cargando: te pide que lo escanees («con móvil»; lo decidió Toxbox, 3-C).
+                CabeceraQr(pose: "con-movil", titulo: L("Entrar con otro dispositivo"),
+                           texto: L("En tu otro dispositivo, abre Inicio › ⋯ › Cuenta › Añadir un dispositivo y escanea este código."))
                 Section {
                     ImagenQr(texto: texto).listRowBackground(Color.clear)
                 } footer: {
@@ -187,7 +189,7 @@ struct QrNuevoView: View {
         aceptando = true
         Task {
             defer { aceptando = false }
-            do { try await CuentaPear.shared.aceptarQr(q, r); dismiss() } catch is CancellationError {} catch { paso = .error(mensaje(error)) }
+            do { try await CuentaPear.shared.aceptarQr(q, r); nav.acabar(dismiss) } catch is CancellationError {} catch { paso = .error(mensaje(error)) }
         }
     }
 }
@@ -213,7 +215,7 @@ struct AnadirMovilView: View {
             switch paso {
             case .escaner, .leyendo:
                 CabeceraQr(pose: "con-movil", titulo: L("Añadir un dispositivo"),
-                           texto: L("En el dispositivo nuevo, abre Ajustes › Cuenta › Entrar con otro dispositivo y apunta la cámara a su código."))
+                           texto: L("En el dispositivo nuevo, abre Inicio › ⋯ › Cuenta › Entrar con otro dispositivo y apunta la cámara a su código."))
                 Section {
                     if AVCaptureDevice.authorizationStatus(for: .video) == .denied {
                         Text(L("Jiyu Pulse no puede usar la cámara. Actívala en los ajustes del iPhone."))
@@ -228,7 +230,8 @@ struct AnadirMovilView: View {
                     if let aviso { AvisoQr(texto: aviso) }
                 }
             case .confirmar:
-                CabeceraQr(pose: "saltando", titulo: L("¿Añadir \"{0}\" a tu cuenta?", nombre),
+                // Es una pregunta antes de decidir: «pensando», no «saltando» (lo decidió Toxbox, 3-C).
+                CabeceraQr(pose: "pensando", titulo: L("¿Añadir \"{0}\" a tu cuenta?", nombre),
                            texto: L("Podrá usar tu cuenta y ver tu biblioteca. Te pediremos Face ID, huella o el código del dispositivo."))
                 if let aviso { Section { AvisoQr(texto: aviso) } }
                 Section {

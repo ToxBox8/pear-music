@@ -228,6 +228,7 @@ struct MoveToFolderSheet: View {
                 } footer: {
                     Text(L("Caben hasta 3 niveles de carpetas."))
                 }
+                .filaDeHoja()
                 // Una carpeta que ya ocupa 3 niveles no cabe en ninguna otra: sin «Nueva carpeta» (antes la creaba
                 // vacía y no movía nada).
                 if canUseNewFolder {
@@ -236,9 +237,11 @@ struct MoveToFolderSheet: View {
                             NamePrompt.ask(L("Nueva carpeta")) { name in if let id = library.createFolder(name) { move(to: id) } }
                         } label: { Label(L("Nueva carpeta"), systemImage: "folder.badge.plus") }
                     }
+                    .filaDeHoja()
                 }
             }
-            // Formulario del sistema, como el editor de playlist y la misma hoja en Android.
+            // El fondo del tema y las filas de Ajustes (DECISIONS 113, PROVISIONAL), como `HojaConTema` en Android.
+            .hojaConTema()
             .navigationTitle(L("Mover a…"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Cancelar")) { dismiss() } } }

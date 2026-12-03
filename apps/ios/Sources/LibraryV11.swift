@@ -128,8 +128,8 @@ struct LibraryV11View: View {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    @AppStorage("smartPlacement") private var placement = "playlists"
     @AppStorage("musicOrder") private var musicRaw = ""
+    @ObservedObject private var musica = LocalMusic.shared
     @State private var editingMusic = Demo.current?.musicEditing == true
     /// Fijados se está ordenando: «Ordenar» de «Tu música» no se dibuja (un solo shu; DECISIONS 42).
     @State private var pinnedOrdering = false
@@ -167,6 +167,10 @@ struct LibraryV11View: View {
             .demoRoute(.playlists) { PlaylistsListView() }
             .demoRoute(.folder) { PlaylistsListView(folderID: Demo.folderID) }
             .demoRoute(.artists) { ArtistsView(artists: Self.artists(songs)) }
+            .demoRoute(.musicaPropia) { LocalMusicView() }
+            .demoRoute(.mezcla) { PlaylistV11View(playlistID: UUID(uuidString: "0000000E-0000-4000-8000-000000000085")!) }
+            // «Ver» del aviso del final de añadir música propia.
+            .navigationDestination(isPresented: $musica.abrirPantalla) { LocalMusicView() }
             .miniPlayer()
         }
     }
@@ -186,7 +190,8 @@ struct LibraryV11View: View {
                 Button { NamePrompt.ask(L("Nueva carpeta")) { library.createFolder($0) } } label: {
                     Label(L("Nueva carpeta"), systemImage: "folder.badge.plus")
                 }
-                Button { showImport = true } label: { Label(L("Importar de Apple Music"), systemImage: "square.and.arrow.down") }
+                // Un solo botón para traer música (3-E bis): abre la hoja «Importar música».
+                Button { showImport = true } label: { Label(L("Importar música"), systemImage: "square.and.arrow.down") }
                 Divider()
                 Button { jam.showSheet = true } label: { Label(L("Jam con amigos"), systemImage: "person.3") }
             } label: {
@@ -266,9 +271,10 @@ struct LibraryV11View: View {
         }
     }
 
-    /// Los apartados que se ven: Descargadas y Favoritos sólo si van «en Tu música».
+    /// Los apartados que se ven: todos los que esta versión pinta. Estadísticas está en «Tu perfil» desde el 3-E bis (su
+    /// clave `stats` se queda en `musicOrder`) y lo que no se conoce (de una versión más nueva) se conserva sin pintarse.
     private var visibleMusicOrder: [String] {
-        MusicOrder.decode(musicRaw).filter { placement == "music" || ($0 != "downloads" && $0 != "favorites") }
+        MusicOrder.decode(musicRaw).filter { $0 != "stats" && MusicOrder.defaults.contains($0) }
     }
 
     /// Sube (-1) o baja (+1) un apartado un puesto entre los que se ven.
@@ -343,8 +349,10 @@ struct LibraryV11View: View {
         case "albums":
             LibraryLinkRow(title: L("Tus álbumes"), count: library.albums.count, symbol: "square.stack", last: last, controls: controls, onHold: hold) { AlbumsListView() }
         case "songs":
+            // Con la música propia que no está en ninguna lista (3-E).
+            let todas: [Song] = { var vistas = Set<String>(); return (songs + library.localSongs).filter { vistas.insert($0.id).inserted } }()
             LibraryLinkRow(title: L("Canciones"), count: songs.count, symbol: "music.note", last: last, controls: controls, onHold: hold) {
-                SongListV11View(title: L("Canciones"), songs: songs.sorted {
+                SongListV11View(title: L("Canciones"), songs: todas.sorted {
                     $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
                 })
             }
@@ -357,9 +365,9 @@ struct LibraryV11View: View {
                 SongListV11View(title: L("Recientes"), songs: library.recents)
             }
         default:
-            LibraryLinkRow(title: L("Estadísticas"), count: PlayStats.shared.plays.filter { $0.at >= PlayStats.since(.month) }.count, symbol: "chart.bar", last: last, controls: controls, onHold: hold) {
-                StatsView()
-            }
+            // «local» (3-E): «Música propia», con las que hay en este dispositivo.
+            LibraryLinkRow(title: L("Música propia"), count: library.localSongs.filter { musica.aqui.contains($0.id) }.count, symbol: "iphone",
+                           last: last, controls: controls, onHold: hold) { LocalMusicView() }
         }
     }
 }
@@ -532,11 +540,18 @@ struct SongRowV11: View {
     /// Resultados de búsqueda: «⋯» (menú al primer toque) en vez del botón de descarga, que está en el menú.
     var more = false
     @EnvironmentObject var player: Player
+    @EnvironmentObject var library: Library
+    @ObservedObject private var musica = LocalMusic.shared
+    @ObservedObject private var covers = SongCovers.shared
+    @State private var elegir = false
 
     var body: some View {
         let isCurrent = player.current?.id == song.id
+        // Música propia (3-E): su línea dice el formato; si no está aquí, sale apagada y tocarla explica qué hacer.
+        let fuera = song.isLocal && !musica.aqui.contains(song.id)
+        let linea = song.isLocal ? LocalMusic.linea(song, aqui: !fuera) : song.artist
         HStack(spacing: 4) {
-            Button { player.play(song, in: context) } label: {
+            Button { if fuera { LocalMusic.noEstaAqui(song) { elegir = true } } else { player.play(song, in: context) } } label: {
                 HStack(spacing: 12) {
                     CoverImage(url: song.thumb(256))
                         .frame(width: 52, height: 52)
@@ -550,13 +565,20 @@ struct SongRowV11: View {
                         }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(song.title).font(.callout.weight(isCurrent ? .bold : .semibold)).lineLimit(1)
-                        Text(song.artist).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                        HStack(spacing: 4) {
+                            // La marca de una propia: el móvil, sin shu (secundario), delante del artista y el formato.
+                            if song.isLocal { Image(systemName: "iphone").font(.caption2).accessibilityHidden(true) }
+                            Text(linea).lineLimit(1)
+                        }
+                        .font(.footnote).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
+                .opacity(fuera ? 0.5 : 1)
             }
             .buttonStyle(TactileButtonStyle())
+            .accessibilityLabel("\(song.title), \(linea)")
 
             FavoriteGlyphButton(song: song)
             if more {
@@ -565,11 +587,15 @@ struct SongRowV11: View {
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel(L("Más opciones de {0}", song.title))
+            } else if song.isLocal {
+                // Una propia no se descarga: el hueco se queda para que las filas no se muevan.
+                Color.clear.frame(width: 44, height: 44)
             } else {
                 DownloadGlyphButton(song: song)
             }
         }
         .contextMenu { SongMenuItems(song: song) }
+        .elegirMusica($elegir)
     }
 }
 
@@ -691,10 +717,18 @@ private struct CollectionDetailV11<Cover: View>: View {
     var onPin: (() -> Void)? = nil
     /// Playlist importada con canciones sin añadir: fila «Sin añadir» encima de las canciones.
     var pendingFor: UUID? = nil
+    /// «Añadir al Jam» arriba (una playlist con un Jam en marcha, 3-E; nil = sin el botón).
+    var onJam: (() -> Void)? = nil
+    /// Una fila encima de las canciones («Importar música» de «Música propia», 3-E bis).
+    var arriba: AnyView? = nil
+    /// Más filas debajo de las canciones («En tus otros dispositivos» de «Música propia», 3-E).
+    var abajo: AnyView? = nil
     @ViewBuilder let cover: (CGFloat) -> Cover
 
     @EnvironmentObject var downloads: DownloadStore
     @EnvironmentObject var library: Library
+    @ObservedObject private var musica = LocalMusic.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var filter: SongFilter = .all
 
     private var visible: [Song] {
@@ -714,7 +748,10 @@ private struct CollectionDetailV11<Cover: View>: View {
                 VStack(spacing: 20) {
                     CollectionHeader(title: title, songs: songs, ringLit: lit, cover: cover)
                     PlayShuffleBar(songs: visible.isEmpty ? songs : visible)
-                    if let bulkOwner { DownloadAllButton(owner: bulkOwner, songs: songs) }
+                    // Las propias (3-E) ya están en el dispositivo: no cuentan para «Descargar todo».
+                    if let bulkOwner, songs.isEmpty || songs.contains(where: { !$0.isLocal }) {
+                        DownloadAllButton(owner: bulkOwner, songs: songs.filter { !$0.isLocal })
+                    }
                     if filters && !songs.isEmpty {
                         FilterChips(selection: $filter, counts: [
                             .downloaded: offlineCount,
@@ -732,9 +769,16 @@ private struct CollectionDetailV11<Cover: View>: View {
                 Section { PendingImportRow(playlistID: pendingFor) }
                     .listRowBackground(Color.clear)
             }
+            if let arriba {
+                Section { arriba }.listRowBackground(Color.clear)
+            }
             Section {
                 ForEach(visible) { song in
                     SongRowV11(song: song, context: visible)
+                        // Las recién añadidas a «Música propia» entran con un movimiento suave (cambio 7 del 3-E bis).
+                        .transition(reduceMotion || !musica.recienLlegadas.contains(song.id) ? .identity : .asymmetric(
+                            insertion: .offset(y: -16).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
+                        .onAppear { if musica.recienLlegadas.contains(song.id) { musica.recienLlegadas.remove(song.id) } }
                         .listRowBackground(Color.clear)
                         .listRowSeparatorTint(Color.primary.opacity(0.08))
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 8))
@@ -749,14 +793,21 @@ private struct CollectionDetailV11<Cover: View>: View {
             } footer: {
                 if visible.isEmpty { emptyMessage.padding(.top, 8) }
             }
+            if let abajo { abajo }
         }
         .listStyle(.plain)
+        // Sólo cuando llegan canciones propias (como `Modifier.llegada` en Android): el resto de cambios de la lista no se animan.
+        .animation(reduceMotion || musica.recienLlegadas.isEmpty ? nil : .timingCurve(0.23, 1, 0.32, 1, duration: 0.42), value: visible.map(\.id))
         .themed()
         .navigationBarTitleDisplayMode(.inline)
         // Las filas se deslizan para quitar: deslizar a la izquierda no cambia de pestaña aquí.
         .onAppear { if onRemove != nil { TabSwipe.rowSwipeScreens += 1 } }
         .onDisappear { if onRemove != nil { TabSwipe.rowSwipeScreens -= 1 } }
         .toolbar {
+            if let onJam {
+                Button(action: onJam) { Image(systemName: "person.3") }
+                    .accessibilityLabel(L("Añadir al Jam"))
+            }
             if let onPin, let pinned {
                 Button(action: onPin) { Image(systemName: pinned ? "pin.fill" : "pin") }
                     .accessibilityLabel(pinned ? L("Soltar de arriba") : L("Fijar arriba"))
@@ -863,6 +914,7 @@ struct DownloadAllButton: View {
 struct PlaylistV11View: View {
     let playlistID: UUID
     @EnvironmentObject var library: Library
+    @EnvironmentObject var jam: JamService
     @State private var editing = false
     @State private var sharing = false
 
@@ -883,6 +935,12 @@ struct PlaylistV11View: View {
                     }
                 },
                 pendingFor: p.id,
+                // Con un Jam en marcha: toda la playlist al Jam, sin las propias (3-E: los demás no las tienen).
+                onJam: jam.isActive ? {
+                    let fuera = jam.addAll(p.songs)
+                    AppAlert.show(fuera == 0 ? L("Añadida al Jam") : fuera == 1 ? L("Añadida al Jam. Una canción propia no se ha añadido.")
+                                  : L("Añadida al Jam. {0} canciones propias no se han añadido.", fuera), message: nil)
+                } : nil,
                 cover: { side in PlaylistCover(playlist: p, size: side, radius: 0) }
             )
             .sheet(isPresented: $editing) { PlaylistEditor(playlistID: p.id) }
@@ -922,6 +980,64 @@ struct SmartListV11View: View {
     }
 }
 
+/// Tu música › «Música propia» (3-E): lo de este dispositivo y, plegado debajo, lo que tienes en tus otros dispositivos.
+/// Encima, «Importar música» (un solo botón para traer música, 3-E bis). Igual que `LocalMusicScreen` de Android.
+struct LocalMusicView: View {
+    @EnvironmentObject var library: Library
+    @ObservedObject private var musica = LocalMusic.shared
+    @State private var abierto = Demo.current?.propias != nil
+    @State private var importar = false
+
+    var body: some View {
+        let enEste = library.localSongs.filter { musica.aqui.contains($0.id) }
+        let fuera = library.localSongs.filter { !musica.aqui.contains($0.id) }
+        CollectionDetailV11(
+            title: L("Música propia"), songs: enEste, filters: false,
+            emptyText: fuera.isEmpty ? L("Añade canciones que ya tengas en el dispositivo: mp3, m4a, flac o wav.")
+                : L("Aún no hay ninguna en este dispositivo."),
+            arriba: AnyView(Button { importar = true } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "plus").font(.title3.weight(.semibold)).foregroundStyle(.tint).frame(width: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Importar música")).font(.body.weight(.semibold)).foregroundStyle(Color(uiColor: .label))
+                        Text(L("Tus archivos se copian dentro de Jiyu Pulse y nunca salen de tus dispositivos.")).font(.caption)
+                            .foregroundStyle(Color(uiColor: .secondaryLabel)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 6).frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(TactileButtonStyle())
+            .accessibilityIdentifier("importarMusicaPropia")),
+            abajo: fuera.isEmpty ? nil : AnyView(Section {
+                Button { withAnimation(.uiEaseOut(0.25)) { abierto.toggle() } } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("En tus otros dispositivos")).font(.headline).foregroundStyle(Color(uiColor: .label))
+                            Text(songCount(fuera.count)).font(.footnote).foregroundStyle(Color(uiColor: .secondaryLabel))
+                        }
+                        Spacer()
+                        Image(systemName: abierto ? "chevron.down" : "chevron.right").foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    }
+                    .frame(minHeight: 52).contentShape(Rectangle())
+                }
+                .accessibilityLabel(abierto ? L("Plegar «En tus otros dispositivos»") : L("Ver «En tus otros dispositivos»"))
+                .accessibilityIdentifier("otrosDispositivos")
+                .listRowBackground(Color.clear)
+                if abierto {
+                    ForEach(fuera) { s in
+                        SongRowV11(song: s, context: fuera)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 8))
+                    }
+                }
+            }),
+            cover: { side in LocalMusicCover(size: side) }
+        )
+        .sheet(isPresented: $importar) { ImportView() }
+    }
+}
+
 /// Lista plana (Canciones, Recientes) con los mismos botones por canción.
 struct SongListV11View: View {
     let title: String
@@ -949,7 +1065,6 @@ struct ReorderPlaylistsView: View {
     @EnvironmentObject var downloads: DownloadStore
     @AppStorage("playlistSort") private var sort = "recent"
     @AppStorage("playlistOrder") private var orderRaw = ""
-    @AppStorage("smartPlacement") private var placement = "playlists"
     @Environment(\.dismiss) private var dismiss
     @State private var keys: [String] = []
 
@@ -996,7 +1111,8 @@ struct ReorderPlaylistsView: View {
         }
     }
 
-    private var smartHere: Bool { folderID == nil && placement != "music" }
+    /// Descargadas y Favoritos ya no van en Playlists (cambio 5 del 3-E bis): siempre son filas de «Tu música».
+    private var smartHere: Bool { false }
 
     private func levelKeys() -> [String] {
         LibraryOrder.level(folderID, playlists: library.userPlaylists, folders: library.folders, sort: sort,

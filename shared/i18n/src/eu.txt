@@ -1581,3 +1581,217 @@
 1581	pultsu
 1582	pultsu
 1583	{0} pultsu
+1584	Orain {0} pultsu dituzu. Eskerrik asko hasieratik hemen egoteagatik.
+1585	Trukatu zure fundatzaile-kodea
+1586	Trukatzen…
+1587	Trukatu
+1588	Berdin dio maiuskulak, zuriuneak edo marratxoak.
+1589	Kode hori ez dago. Begiratu ondo idatzita dagoen
+1590	Kode hori iraungita dago
+1591	Beste kontu batek erabili du kode hori
+1592	Zure profilean erakutsiko duzu iristen denean.
+1593	Daukazuna
+1594	Fundatzaile markoa
+1595	Begiratu kodea: karaktereren bat ez dator bat
+1596	Instagramen ematen dizugu WhatsApp kanaleko hitza bidaltzen diguzunean. Behin balio du kontu bakoitzeko: 500 pultsu eta Fundatzaile markoa.
+1597	Kode bat daukat
+1598	Zure fundatzaile-kodea
+1599	Fundatzaile-kode bat trukatu duzu dagoeneko kontu honetan
+1600	{0} pultsu gehiago
+1601	Fundatzailea zara jada!
+1602	Ezarpenak eta zure kontua
+1603	Sortu doan eta pasahitzik gabe: zure musika zifratuta doa zure gailuen artean eta pultsuak irabazten dituzu.
+1604	Gailuak, sinkronizazioa eta segurtasuna
+1605	Kontuaren izena zuretzat da: zifratuta doa eta zure gailuek ikusten dute. Jam bat sortzean zure izen gisa proposatzen da, eta alda dezakezu. Ez da erabiltzaile-izena: inork ezin zaitu horren bidez bilatu.
+1606	Hasieran, zure zirkulua
+1607	Hasieran, ⋯ › Kontua
+1608	Hasieran, ⋯ › Pultsuak
+1609	Gailu berrian, ireki Hasiera › ⋯ › Kontua › Sartu beste gailu batekin eta zuzendu kamera haren kodera.
+1610	Zure beste gailuan, ireki Hasiera › ⋯ › Kontua › Gehitu gailu bat eta eskaneatu kode hau.
+1611	⋯ atalean daude Ezarpenak (gaia, erreproduzitzailea, widgetak, zure datuak eta laguntza), zure aukerako kontua eta zure pultsuak.
+1612	Sortzailea
+1613	Batzen direnek ikusiko dute.
+1614	Mugimenduak eta zer diren
+1615	Jarri izena Kontua › Segurtasuna eta kontua atalean.
+1616	Zure kontua
+1617	Zure profila
+1618	Zure profila zure kontuarekin doa
+1619	Badut kontua
+1620	kontua posta hodeia sinkronizatu kopia zifratua gakoa berreskuratu saioa hasi gailuak saioa itxi
+1621	profila izena sortzailea
+1622	pultsuak saldoa kodea sortzailea markoa puntuak
+1623	+{0} pultsu · {1} arte
+1624	1: {0} · 5: {1}
+1625	Orain {0} pultsu dituzu.
+1626	Kontu batekin, inkesta laburrak erantzun eta pultsuak irabazten dituzu. Erantzunak ez daude zure kontuari lotuta.
+1627	Erantzun «aukerakoa» ez dioten galderak bidaltzeko.
+1628	Sortu zure kontua erantzuteko
+1629	Berri bat dagoenean, hemen agertuko da.
+1630	Aukeratu {0} gehienez.
+1631	Aukeratu nahi dituzun guztiak.
+1632	Inkesta
+1633	Inkestak
+1634	Bidaltzen…
+1635	Bidali · +{0} pultsu
+1636	Idatzi hemen
+1637	Inkesta hau itxita dago
+1638	Inkesta hau ez dago jada
+1639	Eginda. Eskerrik asko!
+1640	Orain ez dago inkestarik
+1641	Ez jarri zure izena ez datu pertsonalik. {0}/{1}.
+1642	Agian egin duzu jada, edo itxi egin da.
+1643	Erantzun eta irabazi {0} pultsu.
+1644	Zure erantzunak ez daude zure kontuari lotuta: aparte gordetzen dira, zure izenik eta gailurik gabe.
+1645	Itzuli Pultsuetara
+1646	Inkesta hau erantzun duzu jada
+1647	{0} (aukerakoa)
+1648	Eskerrik asko erantzuteagatik!
+1649	Kontu bakoitzeko behin bakarrik erantzuten da. Eskerrik asko!
+1650	 Abesti propio bat ez da QRan bidaiatzen.
+1651	 {0} abesti propio ez dira QRan bidaiatzen.
+1652	Izenik gabeko fitxategia
+1653	Artista ezezaguna
+1654	Gehitu gailuan dituzun abestiak: mp3, m4a, flac, ogg, opus edo wav.
+1655	Jam-era gehituta
+1656	Jam-era gehituta. Abesti propio bat ez da gehitu.
+1657	Jam-era gehituta. {0} abesti propio ez dira gehitu.
+1658	Zure abestia gehitzen…
+1659	{1}tik {0} gehitzen…
+1660	Gehitu fitxategia…
+1661	Gehitu musika propioa
+1662	Oraindik ez dago bat ere gailu honetan.
+1663	Ezabatu fitxategia
+1664	Ezabatu fitxategia gailu honetatik
+1665	Bilatu YouTuben
+1666	Fitxategia hondatuta dago edo ezin da irakurri.
+1667	Zure beste gailuetan
+1668	Formatu hau ezin da gailu honetan entzun.
+1669	DRMz babestuta dago eta ezin da bere dendatik kanpo entzun.
+1670	Lekua askatzen duzu. Abestia zure playlistetan geratzen da «Ez dago gailu honetan» gisa.
+1671	Gehitu dituzun fitxategiak, Jiyu Pulse barruan kopiatuta. Gailu honetan bakarrik daude.
+1672	Eutsi sakatuta musika propioa ezabatzeko
+1673	Musika propioa
+1674	Ez dago gailu honetan
+1675	Ez dago leku nahikorik
+1676	Ez da lekurik geratzen gailuan.
+1677	Ez da ezer bikoiztu.
+1678	Ezin izan da gehitu
+1679	Ezin izan dira gehitu
+1680	Ezin izan dira gehitu:
+1681	Aukeratutakoa gehitzeko {0} inguru libre behar dira eta {1} geratzen dira. Askatu lekua eta saiatu berriro.
+1682	Tolestu «Zure beste gailuetan»
+1683	Kendu liburutegitik
+1684	Musika propiotik, playlistetatik eta gogokoetatik ateratzen da, zure gailu guztietan. Gailu honetako fitxategia ere ezabatzen da.
+1685	Gailu honetatik bakarrik ezabatzen dira. Abestiak liburutegian eta playlistetan geratzen dira «Ez dago gailu honetan» gisa.
+1686	Jiyu Pulse barruan kopiatzen da. Ez da inoiz zure gailuetatik ateratzen.
+1687	Nahi baduzu, jatorrizkoa ezaba dezakezu lekua aurrezteko.
+1688	Nahi baduzu, jatorrizkoak ezaba ditzakezu lekua aurrezteko.
+1689	Izenbururik gabe
+1690	Musika propioa bakarrik du, eta hori ez da QR batean bidaiatzen.
+1691	Bat lehendik zegoen.
+1692	Ikusi
+1693	Ikusi «Zure beste gailuetan»
+1694	Eta {0} gehiago.
+1695	Lehendik zegoen Jiyu Pulsen
+1696	Lehendik zeuden Jiyu Pulsen
+1697	Jiyu Pulsen dago orain
+1698	Jiyu Pulsen daude orain
+1699	{0} GB
+1700	{0} MB
+1701	{0} lehendik zeuden.
+1702	«{0}» zure beste gailu bateko fitxategia da. YouTuben bila dezakezu edo fitxategi bera hemen gehitu.
+1703	«{0}»: {1}
+1704	Fitxategia gailu honetatik ezabatu?
+1705	«{0}» liburutegitik kendu?
+1706	Entzualdi 1 hilabete honetan
+1707	Ireki zerrenda Apple Music-en.
+1708	Ireki zerrenda Spotify-n eta sakatu ⋯ › Partekatu › Kopiatu esteka.
+1709	Ireki zerrenda edo albuma YouTube Music-en (edo YouTube-n).
+1710	Ireki zerrenda edo albuma → Partekatu → Kopiatu esteka. Publikoa edo ezkutukoa.
+1711	Ireki zerrenda → ⋯ → Partekatu → Kopiatu esteka. 100 abesti inguru iristen dira gehienez.
+1712	Ireki zerrenda → ⋯ → Partekatu → Kopiatu esteka. Publikoa izan behar du.
+1713	Hemen, «Spotify-tik» atalean, sakatu «Aukeratu Exportify-ren fitxategia» eta aukeratu fitxategi hori.
+1714	Hemen, sakatu «SimpMusic-en kopia» eta aukeratu fitxategi hori.
+1715	Hemen, sakatu «Inportatu kopia» eta aukeratu fitxategi hori. Ez duzuna gehitzen da eta ez da ezer ezabatzen.
+1716	Arrastatu zerrendak nahi duzun tokian jartzeko.
+1717	Bilatu zerrenda eta sakatu «Export»: .csv fitxategi bat gordetzen da Deskargak karpetan.
+1718	Bilatu zure abestiak. «Audioa», «Musika» edo «Deskargak» karpetan egon ohi dira.
+1719	Aldatu azala
+1720	Abestia gehitu da
+1721	Zerrenda baten estekarekin
+1722	Zerrenda edo album baten estekarekin. Zehatz-mehatz iristen dira.
+1723	Estekarekin edo Exportify-ren fitxategi batekin
+1724	Amaitzean, jatorrizkoak ezaba ditzakezu lekua aurrezteko.
+1725	Nola egiten da
+1726	Nola egiten da: {0}
+1727	Apple Music-etik
+1728	Spotify-tik
+1729	YouTube Music-etik
+1730	Aukeratu Exportify-ren fitxategia
+1731	Aukeratu argazki bat
+1732	Hasieran, zure zirkulua › Zure profila
+1733	SimpMusic-en, joan Ezarpenak › Babeskopia atalera eta egin kopia bat. .backup fitxategi bat gordetzen da.
+1734	Beste mugikorrean, ireki Liburutegia › + › Inportatu musika › «Esportatu kopia». library.json fitxategi bat gordetzen da.
+1735	Apple Music-en esteka
+1736	Spotify-ren esteka
+1737	YouTube Music-en esteka
+1738	Musika propioan dagoen fitxategi bera da. Ez da bikoiztu.
+1739	Nahasketa automatikoa da eta aldiro aldatzen da. Gorde abestiak zure zerrenda batean eta kopiatu haren esteka.
+1740	Zerrenda hori pribatua da: zure kontuarekin bakarrik ikus daiteke. Egin publiko edo ezkutuko eta kopiatu esteka berriro.
+1741	Esteka hori ez da YouTube Music-ena. Kopiatu zerrenda edo album batena (Partekatu › Kopiatu esteka).
+1742	Zure musika › Musika propioa atalean dago. Nahi baduzu, jatorrizkoa ezaba dezakezu lekua aurrezteko.
+1743	Zure musika › Musika propioa atalean daude. Nahi baduzu, jatorrizkoak ezaba ditzakezu lekua aurrezteko.
+1744	Gorde zure liburutegia library.json batean
+1745	Egin orain
+1746	Inportatu musika
+1747	Zerrendak berriro azkenen arabera ordenatzen dira eta Bilatu Hasierara itzultzen da. Ez da zerrendarik ezabatzen.
+1748	Markatu ekarri nahi dituzun zerrendak eta sakatu «Inportatu».
+1749	Gailu honetako musika
+1750	Ez da saioa hasi behar, baina zerrendak publikoa edo ezkutukoa izan behar du: pribatuak ezin dira irakurri.
+1751	Ezin izan dugu abestirik irakurri esteka horretatik. Egiaztatu zerrenda publikoa edo ezkutukoa dela, ez pribatua.
+1752	Ezin izan da argazki hori erabili
+1753	Ezin izan da esteka irakurri. Egiaztatu konexioa eta saiatu berriro.
+1754	Beste batzuk
+1755	Batzuk aukeratzeko, eduki sakatuta bat eta gero sakatu besteak.
+1756	Zerrenda luzeagoetarako: exportify.app-eko .csv fitxategiak abesti guztiak dakartza eta hobeto parekatzen ditu. ⓘ-k nola esaten dizu.
+1757	YouTube Music-en zerrenda
+1758	«{0}» abestiaren azala
+1759	Saiatu beste irudi batekin (JPEG, PNG edo WebP).
+1760	Pasa ezazu mugikor honetara (adibidez, posta bidez edo zure hodeiarekin).
+1761	Kendu azala
+1762	Musika propioan dauden fitxategi berak dira. Ez da ezer bikoiztu.
+1763	Haren zerrendak, zehatz-mehatz
+1764	Gailu honetan bakarrik gordetzen da: ez da sinkronizatzen.
+1765	Sakatu Partekatu › Kopiatu esteka.
+1766	Sakatu «Inportatu». Abesti bakoitza YouTube Music-en bilatzen dugu eta zalantzazkoak erakusten dizkizugu gorde aurretik.
+1767	Sakatu «Gailu honetako musika». Mugikorreko fitxategi-hautatzailea irekitzen da.
+1768	Sakatu «Hautatu» edo «Ireki». Jiyu Pulse-k bakoitzaren kopia bat egiten du.
+1769	Sakatu ⋯ (hiru puntuak) › Partekatu › Kopiatu esteka.
+1770	Zure audio-fitxategiak. Eduki sakatuta bat batzuk aukeratzeko.
+1771	Zure fitxategiak Jiyu Pulse barruan kopiatzen dira eta ez dira inoiz zure gailuetatik ateratzen.
+1772	Jiyu Pulse-ren library.json bat, ezer ezabatu gabe
+1773	Bat bazenuen: ez da bikoiztu.
+1774	Itzuli hona, sakatu «Apple Music-etik» eta gero «Itsatsi».
+1775	Itzuli hona, sakatu «Spotify-tik», «Itsatsi» eta «Inportatu». Horrela 100 abesti inguru iristen dira gehienez.
+1776	Itzuli hona, sakatu «YouTube Music-etik», «Itsatsi» eta «Inportatu».
+1777	Bazenuen
+1778	Bazenituen
+1779	estatistikak entzualdiak entzunenak hilabetea urtea laburpena
+1780	profila izena sortzailea estatistikak
+1781	{0} abesti gehitu dira
+1782	{0} abesti, YouTube Music-en bezalakoak. Zure Liburutegian daude; ez da ezer deskargatu.
+1783	{0} entzualdi hilabete honetan
+1784	{0} bazenituen: ez dira bikoiztu.
+1785	Luzeagoa da? Nabigatzailean, sartu exportify.app-en eta sakatu «Get started» zure Spotify kontuarekin sartzeko.
+1786	YouTube Music-en albuma
+1787	Egunean bat gordetzen da eta azken {0} kopiak uzten dira. Berreskuratzeko: Liburutegia › + › Inportatu musika › Inportatu kopia.
+1788	Apple eta Apple Music Apple Inc.-en markak dira, AEBn eta beste herrialde batzuetan erregistratuak. Spotify Spotify AB-ren marka da. YouTube Music Google LLC-ren marka da. Jiyu Pulse ez dago horietako inorekin lotuta.
+1789	Markak
+1790	40 abestitik 38. Zure Liburutegian daude; ez da ezer deskargatu (konexiorik gabe nahi badituzu, erabili «Deskargatu dena»). Falta diren 2ak zerrendan geratzen dira, «Gehitu gabe» atalean, berriro bilatzeko.
+1791	Gehitu zure gailuan dituzun abestiak: mp3, m4a, flac edo wav.
+1792	⋯ atalean daude Ezarpenak (gaia, erreproduzitzailea, zure datuak eta laguntza), zure kontu aukerakoa eta zure pultsuak.
+1793	Esteka hori nahasketa batena da (Mix): YouTube Music-ek zuretzat egiten du eta ezin da inportatu. Kopiatu zerrenda edo album batena.
+1794	Ezin da iPhonean entzun
+1795	Batzuk aukeratzeko, sakatu «Hautatu» eta gero sakatu nahi dituzunak.
+1796	Zure audio-fitxategiak. Sakatu «Hautatu» batzuk aukeratzeko.
+1797	«2026ko uda» inportatuta

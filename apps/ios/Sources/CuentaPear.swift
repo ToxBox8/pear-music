@@ -69,8 +69,11 @@ final class CuentaPear: ObservableObject {
         if let r = Demo.current?.route, [.cuentaComprobar, .cuentaBorrar, .cuentaAnadir, .cuentaAnadirEmojis, .cuentaConectada,
                                           .cuentaSincronizado, .cuentaBloqueado, .cuentaSeguridad, .cuentaCerrarSesion,
                                           .cuentaCerrarSesionUnico, .cuentaTerminos, .cuentaPulsos, .cuentaPulsosVacio,
-                                          .cuentaCodigo, .cuentaCodigoMal, .cuentaCodigoCanjeado].contains(r) {
+                                          .cuentaCodigo, .cuentaCodigoMal, .cuentaCodigoCanjeado,
+                                          .cuentaEncuesta, .cuentaEncuestaGracias].contains(r) {
             estadoDePrueba(unico: r == .cuentaCerrarSesionUnico)
+        } else if Demo.current?.cuenta == true {
+            estadoDePrueba(unico: false) // 3-C: Inicio, «Tu perfil» y el Jam con cuenta (capturas 73–79)
         }
     }
 
@@ -416,6 +419,7 @@ final class CuentaPear: ObservableObject {
         for k in ["R", "D", "meta"] { Llavero.borrar(k) }
         SyncBiblioteca.shared.olvidar(conservarSoloAqui: conservarSoloAqui)
         PulsosEstado.shared.olvidar()
+        EncuestasEstado.shared.olvidar()
         let desfase = meta.desfase
         meta = Meta()
         meta.desfase = desfase
@@ -503,6 +507,20 @@ final class CuentaPear: ObservableObject {
         guard !deMentira else { throw ErrorCuenta(codigo: "sin_cuenta") }
         guard let cuerpo = PulsosModel.cuerpoCanje(c20) else { throw ErrorCuenta(codigo: "peticion_invalida") }
         return try await firmada("POST", PulsosModel.rutaCanjes, nil, crudo: Data(cuerpo.utf8), tipoCrudo: "application/json").0
+    }
+
+    /// `GET /v1/puntos/encuestas` con el token (puntos.md §6.10): los bytes tal cual para `EncuestasModel.leerLista`.
+    func pedirEncuestas() async throws -> Data {
+        try abierta()
+        guard !deMentira, meta.cuenta != nil else { throw ErrorCuenta(codigo: "sin_cuenta") }
+        return try await conToken("GET", EncuestasModel.ruta).0
+    }
+
+    /// Responde una encuesta (puntos.md §6.10), firmado con D. Las respuestas no van a ningún registro: sólo viajan en
+    /// este cuerpo. Da los bytes para `EncuestasModel.leerHecho`.
+    func responderEncuesta(_ id: String, _ cuerpo: String) async throws -> Data {
+        guard !deMentira else { throw ErrorCuenta(codigo: "sin_cuenta") }
+        return try await firmada("POST", EncuestasModel.rutaRespuestas(id), nil, crudo: Data(cuerpo.utf8), tipoCrudo: "application/json").0
     }
 
     /// 5 min antes de `exp`, o si no hay: POST /v1/id/sesion, sin enseñar nada (lo decidió Toxbox).

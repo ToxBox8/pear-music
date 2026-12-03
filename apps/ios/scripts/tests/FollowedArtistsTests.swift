@@ -10,13 +10,7 @@ func igual<T: Equatable>(_ a: T, _ b: T, _ que: String) {
 }
 func cierto(_ c: Bool, _ que: String) { if !c { fallos += 1; print("❌ \(que)") } }
 
-// `Song` vive en Client.swift, que no compila en Linux: aquí, el mismo struct (mismas claves).
-struct Song: Identifiable, Hashable, Codable {
-    let id: String
-    let title: String
-    let artist: String
-    let thumbnail: URL?
-}
+// `Song` es la de verdad (LibraryModel.swift, 3-E).
 
 let dir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "../../shared/library")
 func datos(_ nombre: String) -> Data { try! Data(contentsOf: dir.appendingPathComponent(nombre)) }

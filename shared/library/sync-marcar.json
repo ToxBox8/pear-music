@@ -1273,6 +1273,560 @@
         ]
       },
       "c": 29
+    },
+    {
+      "nombre": "3-E: primera vez con música propia y campos que no se conocen: se sellan las propias y lo demás pasa tal cual",
+      "previo": null,
+      "actual": {
+        "futuro": {
+          "version": 2
+        },
+        "pinnedOrder": [
+          "P"
+        ],
+        "localSongs": [
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            }
+          },
+          {
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "title": "Propia bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "bpm": 90
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Mezcla",
+            "ritmo": 120,
+            "songs": [
+              {
+                "id": "yt1",
+                "title": "Canción yt1",
+                "artist": "Artista"
+              },
+              {
+                "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "artist": "Yo",
+                "thumbnail": null,
+                "local": {
+                  "dur": 215000,
+                  "album": "Maqueta",
+                  "fmt": "flac"
+                }
+              }
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123"
+          }
+        ],
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true
+          }
+        ]
+      },
+      "nueva": {
+        "t": 1763400000000,
+        "c": 1,
+        "d": "TJJTHK2B"
+      },
+      "esperado": {
+        "futuro": {
+          "version": 2
+        },
+        "pinnedOrder": [
+          "P"
+        ],
+        "localSongs": [
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763400000000,
+              7,
+              "TJJTHK2B"
+            ]
+          },
+          {
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "title": "Propia bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "bpm": 90,
+            "a": [
+              1763400000000,
+              6,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Mezcla",
+            "ritmo": 120,
+            "songs": [
+              {
+                "id": "yt1",
+                "title": "Canción yt1",
+                "artist": "Artista",
+                "a": [
+                  1763400000000,
+                  4,
+                  "TJJTHK2B"
+                ]
+              },
+              {
+                "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "artist": "Yo",
+                "thumbnail": null,
+                "local": {
+                  "dur": 215000,
+                  "album": "Maqueta",
+                  "fmt": "flac"
+                },
+                "a": [
+                  1763400000000,
+                  3,
+                  "TJJTHK2B"
+                ]
+              }
+            ],
+            "a": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ],
+            "vCanciones": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123",
+            "a": [
+              1763400000000,
+              2,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763400000000,
+              2,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true,
+            "a": [
+              1763400000000,
+              1,
+              "TJJTHK2B"
+            ]
+          }
+        ]
+      },
+      "c": 8
+    },
+    {
+      "nombre": "3-E: quitar una propia deja su baja «local»; la marca de un orden que no se conoce pasa como estaba",
+      "previo": {
+        "futuro": {
+          "version": 2
+        },
+        "pinnedOrder": [
+          "P"
+        ],
+        "localSongs": [
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763400000000,
+              7,
+              "TJJTHK2B"
+            ]
+          },
+          {
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "title": "Propia bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "bpm": 90,
+            "a": [
+              1763400000000,
+              6,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Mezcla",
+            "ritmo": 120,
+            "songs": [
+              {
+                "id": "yt1",
+                "title": "Canción yt1",
+                "artist": "Artista",
+                "a": [
+                  1763400000000,
+                  4,
+                  "TJJTHK2B"
+                ]
+              },
+              {
+                "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "artist": "Yo",
+                "thumbnail": null,
+                "local": {
+                  "dur": 215000,
+                  "album": "Maqueta",
+                  "fmt": "flac"
+                },
+                "a": [
+                  1763400000000,
+                  3,
+                  "TJJTHK2B"
+                ]
+              }
+            ],
+            "a": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ],
+            "vCanciones": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123",
+            "a": [
+              1763400000000,
+              2,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763400000000,
+              2,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true,
+            "a": [
+              1763400000000,
+              1,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "vOrden": {
+          "futuroOrden": [
+            1763399000000,
+            8,
+            "WR85D13C"
+          ]
+        }
+      },
+      "actual": {
+        "futuro": {
+          "version": 2
+        },
+        "pinnedOrder": [
+          "P"
+        ],
+        "localSongs": [
+          {
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "title": "Propia bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "bpm": 90
+          },
+          {
+            "id": "local:cccccccccccccccccccccccccc",
+            "title": "Propia cccccccccccccccccccccccccc",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            }
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Mezcla",
+            "ritmo": 120,
+            "songs": [
+              {
+                "id": "yt1",
+                "title": "Canción yt1",
+                "artist": "Artista"
+              },
+              {
+                "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "artist": "Yo",
+                "thumbnail": null,
+                "local": {
+                  "dur": 215000,
+                  "album": "Maqueta",
+                  "fmt": "flac"
+                }
+              }
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123"
+          }
+        ],
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true
+          }
+        ]
+      },
+      "nueva": {
+        "t": 1763400005000,
+        "c": 40,
+        "d": "TJJTHK2B"
+      },
+      "esperado": {
+        "futuro": {
+          "version": 2
+        },
+        "pinnedOrder": [
+          "P"
+        ],
+        "localSongs": [
+          {
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "title": "Propia bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "bpm": 90,
+            "a": [
+              1763400000000,
+              6,
+              "TJJTHK2B"
+            ]
+          },
+          {
+            "id": "local:cccccccccccccccccccccccccc",
+            "title": "Propia cccccccccccccccccccccccccc",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763400005000,
+              40,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Mezcla",
+            "ritmo": 120,
+            "songs": [
+              {
+                "id": "yt1",
+                "title": "Canción yt1",
+                "artist": "Artista",
+                "a": [
+                  1763400000000,
+                  4,
+                  "TJJTHK2B"
+                ]
+              },
+              {
+                "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "artist": "Yo",
+                "thumbnail": null,
+                "local": {
+                  "dur": 215000,
+                  "album": "Maqueta",
+                  "fmt": "flac"
+                },
+                "a": [
+                  1763400000000,
+                  3,
+                  "TJJTHK2B"
+                ]
+              }
+            ],
+            "a": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ],
+            "vCanciones": [
+              1763400000000,
+              5,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123",
+            "a": [
+              1763400000000,
+              2,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763400000000,
+              2,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true,
+            "a": [
+              1763400000000,
+              1,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "vOrden": {
+          "futuroOrden": [
+            1763399000000,
+            8,
+            "WR85D13C"
+          ]
+        },
+        "deleted": [
+          {
+            "k": "local",
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "m": [
+              1763400005000,
+              41,
+              "TJJTHK2B"
+            ]
+          }
+        ]
+      },
+      "c": 42
     }
   ]
 }

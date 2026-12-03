@@ -1,0 +1,160 @@
+import XCTest
+
+/// Tests de interfaz del bloque 3 en iOS (orden 13, 3-12-2026), en el simulador y sin red (`-screenshotScenario`).
+/// Son los equivalentes de `CabeceraInicioTest`, `EncuestasUiTest`, `ImportarMusicaTest` y `MusicaPropiaShotTest` de
+/// Android: la cabecera de Inicio (3-C), «Tu perfil», las encuestas (3-D), «Música propia» (3-E) y la hoja «Importar
+/// música» (3-E bis). Nunca se han corrido antes de esta CI: si algo falla es un fallo del test o de la pantalla, y el
+/// registro dice cuál. Las capturas con nombre de paridad van a /tmp/jiyu-uitests como en CuentaUITests.
+final class Bloque3UITests: XCTestCase {
+    private var app: XCUIApplication!
+    private static let out = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
+
+    override func setUp() {
+        continueAfterFailure = true
+        try? FileManager.default.createDirectory(at: Self.out, withIntermediateDirectories: true)
+        app = XCUIApplication()
+    }
+
+    private func launch(_ scenario: String, ready: String? = nil, readyId: String? = nil) {
+        app.launchArguments = ["-screenshotScenario", scenario, "-language", "es", "-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
+        app.launch()
+        if let ready { XCTAssertTrue(any(ready).waitForExistence(timeout: 20), "«\(ready)» no salió en \(scenario)") }
+        if let readyId { XCTAssertTrue(id(readyId).waitForExistence(timeout: 20), "«\(readyId)» no salió en \(scenario)") }
+    }
+    private func any(_ text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+    private func id(_ identifier: String) -> XCUIElement { app.descendants(matching: .any)[identifier].firstMatch }
+    private func captura(_ nombre: String) {
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: Self.out.appendingPathComponent("paridad-\(nombre).png"))
+    }
+    private func atras() { app.navigationBars.buttons.element(boundBy: 0).tap() }
+
+    // MARK: Cabecera de Inicio y «Tu perfil» (3-C)
+
+    func testCabeceraDeInicioNoTieneEngranajeYElMenuTieneTresEntradas() {
+        launch("73_inicio_cabecera", readyId: "menuInicio")
+        XCTAssertTrue(id("botonPerfil").exists, "Tu círculo está en la cabecera")
+        XCTAssertFalse(app.buttons["Ajustes"].exists, "Ya no hay engranaje de Ajustes en la cabecera")
+        id("menuInicio").tap()
+        for t in ["Ajustes", "Cuenta", "Pulsos"] {
+            XCTAssertTrue(app.buttons[t].waitForExistence(timeout: 5), "El menú ⋯ tiene «\(t)»")
+        }
+        let y = ["Ajustes", "Cuenta", "Pulsos"].map { app.buttons[$0].frame.minY }
+        XCTAssertTrue(y[0] < y[1] && y[1] < y[2], "en ese orden: \(y)")
+        captura("74_inicio_menu")
+    }
+
+    func testMenuInicioAbreCuentaYAtrasVuelveAInicio() {
+        launch("73_inicio_cabecera", readyId: "menuInicio")
+        id("menuInicio").tap()
+        app.buttons["Cuenta"].tap()
+        XCTAssertTrue(any("Tus dispositivos").waitForExistence(timeout: 10), "Se ve Cuenta")
+        atras()
+        XCTAssertTrue(id("menuInicio").waitForExistence(timeout: 5), "Atrás vuelve a Inicio")
+    }
+
+    func testElCirculoAbreTuPerfilConCuentaYElSaldoAbrePulsos() {
+        launch("73_inicio_cabecera", readyId: "botonPerfil")
+        id("botonPerfil").tap()
+        XCTAssertTrue(id("perfilConCuenta").waitForExistence(timeout: 10), "Tu perfil con cuenta")
+        XCTAssertTrue(id("perfilSaldo").exists, "con el saldo")
+        XCTAssertTrue(id("estadisticasPerfil").exists, "y Estadísticas (3-E bis)")
+        id("perfilSaldo").tap()
+        XCTAssertTrue(any("Pulsos").waitForExistence(timeout: 10), "El saldo abre Pulsos")
+        atras()
+        XCTAssertTrue(id("perfilConCuenta").waitForExistence(timeout: 5), "Atrás vuelve al perfil")
+    }
+
+    func testTuPerfilSinCuentaExplicaYOfreceCrearla() {
+        launch("76_perfil_sin_cuenta", readyId: "perfilSinCuenta")
+        XCTAssertTrue(id("crearCuentaPerfil").exists, "«Crear cuenta»")
+        XCTAssertTrue(id("yaTengoCuenta").exists, "y «Ya tengo cuenta»")
+        XCTAssertTrue(id("estadisticasPerfil").exists, "Estadísticas también sin cuenta")
+        captura("92_perfil_sin_cuenta")
+    }
+
+    // MARK: Encuestas (3-D)
+
+    func testLaEncuestaSeAbreYEnviarEmpiezaApagado() {
+        launch("81_encuesta", readyId: "encuesta")
+        let enviar = id("enviarEncuesta")
+        XCTAssertTrue(enviar.waitForExistence(timeout: 10), "Hay botón de enviar")
+        XCTAssertFalse(enviar.isEnabled, "Enviar está apagado sin las obligatorias")
+        XCTAssertTrue(any("Tus respuestas no van unidas a tu cuenta").exists, "La línea anónima, también al responder")
+        captura("81_encuesta")
+    }
+
+    func testLasGraciasDanLosPulsosYVuelven() {
+        launch("82_encuesta_gracias", readyId: "graciasEncuesta")
+        XCTAssertTrue(any("pulsos más").exists, "Dice los pulsos ganados")
+        XCTAssertTrue(id("volverEncuesta").exists, "Se puede volver")
+        captura("82_encuesta_gracias")
+    }
+
+    // MARK: Música propia (3-E)
+
+    func testMusicaPropiaSinNingunaAquiExplicaDondeEstan() {
+        launch("84b_musica_propia_ninguna_aqui", ready: "No está en este dispositivo")
+        captura("84b_musica_propia_ninguna_aqui")
+    }
+
+    func testUnaPlaylistMezcladaMarcaLaQueNoEstaAqui() {
+        launch("85_playlist_mezclada_otro_dispositivo", ready: "No está en este dispositivo")
+        captura("86_no_esta_aqui")
+    }
+
+    func testBibliotecaMusicaPropiaTieneSuFila() {
+        launch("83_biblioteca_musica_propia", ready: "Música propia")
+        captura("83_biblioteca_musica_propia")
+    }
+
+    func testUnResumenAlAnadirYElAvisoDeSinEspacio() {
+        launch("87_resumen_anadir", readyId: "avisoMusicaPropia")
+        XCTAssertTrue(any("canciones añadidas").exists, "El resumen dice «N canciones añadidas»")
+        captura("87_resumen_anadir")
+        app.terminate()
+        launch("87b_sin_espacio", ready: "No hay espacio suficiente")
+        captura("87b_sin_espacio")
+    }
+
+    // MARK: Importar música (3-E bis)
+
+    func testLaHojaTieneTodasLasOpcionesYCadaGuiaVuelveALaLista() {
+        launch("90_importar_musica", readyId: "origen-dispositivo")
+        for o in ["dispositivo", "appleMusic", "spotify", "youTube", "simpMusic", "copia"] {
+            XCTAssertTrue(id("origen-\(o)").exists, "Falta la opción «\(o)»")
+        }
+        captura("90_importar_musica")
+        id("guia-spotify").tap()
+        XCTAssertTrue(id("hacerloAhora").waitForExistence(timeout: 5), "El ⓘ abre su guía con «Hacerlo ahora»")
+        atras()
+        XCTAssertTrue(id("origen-spotify").waitForExistence(timeout: 5), "Atrás vuelve a la lista")
+    }
+
+    func testLaGuiaDeYouTubeYSuEnlace() {
+        launch("90d_guia_youtube", readyId: "hacerloAhora")
+        captura("90d_guia_youtube")
+        app.terminate()
+        launch("90e_enlace_youtube", ready: "Pegar")
+        captura("90e_enlace_youtube")
+    }
+
+    func testElResumenCierraConListoYElErrorVaEnSuTarjeta() {
+        launch("90f_importar_resumen", readyId: "resultadoHoja")
+        XCTAssertFalse(id("origen-dispositivo").exists, "Sin la lista mientras se ve el resumen")
+        captura("90f_importar_resumen")
+        id("listoImportar").tap()
+        XCTAssertTrue(app.sheets.firstMatch.waitForNonExistence(timeout: 5) || !id("resultadoHoja").exists, "«Listo» cierra la hoja")
+        app.terminate()
+        launch("90g_importar_error", readyId: "errorImportar")
+        XCTAssertTrue(any("mezcla").exists, "El error dice qué pasa")
+        captura("90g_importar_error")
+    }
+
+    func testMoverAConElTemaDeLaApp() {
+        launch("46_mover_a", ready: "Mover a…")
+        XCTAssertTrue(any("Nueva carpeta").exists, "«Nueva carpeta» sigue en la hoja")
+        captura("46_mover_a")
+    }
+}

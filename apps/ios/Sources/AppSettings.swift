@@ -77,7 +77,6 @@ enum SettingsReset {
     static func library() {
         d.set("recent", forKey: "playlistSort")
         d.set("", forKey: "playlistOrder")
-        d.set("playlists", forKey: "smartPlacement")
         d.set("home", forKey: "searchPlacement")
     }
 }
@@ -114,6 +113,7 @@ struct SettingPreview<Content: View>: View {
 /// Dónde está cada opción, para el buscador de Ajustes.
 private enum SettingsDestination: Hashable {
     case theme, player, artwork, tabs, bar, playback, downloads, library, manage, about, help, support, advanced, avisos, myData, account, language
+    case pulsos, perfil, estadisticas
 }
 
 private struct SettingEntry: Identifiable {
@@ -141,11 +141,15 @@ private var settingsIndex: [SettingEntry] { [
     SettingEntry(title: "AirPlay", section: L("Reproducción"), keywords: L("salida audio altavoz homepod apple tv bluetooth"), destination: .playback),
     SettingEntry(title: L("Canciones descargadas"), section: L("Descargas"), keywords: L("espacio offline sin conexión borrar"), destination: .downloads),
     SettingEntry(title: L("Ordenar playlists"), section: L("Biblioteca"), keywords: L("orden a-z recientes a mano"), destination: .library),
-    SettingEntry(title: L("Descargadas y Favoritos"), section: L("Biblioteca"), keywords: L("carrusel tu música"), destination: .library),
     SettingEntry(title: L("Dónde está Buscar"), section: L("Barra"), keywords: L("buscar pestaña inicio barra"), destination: .bar),
     SettingEntry(title: L("Eliminar de la biblioteca"), section: L("Biblioteca"), keywords: L("borrar quitar playlists álbumes"), destination: .manage),
     SettingEntry(title: L("Avisos"), section: L("Ayuda y soporte"), keywords: L("notificaciones campana caídas novedades discord"), destination: .avisos),
-    SettingEntry(title: L("Cuenta"), section: L("Ajustes"), keywords: L("cuenta correo nube sincronizar copia cifrada clave recuperación iniciar sesión"), destination: .account),
+    // Cuenta ya no es una fila de Ajustes (3-C, lo decidió Toxbox): se abre desde ⋯ en Inicio, pero buscarla aquí lleva allí.
+    SettingEntry(title: L("Cuenta"), section: L("En Inicio, ⋯ › Cuenta"), keywords: L("cuenta correo nube sincronizar copia cifrada clave recuperación iniciar sesión dispositivos cerrar sesión"), destination: .account),
+    SettingEntry(title: L("Pulsos"), section: L("En Inicio, ⋯ › Pulsos"), keywords: L("pulsos saldo código fundador marco puntos"), destination: .pulsos),
+    SettingEntry(title: L("Tu perfil"), section: L("En Inicio, tu círculo"), keywords: L("perfil nombre fundador estadísticas"), destination: .perfil),
+    // Estadísticas salió de «Tu música» y está en «Tu perfil» (cambio 6 del 3-E bis), con cuenta y sin ella.
+    SettingEntry(title: L("Estadísticas"), section: L("En Inicio, tu círculo › Tu perfil"), keywords: L("estadísticas escuchas más escuchado mes año resumen"), destination: .estadisticas),
     SettingEntry(title: L("Telemetría"), section: L("Ayuda y soporte"), keywords: L("telemetría rendimiento datos consentimiento privacidad fps"), destination: .myData),
     SettingEntry(title: L("Tus datos"), section: L("Ayuda y soporte"), keywords: L("privacidad rgpd exportar borrar datos eliminar zip"), destination: .myData),
     SettingEntry(title: L("Idioma"), section: L("Ajustes"), keywords: L("idioma lengua language català valencià galego euskara english esperanto"), destination: .language),
@@ -210,6 +214,7 @@ struct SettingsView: View {
             .demoRoute(.themePicker) { AppearanceSettings() }
             .demoRoute(.manage) { ManagePlaylistsView() }
             .demoRoute(.cuenta) { CuentaView() }
+            .demoRoute(.descargasAjustes) { DownloadsSettings() }
             .demoRoute(.cuentaCrear) { CuentaPantalla(.crear) }
             .demoRoute(.cuentaClave) { CuentaPantalla(.clave) }
             .demoRoute(.cuentaEntrar) { CuentaPantalla(.entrar) }
@@ -240,8 +245,31 @@ struct SettingsView: View {
             .demoRoute(.cuentaCerrarSesionUnico) { CuentaPantalla(.cerrarSesion) }
             .demoRoute(.cuentaTerminos) { CuentaPantalla(.terminos) }
             // Pulsos (3-A), como ScreenshotTest.pulsos* de Android: la vista fija antes de abrir (no se pide a la red).
-            .demoRoute(.cuentaPulsos) { CuentaPantalla(.pulsos).onAppear { PulsosEstado.shared.vistaDePrueba(PulsosEstado.ejemplo) } }
-            .demoRoute(.cuentaPulsosVacio) { CuentaPantalla(.pulsos).onAppear { PulsosEstado.shared.vistaDePrueba(.init(saldo: 0)) } }
+            // Con las encuestas (3-D): una abierta y otra hecha; ninguna en 72b.
+            .demoRoute(.cuentaPulsos) {
+                CuentaPantalla(.pulsos).onAppear {
+                    PulsosEstado.shared.vistaDePrueba(PulsosEstado.ejemplo)
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
+            .demoRoute(.cuentaPulsosVacio) {
+                CuentaPantalla(.pulsos).onAppear {
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 0))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: []))
+                }
+            }
+            .demoRoute(.cuentaEncuesta) {
+                EncuestaView(id: "prueba-diciembre", respuestasIniciales: EncuestasEstado.aMedias).enLaCuenta().onAppear { // i18n: no
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
+            .demoRoute(.cuentaEncuestaGracias) {
+                EncuestaView(id: "prueba-diciembre", hechoInicial: EncuestasEstado.hechoEjemplo).enLaCuenta().onAppear { // i18n: no
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
             .demoRoute(.cuentaPulsosSinCuenta) { CuentaPantalla(.pulsos) }
             .demoRoute(.cuentaCodigo) { CuentaPantalla(.codigo).onAppear { PulsosEstado.shared.vistaDePrueba(.init(saldo: 0)) } }
             .demoRoute(.cuentaCodigoMal) { CodigoView(textoInicial: "q8e0-pfnc-m4ns-d974-v4r7") } // i18n: no
@@ -264,13 +292,6 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var sections: some View {
-        Section {
-            NavigationLink { CuentaView() } label: {
-                SettingsRow(icon: "person.crop.circle.fill", palette: 4, title: L("Cuenta"), value: nil,
-                            subtitle: cuenta.tieneCuenta ? L("Tu cuenta está en este móvil") : L("Opcional · guarda tu biblioteca cifrada en la nube"))
-            }
-        }
-        .glassRow()
         Section {
             NavigationLink(value: SettingsRoute.aspect) {
                 SettingsRow(icon: "paintpalette.fill", palette: 1, title: L("Aspecto"), value: nil,
@@ -380,6 +401,9 @@ struct SettingsView: View {
         case .help, .advanced: HelpSettings()
         case .myData: MyDataView()
         case .account: CuentaView()
+        case .pulsos: CuentaSuelta(inicio: .pulsos)
+        case .perfil: PerfilView()
+        case .estadisticas: StatsView()
         }
     }
 
@@ -765,6 +789,7 @@ struct AudioSettings: View {
 // MARK: Descargas
 struct DownloadsSettings: View {
     @EnvironmentObject var downloads: DownloadStore
+    @ObservedObject private var musica = LocalMusic.shared
 
     var body: some View {
         Form {
@@ -782,6 +807,24 @@ struct DownloadsSettings: View {
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 } footer: {
                     Text(L("Dejarán de estar disponibles sin conexión. Las playlists y los favoritos no se tocan."))
+                }
+                .glassRow()
+            }
+            // Música propia (3-E): se copia dentro de la app, así que ocupa su espacio; aparte de lo descargado.
+            Section {
+                LabeledContent(L("Canciones"), value: "\(musica.aqui.count)")
+                LabeledContent(L("Espacio usado"), value: ByteCountFormatter.string(fromByteCount: musica.ocupado(), countStyle: .file))
+            } header: { Text(L("Música propia")) } footer: {
+                Text(L("Los archivos que has añadido, copiados dentro de Jiyu Pulse. Sólo están en este dispositivo."))
+            }
+            .glassRow()
+            if !musica.aqui.isEmpty {
+                Section {
+                    HoldToConfirmButton(title: L("Mantén para borrar la música propia")) { musica.borrarTodo() }
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        .accessibilityIdentifier("borrarMusicaPropia")
+                } footer: {
+                    Text(L("Se borran sólo de este dispositivo. Las canciones se quedan en tu biblioteca y en tus playlists como «No está en este dispositivo»."))
                 }
                 .glassRow()
             }

@@ -1581,3 +1581,217 @@
 1581	pols
 1582	polsos
 1583	{0} polsos
+1584	Ara tens {0} polsos. Gràcies per ser-hi des del principi.
+1585	Bescanvia el teu codi de fundador
+1586	Bescanviant…
+1587	Bescanviar
+1588	Tant és majúscules, espais o guions.
+1589	Aquest codi no existeix. Revisa que estigui ben escrit
+1590	Aquest codi ja ha caducat
+1591	Aquest codi ja l'ha fet servir un altre compte
+1592	El lluiràs al teu perfil quan arribi.
+1593	El que tens
+1594	Marc Fundador
+1595	Revisa el codi: algun caràcter no quadra
+1596	Te'l donem per Instagram quan ens envies la paraula del canal de WhatsApp. Val una vegada per compte: 500 polsos i el marc Fundador.
+1597	Tinc un codi
+1598	El teu codi de fundador
+1599	Ja has bescanviat un codi de fundador en aquest compte
+1600	{0} polsos més
+1601	Ja ets fundador!
+1602	Configuració i el teu compte
+1603	Crea'l de franc i sense contrasenya: la teua música viatja xifrada entre els teus dispositius i guanyes polsos.
+1604	Dispositius, sincronització i seguretat
+1605	El nom del compte és per a tu: va xifrat i el veuen els teus dispositius. En crear un Jam es proposa com el teu nom, i el pots canviar. No és un nom d'usuari: ningú no et pot buscar per ell.
+1606	A Inici, el teu cercle
+1607	A Inici, ⋯ › Compte
+1608	A Inici, ⋯ › Polsos
+1609	Al dispositiu nou, obre Inici › ⋯ › Compte › Entrar amb un altre dispositiu i apunta la càmera al seu codi.
+1610	A l'altre dispositiu, obre Inici › ⋯ › Compte › Afegir un dispositiu i escaneja aquest codi.
+1611	A ⋯ hi ha la Configuració (tema, reproductor, ginys, les teves dades i ajuda), el teu compte opcional i els teus polsos.
+1612	Fundador
+1613	Ho veuran els qui s'hi uneixin.
+1614	Moviments i què són
+1615	Posa-li nom a Compte › Seguretat i compte.
+1616	El teu compte
+1617	El teu perfil
+1618	El teu perfil va amb el teu compte
+1619	Ja tinc compte
+1620	compte correu núvol sincronitzar còpia xifrada clau recuperació iniciar sessió dispositius tancar sessió
+1621	perfil nom fundador
+1622	polsos saldo codi fundador marc punts
+1623	+{0} polsos · fins al {1}
+1624	1: {0} · 5: {1}
+1625	Ara tens {0} polsos.
+1626	Amb un compte, respons enquestes curtes i guanyes polsos. Les respostes no van unides al teu compte.
+1627	Contesta les preguntes que no diuen «opcional» per enviar-la.
+1628	Crea el teu compte per respondre-les
+1629	Quan n'hi hagi una de nova, sortirà aquí.
+1630	Tria'n fins a {0}.
+1631	Tria'n totes les que vulguis.
+1632	Enquesta
+1633	Enquestes
+1634	S'està enviant…
+1635	Envia · +{0} polsos
+1636	Escriu aquí
+1637	Aquesta enquesta ja està tancada
+1638	Aquesta enquesta ja no hi és
+1639	Feta. Gràcies!
+1640	Ara no hi ha enquestes
+1641	No hi posis el teu nom ni dades personals. {0} de {1}.
+1642	Potser ja l'has feta o s'ha tancat.
+1643	Respon i guanya {0} polsos.
+1644	Les teves respostes no van unides al teu compte: es guarden a part, sense el teu nom ni el teu dispositiu.
+1645	Torna a Polsos
+1646	Ja has respost aquesta enquesta
+1647	{0} (opcional)
+1648	Gràcies per respondre!
+1649	Només es respon una vegada per compte. Gràcies!
+1650	 Una cançó pròpia no viatja al QR.
+1651	 {0} cançons pròpies no viatgen al QR.
+1652	Fitxer sense nom
+1653	Artista desconegut
+1654	Afegeix cançons que ja tinguis al dispositiu: mp3, m4a, flac, ogg, opus o wav.
+1655	Afegida al Jam
+1656	Afegida al Jam. Una cançó pròpia no s'ha afegit.
+1657	Afegida al Jam. {0} cançons pròpies no s'han afegit.
+1658	Afegint la teva cançó…
+1659	Afegint {0} de {1}…
+1660	Afegeix el fitxer…
+1661	Afegeix música pròpia
+1662	Encara no n'hi ha cap en aquest dispositiu.
+1663	Esborra el fitxer
+1664	Esborra el fitxer d'aquest dispositiu
+1665	Cerca a YouTube
+1666	El fitxer està malmès o no es pot llegir.
+1667	Als teus altres dispositius
+1668	Aquest format no es pot escoltar en aquest dispositiu.
+1669	Està protegit amb DRM i no es pot escoltar fora de la seva botiga.
+1670	Alliberes espai. La cançó es queda a les teves playlists com a «No és en aquest dispositiu».
+1671	Els fitxers que has afegit, copiats dins de Jiyu Pulse. Només són en aquest dispositiu.
+1672	Mantén premut per esborrar la música pròpia
+1673	Música pròpia
+1674	No és en aquest dispositiu
+1675	No hi ha prou espai
+1676	No queda espai al dispositiu.
+1677	No s'ha duplicat res.
+1678	No s'ha pogut afegir
+1679	No s'han pogut afegir
+1680	No s'han pogut afegir:
+1681	Per afegir el que has triat calen uns {0} lliures i en queden {1}. Allibera espai i torna-ho a provar.
+1682	Plega «Als teus altres dispositius»
+1683	Treu de la biblioteca
+1684	Surt de Música pròpia, de les teves playlists i dels preferits, a tots els teus dispositius. El fitxer d'aquest dispositiu també s'esborra.
+1685	S'esborren només d'aquest dispositiu. Les cançons es queden a la biblioteca i a les playlists com a «No és en aquest dispositiu».
+1686	Es copia dins de Jiyu Pulse. Mai no surt dels teus dispositius.
+1687	Si vols, pots esborrar l'original per estalviar espai.
+1688	Si vols, pots esborrar els originals per estalviar espai.
+1689	Sense títol
+1690	Només té música pròpia, i això no viatja en un QR.
+1691	Una ja hi era.
+1692	Mostra
+1693	Mostra «Als teus altres dispositius»
+1694	I {0} més.
+1695	Ja era a Jiyu Pulse
+1696	Ja eren a Jiyu Pulse
+1697	Ja és a Jiyu Pulse
+1698	Ja són a Jiyu Pulse
+1699	{0} GB
+1700	{0} MB
+1701	{0} ja hi eren.
+1702	«{0}» és un fitxer d'un altre dels teus dispositius. Pots cercar-la a YouTube o afegir aquí el mateix fitxer.
+1703	«{0}»: {1}
+1704	Vols esborrar el fitxer d'aquest dispositiu?
+1705	Vols treure «{0}» de la biblioteca?
+1706	1 escolta aquest mes
+1707	Obre la llista a Apple Music.
+1708	Obre la llista a Spotify i toca ⋯ › Comparteix › Copia l'enllaç.
+1709	Obre la llista o l'àlbum a YouTube Music (o a YouTube).
+1710	Obre la llista o l'àlbum → Comparteix → Copia l'enllaç. Pública o oculta.
+1711	Obre la llista → ⋯ → Comparteix → Copia l'enllaç. Arriben fins a unes 100 cançons.
+1712	Obre la llista → ⋯ → Comparteix → Copia l'enllaç. Ha de ser pública.
+1713	Aquí, a «Des de Spotify», toca «Tria el fitxer d'Exportify» i tria aquest fitxer.
+1714	Aquí, toca «Còpia de SimpMusic» i tria aquest fitxer.
+1715	Aquí, toca «Importa una còpia» i tria aquest fitxer. S'afegeix el que no tinguis i no s'esborra res.
+1716	Arrossega les llistes per posar-les on vulguis.
+1717	Busca la llista i toca «Export»: es desa un fitxer .csv a Baixades.
+1718	Busca les teves cançons. Solen ser a «Àudio», «Música» o «Baixades».
+1719	Canvia la portada
+1720	Cançó afegida
+1721	Amb l'enllaç d'una llista
+1722	Amb l'enllaç d'una llista o un àlbum. Arriben exactes.
+1723	Amb l'enllaç o amb un fitxer d'Exportify
+1724	Quan acabi, pots esborrar els originals si vols estalviar espai.
+1725	Com es fa
+1726	Com es fa: {0}
+1727	Des d'Apple Music
+1728	Des de Spotify
+1729	Des de YouTube Music
+1730	Tria el fitxer d'Exportify
+1731	Tria una foto
+1732	A Inici, el teu cercle › El teu perfil
+1733	A SimpMusic, ves a Configuració › Còpia de seguretat i fes una còpia. Es desa un fitxer .backup.
+1734	A l'altre mòbil, obre Biblioteca › + › Importa música › «Exporta una còpia». Es desa un fitxer library.json.
+1735	Enllaç d'Apple Music
+1736	Enllaç de Spotify
+1737	Enllaç de YouTube Music
+1738	És el mateix fitxer que ja és a Música pròpia. No s'ha duplicat.
+1739	És una mescla automàtica i canvia cada vegada. Desa les cançons en una llista teva i copia'n l'enllaç.
+1740	Aquesta llista és privada: només es pot veure amb el teu compte. Fes-la pública o oculta i torna a copiar l'enllaç.
+1741	Aquest enllaç no és de YouTube Music. Copia el d'una llista o un àlbum (Comparteix › Copia l'enllaç).
+1742	És a La teva música › Música pròpia. Si vols, pots esborrar l'original per estalviar espai.
+1743	Són a La teva música › Música pròpia. Si vols, pots esborrar els originals per estalviar espai.
+1744	Desa la teva biblioteca en un library.json
+1745	Fes-ho ara
+1746	Importa música
+1747	Les llistes tornen a ordenar-se per recents i Cerca torna a Inici. No s'esborra cap llista.
+1748	Marca les llistes que vulguis portar i toca «Importa».
+1749	Música d'aquest dispositiu
+1750	No cal iniciar sessió, però la llista ha de ser pública o oculta: les privades no es poden llegir.
+1751	No hem pogut llegir cançons d'aquest enllaç. Comprova que la llista és pública o oculta, no privada.
+1752	No s'ha pogut fer servir aquesta foto
+1753	No s'ha pogut llegir l'enllaç. Comprova la connexió i torna-ho a provar.
+1754	Altres
+1755	Per triar-ne diverses, mantén-ne premuda una i després toca les altres.
+1756	Per a llistes més llargues: el fitxer .csv d'exportify.app porta totes les cançons i les aparella millor. La ⓘ et diu com.
+1757	Llista de YouTube Music
+1758	Portada de «{0}»
+1759	Prova amb una altra imatge (JPEG, PNG o WebP).
+1760	Passa'l a aquest mòbil (per exemple, per correu o amb el teu núvol).
+1761	Treu la portada
+1762	Són els mateixos fitxers que ja són a Música pròpia. No s'ha duplicat res.
+1763	Les seves llistes, exactes
+1764	Només es desa en aquest dispositiu: no se sincronitza.
+1765	Toca Comparteix › Copia l'enllaç.
+1766	Toca «Importa». Busquem cada cançó a YouTube Music i et mostrem les dubtoses abans de desar.
+1767	Toca «Música d'aquest dispositiu». S'obre el selector de fitxers del mòbil.
+1768	Toca «Selecciona» o «Obre». Jiyu Pulse en fa una còpia de cadascuna.
+1769	Toca ⋯ (els tres punts) › Comparteix › Copia l'enllaç.
+1770	Els teus fitxers d'àudio. Mantén-ne premuda una per triar-ne diverses.
+1771	Els teus fitxers es copien dins de Jiyu Pulse i no surten mai dels teus dispositius.
+1772	Un library.json de Jiyu Pulse, sense esborrar res
+1773	Una ja la tenies: no s'ha duplicat.
+1774	Torna aquí, toca «Des d'Apple Music» i després «Enganxa».
+1775	Torna aquí, toca «Des de Spotify», «Enganxa» i «Importa». Així arriben unes 100 cançons com a màxim.
+1776	Torna aquí, toca «Des de YouTube Music», «Enganxa» i «Importa».
+1777	Ja la tenies
+1778	Ja les tenies
+1779	estadístiques escoltes més escoltat mes any resum
+1780	perfil nom fundador estadístiques
+1781	{0} cançons afegides
+1782	{0} cançons, iguals que a YouTube Music. Ja és a la teva Biblioteca; no s'ha baixat res.
+1783	{0} escoltes aquest mes
+1784	{0} ja les tenies: no s'han duplicat.
+1785	És més llarga? Al navegador, entra a exportify.app i toca «Get started» per entrar amb el teu compte de Spotify.
+1786	Àlbum de YouTube Music
+1787	Se'n desa una al dia i es deixen les {0} últimes. Per recuperar-la: Biblioteca › + › Importa música › Importa una còpia.
+1788	Apple i Apple Music són marques d'Apple Inc., registrades als EUA i a altres països. Spotify és una marca de Spotify AB. YouTube Music és una marca de Google LLC. Jiyu Pulse no està afiliada a cap d'elles.
+1789	Marques
+1790	38 de 40 cançons. Ja és a la teva Biblioteca; no s'ha baixat res (fes servir «Baixa-ho tot» si la vols sense connexió). Les 2 que falten queden a la playlist, a «Sense afegir», per tornar-les a buscar.
+1791	Afegeix cançons que ja tinguis al dispositiu: mp3, m4a, flac o wav.
+1792	A ⋯ hi ha Configuració (tema, reproductor, les teves dades i ajuda), el teu compte opcional i els teus polsos.
+1793	Aquest enllaç és d'una mescla (Mix): YouTube Music la fa per a tu i no es pot importar. Copia el d'una playlist o d'un àlbum.
+1794	No es pot escoltar a l'iPhone
+1795	Per triar-ne diverses, toca «Selecciona» i després toca les que vulguis.
+1796	Els teus arxius d'àudio. Toca «Selecciona» per triar-ne diversos.
+1797	«Estiu 2026» importada

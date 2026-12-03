@@ -150,8 +150,16 @@ final class Player: ObservableObject {
 
     /// Reproduce `song` y usa `list` como cola (empezando en esa canción).
     func play(_ song: Song, in list: [Song]) {
-        queue = list.isEmpty ? [song] : list
-        index = queue.firstIndex(where: { $0.id == song.id }) ?? 0
+        // Música propia (3-E): las que no están en este dispositivo se saltan (nunca se borran de la lista).
+        let aqui = LocalMusic.shared.aqui
+        let todas = list.isEmpty ? [song] : list
+        let cola = MusicaPropiaModel.filtrar(todas, aqui: aqui)
+        guard !cola.isEmpty else { return }
+        queue = cola
+        // La elegida; si no se puede escuchar, la siguiente que sí.
+        let desde = todas.firstIndex(where: { $0.id == song.id }) ?? 0
+        index = queue.firstIndex(where: { $0.id == song.id })
+            ?? queue.firstIndex(where: { s in (todas.firstIndex { $0.id == s.id } ?? 0) >= desde }) ?? 0
         lastRadioSeed = nil // cola nueva: aunque sea la misma canción de antes, vuelve a tocar radio
         queued.removeAll()
         load()
@@ -159,12 +167,14 @@ final class Player: ObservableObject {
     /// Cola de verdad (sugerencia del ticket 7): la canción suena justo después de la actual o, si ya habías añadido
     /// otras, detrás de ellas; antes iba al final de la playlist o de la radio.
     func enqueue(_ song: Song) {
+        guard MusicaPropiaModel.sePuede(song, aqui: LocalMusic.shared.aqui) else { return }
         if queue.isEmpty { queue = [song]; index = 0; load(); return }
         queue.insert(song, at: UpNext.insertAt(queue.map(\.id), current: index, queued: queued))
         queued.insert(song.id)
     }
     /// Justo después de la actual, por delante de lo que ya estaba en la cola (y cuenta como parte de ella).
     func playNext(_ song: Song) {
+        guard MusicaPropiaModel.sePuede(song, aqui: LocalMusic.shared.aqui) else { return }
         if queue.isEmpty { enqueue(song); return }
         queue.insert(song, at: index + 1)
         queued.insert(song.id)
@@ -268,7 +278,11 @@ final class Player: ObservableObject {
             do {
                 let asset: AVURLAsset
                 var usedHLS = false
-                if let local = DownloadStore.shared.localURL(for: song.id) {
+                if song.isLocal {
+                    // Música propia (3-E): el archivo de la app; si no está, no se pide nada a YouTube.
+                    guard let f = LocalMusic.archivo(song.id) else { throw YTError.detail(L("No está en este dispositivo")) }
+                    asset = AVURLAsset(url: f)
+                } else if let local = DownloadStore.shared.localURL(for: song.id) {
                     asset = AVURLAsset(url: local)
                 } else {
                     let (info, _) = try await YTClient.playableStream(for: song, preferHLS: preferHLS)
@@ -281,7 +295,7 @@ final class Player: ObservableObject {
                 let retryDirect = usedHLS
                 // Si la URL directa también falla (p. ej. 403 por un identificador de visitante viejo),
                 // se pide otro identificador y otra URL una sola vez, como en Android.
-                let retryRenewed = !usedHLS && !renewed && DownloadStore.shared.localURL(for: song.id) == nil
+                let retryRenewed = !usedHLS && !renewed && !song.isLocal && DownloadStore.shared.localURL(for: song.id) == nil
                 statusSub = item.publisher(for: \.status).receive(on: DispatchQueue.main).sink { [weak self] st in
                     guard st == .failed else { return }
                     Task { @MainActor in
@@ -359,11 +373,13 @@ final class Player: ObservableObject {
 
     private func extendWithRadioIfNeeded() {
         let enabled = UserDefaults.standard.object(forKey: "autoplay") as? Bool ?? true
-        guard enabled, repeatMode == .off, index == queue.count - 1, let seed = current?.id, seed != lastRadioSeed else { return }
+        guard enabled, repeatMode == .off, index == queue.count - 1, current != nil else { return }
+        // Una propia (3-E) no tiene radio (YouTube no la conoce): sigue con la última de YouTube de la cola, si hay.
+        guard let seed = queue.last(where: { !$0.isLocal })?.id, seed != lastRadioSeed else { return }
         lastRadioSeed = seed
         Task { [weak self] in
             let radio = (try? await YTClient.radio(for: seed)) ?? []
-            guard let self, self.current?.id == seed, self.index == self.queue.count - 1 else { return }
+            guard let self, self.index == self.queue.count - 1 else { return }
             self.queue += Player.freshRadio(radio, queued: Set(self.queue.map(\.id)))
         }
     }

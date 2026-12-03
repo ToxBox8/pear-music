@@ -6,22 +6,12 @@ import UniformTypeIdentifiers
 // Una pose de la mascota por pantalla (brandbook pág. 17, «con cuentas»), un solo shu por pantalla (docs/COLOR.md),
 // textos en L("…") con la voz del brandbook. Las poses de la mascota, el gestor y el enlace legal los decidió Toxbox (órdenes 6 y 9 del 18-11).
 
-/// La mascota de cada pantalla (Assets: mascota-*), con su texto para VoiceOver.
-private struct Mascota: View {
-    let pose: String
-    var alto: CGFloat = 132
-    var body: some View {
-        Image("mascota-\(pose)").resizable().scaledToFit().frame(height: alto)
-            .frame(maxWidth: .infinity).accessibilityHidden(true)
-    }
-}
-
 /// Cabecera de cada pantalla: mascota, título y una frase.
-private struct Cabecera: View {
+struct Cabecera: View {
     let pose: String, titulo: String, texto: String
     var body: some View {
         VStack(spacing: 10) {
-            Mascota(pose: pose)
+            Mascota(pose: pose).frame(maxWidth: .infinity) // a su tamaño, una sola escala (3-C, `Mascota.swift`)
             Text(titulo).font(.title2.bold()).multilineTextAlignment(.center)
             Text(texto).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -132,12 +122,12 @@ struct AvisoSync: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var texto: String?
     @State private var girando = false
-    /// Modo fútbol (Pulir 2 #2): «Intentar más tarde» la cierra hasta que se llegue al servidor y se vuelva a perder.
-    @State private var cerrado = false
+    /// «Bajando…/Subiendo…» quitada a mano hasta que acabe esa tanda (notas del 2-12, DECISIONS 112).
+    @State private var tandaQuitada = false
     var body: some View {
         VStack {
             if enCuenta.visible { EmptyView() }
-            else if sync.vista.bloqueado && !cerrado && texto == nil {
+            else if sync.vista.bloqueado && !sync.vista.avisoCerrado && texto == nil {
                 VStack(alignment: .trailing, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: "icloud.slash").foregroundStyle(.secondary)
@@ -148,7 +138,7 @@ struct AvisoSync: View {
                         Spacer(minLength: 0)
                     }
                     .accessibilityElement(children: .combine)
-                    Button(L("Intentar más tarde")) { cerrado = true }
+                    Button(L("Intentar más tarde")) { sync.cerrarAvisoBloqueado() }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
                         .frame(minHeight: 44).padding(.horizontal, 8)
                         .accessibilityIdentifier("intentarMasTarde")
@@ -157,9 +147,11 @@ struct AvisoSync: View {
                 .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(.horizontal, 16)
                 .transition(.opacity)
+                .deslizarParaQuitar(reduceMotion: reduceMotion) { sync.cerrarAvisoBloqueado() }
+                .accessibilityAction(named: L("Cerrar")) { sync.cerrarAvisoBloqueado() }
                 .accessibilityIdentifier("avisoSyncBloqueado")
             }
-            if let texto, !enCuenta.visible {
+            if let texto, !tandaQuitada, !enCuenta.visible {
                 HStack(spacing: 10) {
                     if girando && !reduceMotion { ProgressView().controlSize(.small) }
                     else { Image(systemName: girando ? "arrow.triangle.2.circlepath" : "checkmark.icloud").foregroundStyle(.secondary) }
@@ -170,18 +162,18 @@ struct AvisoSync: View {
                 .transition(.opacity)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.updatesFrequently)
+                .deslizarParaQuitar(reduceMotion: reduceMotion) { tandaQuitada = true }
+                .accessibilityAction(named: L("Cerrar")) { tandaQuitada = true }
                 .accessibilityIdentifier("avisoSync")
-                .allowsHitTesting(false)
             }
             Spacer()
         }
         .padding(.top, 8)
         .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.25), value: texto)
-        .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.25), value: sync.vista.bloqueado && !cerrado)
-        .onChange(of: sync.vista.bloqueado) { b in if !b { cerrado = false } }
+        .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.25), value: sync.vista.bloqueado && !sync.vista.avisoCerrado)
         .task(id: sync.vista.fase) {
             let f = sync.vista.fase
-            if f == .quieta { if girando { texto = nil; girando = false }; return }
+            if f == .quieta { if girando { texto = nil; girando = false }; tandaQuitada = false; return }
             if texto == nil { try? await Task.sleep(nanoseconds: 800_000_000) }
             guard !Task.isCancelled, sync.vista.fase == f else { return }
             texto = f.texto; girando = true
@@ -194,6 +186,47 @@ struct AvisoSync: View {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             if !girando { texto = nil }
         }
+    }
+}
+
+/// Una cápsula de arriba que se quita deslizándola hacia arriba (notas del 2-12): sigue al dedo; hacia abajo apenas cede
+/// (goma, 24 pt como mucho). Si sube más de 40 pt o se lanza hacia arriba, sale por arriba con la curva de la marca y
+/// llama a `alQuitar`; si no, vuelve a su sitio. Con «Reducir movimiento» no sale volando: se quita y se desvanece.
+/// Igual que `Modifier.deslizarParaQuitar` en Android.
+struct DeslizarParaQuitar: ViewModifier {
+    let reduceMotion: Bool
+    let alQuitar: () -> Void
+    @State private var dy: CGFloat = 0
+    private let curva = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.22)
+    func body(content: Content) -> some View {
+        content
+            .offset(y: dy)
+            .opacity(dy < 0 ? max(0.2, min(1, 1 + Double(dy) / 120)) : 1)
+            // `simultaneousGesture`: el botón «Intentar más tarde» de dentro sigue recibiendo el toque.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 8)
+                    .onChanged { g in
+                        let t = g.translation.height
+                        dy = t > 0 ? min(24, t * 0.25) : t
+                    }
+                    .onEnded { g in
+                        let sube = -g.translation.height > 40 || g.predictedEndTranslation.height < -120
+                        if sube {
+                            if reduceMotion { alQuitar() }
+                            else {
+                                withAnimation(curva) { dy = -160 }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) { alQuitar() }
+                            }
+                        } else {
+                            withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.32)) { dy = 0 }
+                        }
+                    }
+            )
+    }
+}
+extension View {
+    func deslizarParaQuitar(reduceMotion: Bool, alQuitar: @escaping () -> Void) -> some View {
+        modifier(DeslizarParaQuitar(reduceMotion: reduceMotion, alQuitar: alQuitar))
     }
 }
 
@@ -396,6 +429,11 @@ enum PantallaCuenta: Hashable {
 struct NavCuenta {
     var ir: (PantallaCuenta) -> Void = { _ in }
     var cambiar: (PantallaCuenta) -> Void = { _ in }
+    /// Al acabar un recorrido (crear, entrar, cerrar sesión, borrar): vuelve a Cuenta. nil = `dismiss` de la pantalla,
+    /// que vuelve a Cuenta cuando está debajo; `CuentaSuelta` (⋯ › Pulsos, 3-C) la pone en su sitio, como
+    /// `NavCuenta.alInicio` de Android.
+    var alInicio: (() -> Void)? = nil
+    @MainActor func acabar(_ dismiss: DismissAction) { if let alInicio { alInicio() } else { dismiss() } }
 }
 private struct NavCuentaClave: EnvironmentKey { static let defaultValue = NavCuenta() }
 extension EnvironmentValues {
@@ -450,13 +488,18 @@ struct CuentaView: View {
     @ObservedObject private var enCuenta = CuentaEnPantalla.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var abierta: PantallaCuenta?
+    /// Una pantalla que se abre encima al entrar («Tu perfil» › «Crear cuenta»: Cuenta queda debajo, como en Android).
+    private let abrir: PantallaCuenta?
+    @State private var abiertaAlEntrar = false
+    init(abrir: PantallaCuenta? = nil) { self.abrir = abrir }
 
-    private var nav: NavCuenta { NavCuenta(ir: { abierta = $0 }, cambiar: { abierta = $0 }) }
+    private var nav: NavCuenta { NavCuenta(ir: { abierta = $0 }, cambiar: { abierta = $0 }, alInicio: { abierta = nil }) }
 
     var body: some View {
         Group {
             if cuenta.tieneCuenta { CuentaConectada() } else { CuentaSinCrear() }
         }
+        .onAppear { if !abiertaAlEntrar { abiertaAlEntrar = true; if let abrir { abierta = abrir } } }
         .navigationTitle(L("Cuenta"))
         .navigationBarTitleDisplayMode(.inline)
         .themed()
@@ -477,7 +520,8 @@ struct CuentaView: View {
                     .accessibilityIdentifier("avisoCuenta")
                     .task {
                         UIAccessibility.post(notification: .announcement, argument: texto)
-                        try? await Task.sleep(nanoseconds: 3_000_000_000)
+                        // 3 s; en el modo de capturas, 15 s, para que los tests de interfaz lo vean (testCerrarSesion).
+                        try? await Task.sleep(nanoseconds: Demo.current == nil ? 3_000_000_000 : 15_000_000_000)
                         enCuenta.aviso = nil
                     }
             }
@@ -602,7 +646,7 @@ private struct CuentaSinCrear: View {
             // «Crear cuenta» se ve sin bajar, en una tarjeta corta con la mascota: el único shu de la pantalla.
             Section {
                 HStack(spacing: 14) {
-                    Image("mascota-con-cascos").resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
+                    Mascota(pose: "con-cascos", escala: 0.6)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L("Tu música en todos tus dispositivos")).font(.title3.bold())
                         Text(L("Opcional y gratis. Va cifrada: ni nosotros podemos leerla."))
@@ -692,6 +736,7 @@ struct CrearCuentaView: View {
 // MARK: Tu clave de recuperación: se enseña UNA vez y se confirma un grupo (§3)
 
 struct ClaveNuevaView: View {
+    @Environment(\.navCuenta) private var nav
     private let borrador: CuentaPear.Borrador
     @Environment(\.dismiss) private var dismiss
     @State private var confirmando = false
@@ -769,7 +814,7 @@ struct ClaveNuevaView: View {
                 CuentaPear.shared.pendiente = nil
                 // El aviso de la app (el mismo que los de la Biblioteca) y de vuelta a Cuenta, como Android.
                 AppAlert.show(L("Cuenta creada"), message: L("Sólo tienes este dispositivo en tu cuenta. Si lo pierdes, sólo podrás entrar con tu clave de recuperación."))
-                dismiss()
+                nav.acabar(dismiss)
             }
             catch is CancellationError {} catch { self.error = CuentaPear.mensajeDe(error) }
         }
@@ -779,6 +824,7 @@ struct ClaveNuevaView: View {
 // MARK: Usar mi clave de recuperación (§7.3 punto 1)
 
 struct EntrarConClaveView: View {
+    @Environment(\.navCuenta) private var nav
     @State private var clave = ""
     @State private var error: String?
     @State private var entrando = false
@@ -809,7 +855,7 @@ struct EntrarConClaveView: View {
         entrando = true
         Task {
             defer { entrando = false }
-            do { try await CuentaPear.shared.entrarConClave(clave); dismiss() }
+            do { try await CuentaPear.shared.entrarConClave(clave); nav.acabar(dismiss) }
             catch is CancellationError {} catch { self.error = CuentaPear.mensajeDe(error) }
         }
     }
@@ -1000,7 +1046,7 @@ private struct CuentaConectada: View {
                 }
             } footer: {
                 if abierto {
-                    Text(L("El nombre de la cuenta es sólo para ti: va cifrado y sólo lo ven tus dispositivos. No es un nombre de usuario: nadie te puede buscar por él."))
+                    Text(L("El nombre de la cuenta es para ti: va cifrado y lo ven tus dispositivos. Al crear un Jam se propone como tu nombre, y puedes cambiarlo. No es un nombre de usuario: nadie te puede buscar por él."))
                 }
             }
         }
@@ -1116,6 +1162,7 @@ struct ComprobarClaveView: View {
 /// aviso grande: para volver a entrar hará falta la clave. Pide presencia (`CuentaPear.cerrarSesion`). Sin shu: no es la
 /// acción que se quiere empujar. Igual que `CerrarSesion` en Android.
 struct CerrarSesionView: View {
+    @Environment(\.navCuenta) private var nav
     @ObservedObject private var cuenta = CuentaPear.shared
     @Environment(\.dismiss) private var dismiss
     @State private var error: String?
@@ -1168,7 +1215,7 @@ struct CerrarSesionView: View {
             do {
                 try await cuenta.cerrarSesion()
                 CuentaEnPantalla.shared.aviso = L("Has cerrado sesión. Tu biblioteca sigue aquí.")
-                dismiss()
+                nav.acabar(dismiss)
             }
             catch is CancellationError {} catch { self.error = CuentaPear.mensajeDe(error) }
         }
@@ -1178,6 +1225,7 @@ struct CerrarSesionView: View {
 // MARK: Borrar cuenta (§7.3 punto 6)
 
 struct BorrarCuentaView: View {
+    @Environment(\.navCuenta) private var nav
     @ObservedObject private var cuenta = CuentaPear.shared
     @Environment(\.dismiss) private var dismiss
     @State private var clave = ""
@@ -1206,7 +1254,7 @@ struct BorrarCuentaView: View {
     private func borrar() {
         let c = clave
         Task {
-            do { try await cuenta.borrar(clave: c.isEmpty ? nil : c); dismiss() }
+            do { try await cuenta.borrar(clave: c.isEmpty ? nil : c); nav.acabar(dismiss) }
             catch is CancellationError {} catch { self.error = CuentaPear.mensajeDe(error) }
         }
     }

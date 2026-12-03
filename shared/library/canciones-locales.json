@@ -1,0 +1,174 @@
+{
+  "descripcion": "Música propia (3-E). «huellas»: el id de cada archivo (SHA-256 del archivo entero, 16 primeros bytes, base32 en minúsculas sin «=»); «repetir» = «veces» bytes iguales. «lectura»: lo que se entiende de cada canción («ve») y que, al guardarla, sale igual que «entrada» (nada se pierde). Generado por tools/spec/generar-locales.mjs.",
+  "huellas": [
+    {
+      "nombre": "vacío",
+      "hex": "",
+      "id": "local:4oymiquy7qobjgx36tejs35zeq"
+    },
+    {
+      "nombre": "«abc»",
+      "hex": "616263",
+      "id": "local:xj4bnp4pahh6uqkbidpf3lrcem"
+    },
+    {
+      "nombre": "cabecera de un FLAC y un byte",
+      "hex": "664c614300",
+      "id": "local:yr6qsvhmfy6ljajwtui6vtpf7q"
+    },
+    {
+      "nombre": "1 MiB de 0x5a (lo que se lee por trozos tiene que dar lo mismo)",
+      "repetir": {
+        "byte": 90,
+        "veces": 1048576
+      },
+      "id": "local:x5r5rkk7zqxgiymycovogx64xy"
+    }
+  ],
+  "lectura": [
+    {
+      "nombre": "propia completa",
+      "entrada": {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "Canción local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "artist": "Artista",
+        "thumbnail": null,
+        "local": {
+          "dur": 215000,
+          "album": "Maqueta",
+          "fmt": "flac"
+        }
+      },
+      "ve": {
+        "propia": true,
+        "dur": 215000,
+        "album": "Maqueta",
+        "fmt": "flac"
+      }
+    },
+    {
+      "nombre": "propia sin etiquetas (sin título ni artista)",
+      "entrada": {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "",
+        "artist": "",
+        "thumbnail": null,
+        "local": {
+          "fmt": "mp3"
+        }
+      },
+      "ve": {
+        "propia": true,
+        "dur": null,
+        "album": null,
+        "fmt": "mp3"
+      }
+    },
+    {
+      "nombre": "propia sin «local»: es propia por el id",
+      "entrada": {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "Canción local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "artist": "Artista",
+        "thumbnail": null
+      },
+      "ve": {
+        "propia": true,
+        "dur": null,
+        "album": null,
+        "fmt": null
+      }
+    },
+    {
+      "nombre": "tipos raros: dur en texto, negativo o con decimales; album numérico; se conservan tal cual",
+      "entrada": {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "Canción local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "artist": "Artista",
+        "thumbnail": null,
+        "local": {
+          "dur": "215000",
+          "album": 7,
+          "fmt": "opus",
+          "bitrate": 160
+        }
+      },
+      "ve": {
+        "propia": true,
+        "dur": null,
+        "album": null,
+        "fmt": "opus"
+      }
+    },
+    {
+      "nombre": "dur con decimales a cero vale",
+      "entrada": {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "Canción local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "artist": "Artista",
+        "thumbnail": null,
+        "local": {
+          "dur": 1000
+        }
+      },
+      "ve": {
+        "propia": true,
+        "dur": 1000,
+        "album": null,
+        "fmt": null
+      }
+    },
+    {
+      "nombre": "«local» que no es un objeto: no se entiende y se conserva",
+      "entrada": {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "Canción local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "artist": "Artista",
+        "thumbnail": null,
+        "local": "x"
+      },
+      "ve": {
+        "propia": true,
+        "dur": null,
+        "album": null,
+        "fmt": null
+      }
+    },
+    {
+      "nombre": "una de YouTube no es propia aunque lleve «local»",
+      "entrada": {
+        "id": "dQw4w9WgXcQ",
+        "title": "Canción dQw4w9WgXcQ",
+        "artist": "Artista",
+        "thumbnail": null,
+        "local": {
+          "fmt": "mp3"
+        }
+      },
+      "ve": {
+        "propia": false,
+        "dur": null,
+        "album": null,
+        "fmt": "mp3"
+      }
+    },
+    {
+      "nombre": "título con caracteres de control y letras rotas se lee tal cual (limpiar es al importar)",
+      "entrada": {
+        "id": "local:xj4bnp4pahh6uqkbidpf3lrcem",
+        "title": "Ca\u0000nci�n",
+        "artist": "Artista",
+        "thumbnail": null,
+        "local": {
+          "fmt": "mp3"
+        }
+      },
+      "ve": {
+        "propia": true,
+        "dur": null,
+        "album": null,
+        "fmt": "mp3"
+      }
+    }
+  ]
+}

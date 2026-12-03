@@ -1,5 +1,5 @@
 {
-  "aviso": "Bloque 3, 3-A (27-11-2026): docs/spec/puntos.md. Generado por tools/spec/generar-puntos.mjs. Las firmas P-256 cambian en cada ejecución (k aleatorio): sólo se comprueba que verifican.",
+  "aviso": "Bloque 3, 3-A y 3-B (27-11-2026): docs/spec/puntos.md. Generado por tools/spec/generar-puntos.mjs. Las firmas P-256 cambian en cada ejecución (k aleatorio): sólo se comprueba que verifican.",
   "descripcion": "Gasto de pulsos (puntos.md §4): cuerpo exacto, id_operacion y la petición firmada con D (cuenta.md §5.2); cómo leen las apps GET /v1/puntos (§3).",
   "entrada": {
     "account_id": "1X99P4D412HRCSNX9XJZYP85GR",
@@ -18,7 +18,7 @@
     "cuerpo_hex": "7b2269645f6f7065726163696f6e223a22474635483550515941574630314330485837343856354a5a4d4d222c2263616e7469646164223a3330302c22636f6e636570746f223a226d6172636f2d6e656f6e227d",
     "hash_cuerpo": "nKhnFjEzYyIlFaBv5Ejnkus01G8r_DpBa0fInk47Xo0",
     "cadena": "pear-req/v1|POST|/v1/puntos/gastos|1X99P4D412HRCSNX9XJZYP85GR|WR85D13CWP6P3DAEZ6QB9H13HR|1763400000|H2kvYmAwnx28Qui5Hc_Y2g|nKhnFjEzYyIlFaBv5Ejnkus01G8r_DpBa0fInk47Xo0",
-    "firma_disp_hex": "3d47a74f53d935362f49e6a30d1f0a65f8b0cca5897ed0c172db7bbabc32302e27e50b25d107fcefed36e4c81783f909e88d7151fd4750d6339d0872524ef02d"
+    "firma_disp_hex": "f7fd10ef31e52eeb5dcb01759170535f726ec1ee9a3a749eb50a4ac6111de2e05ecb897aaccc3b7d51b3cba6c73072d868d68c39504a9a0ccac28bd098f903f5"
   },
   "ids_operacion": {
     "validos": [
@@ -104,13 +104,13 @@
       "nombre": "otra cantidad en el cuerpo (la firma era de 300)",
       "pub_hex": "04bfb8e616f360ff23b9adfc7146da7c46715ef3d87372784b8465e4341479e4d49591084c09b30c7e6bd0e635aa932fc9badb359e4c40673946a9a0a9a29e628c",
       "cadena": "pear-req/v1|POST|/v1/puntos/gastos|1X99P4D412HRCSNX9XJZYP85GR|WR85D13CWP6P3DAEZ6QB9H13HR|1763400000|H2kvYmAwnx28Qui5Hc_Y2g|fZehKZt2K4EO6h9OfgVGE6ljqEo1il6v4Hf1YNfo2qs",
-      "firma_hex": "3d47a74f53d935362f49e6a30d1f0a65f8b0cca5897ed0c172db7bbabc32302e27e50b25d107fcefed36e4c81783f909e88d7151fd4750d6339d0872524ef02d"
+      "firma_hex": "f7fd10ef31e52eeb5dcb01759170535f726ec1ee9a3a749eb50a4ac6111de2e05ecb897aaccc3b7d51b3cba6c73072d868d68c39504a9a0ccac28bd098f903f5"
     },
     {
       "nombre": "firma de otro dispositivo",
       "pub_hex": "04bfb8e616f360ff23b9adfc7146da7c46715ef3d87372784b8465e4341479e4d49591084c09b30c7e6bd0e635aa932fc9badb359e4c40673946a9a0a9a29e628c",
       "cadena": "pear-req/v1|POST|/v1/puntos/gastos|1X99P4D412HRCSNX9XJZYP85GR|WR85D13CWP6P3DAEZ6QB9H13HR|1763400000|H2kvYmAwnx28Qui5Hc_Y2g|nKhnFjEzYyIlFaBv5Ejnkus01G8r_DpBa0fInk47Xo0",
-      "firma_hex": "b6a4f17cb846299192ead0419cb3ef659cc95dfce6ea4b5ae004d07355ab4fe28c03c189159e2f8b70cfda78137584e5acf1b54a9feb6eef728ea9bc5c9101ff"
+      "firma_hex": "c87818bb4df81933bf35e9a340ddabd31aba2d179ccb06c4b45ad13cc254f61f008ae77f6e4f58a71a00388e0dfd619ed7f5f4a1360a0946800473661b987f4c"
     }
   ],
   "respuestas": [
@@ -137,7 +137,8 @@
             "ts": 1763300000
           }
         ],
-        "siguiente": null
+        "siguiente": null,
+        "expansiones": []
       }
     },
     {
@@ -146,7 +147,8 @@
       "esperado": {
         "saldo": 0,
         "movimientos": [],
-        "siguiente": null
+        "siguiente": null,
+        "expansiones": []
       }
     },
     {
@@ -164,7 +166,8 @@
             "ts": 1763400100
           }
         ],
-        "siguiente": "1763400100-JA87XXWD13NQJ7QE7HYRDV97QR"
+        "siguiente": "1763400100-JA87XXWD13NQJ7QE7HYRDV97QR",
+        "expansiones": []
       }
     },
     {
@@ -182,7 +185,8 @@
             "ts": 1
           }
         ],
-        "siguiente": null
+        "siguiente": null,
+        "expansiones": []
       }
     },
     {
@@ -219,6 +223,402 @@
       "nombre": "no es JSON",
       "texto": "<html>",
       "esperado": null
+    },
+    {
+      "nombre": "con el marco Fundador (3-B)",
+      "texto": "{\"saldo\":200,\"movimientos\":[{\"id\":\"JA87XXWD13NQJ7QE7HYRDV97QR\",\"cantidad\":-300,\"motivo\":\"gasto\",\"ref\":\"marco-neon\",\"saldo_tras\":200,\"ts\":1763400100},{\"id\":\"90CGJSJSD2CKMNTM4VZD9S56H4\",\"cantidad\":500,\"motivo\":\"fundador\",\"ref\":null,\"saldo_tras\":500,\"ts\":1763300000}],\"siguiente\":null,\"permisos\":[{\"expansion\":\"marco-fundador\",\"datos\":\"{}\",\"firma\":\"x\"}]}",
+      "esperado": {
+        "saldo": 200,
+        "movimientos": [
+          {
+            "id": "JA87XXWD13NQJ7QE7HYRDV97QR",
+            "cantidad": -300,
+            "motivo": "gasto",
+            "ref": "marco-neon",
+            "saldo_tras": 200,
+            "ts": 1763400100
+          },
+          {
+            "id": "90CGJSJSD2CKMNTM4VZD9S56H4",
+            "cantidad": 500,
+            "motivo": "fundador",
+            "ref": null,
+            "saldo_tras": 500,
+            "ts": 1763300000
+          }
+        ],
+        "siguiente": null,
+        "expansiones": [
+          "marco-fundador"
+        ]
+      }
+    },
+    {
+      "nombre": "permisos repetidos y desordenados: sin repetir y en orden",
+      "texto": "{\"saldo\":0,\"movimientos\":[],\"siguiente\":null,\"permisos\":[{\"expansion\":\"tema-b\",\"datos\":\"{}\",\"firma\":\"x\"},{\"expansion\":\"marco-fundador\",\"datos\":\"{}\",\"firma\":\"x\"},{\"expansion\":\"marco-fundador\",\"datos\":\"{}\",\"firma\":\"x\"}]}",
+      "esperado": {
+        "saldo": 0,
+        "movimientos": [],
+        "siguiente": null,
+        "expansiones": [
+          "marco-fundador",
+          "tema-b"
+        ]
+      }
+    },
+    {
+      "nombre": "permisos que no son lista",
+      "texto": "{\"saldo\":0,\"movimientos\":[],\"siguiente\":null,\"permisos\":{}}",
+      "esperado": null
+    },
+    {
+      "nombre": "permiso sin expansión",
+      "texto": "{\"saldo\":0,\"movimientos\":[],\"siguiente\":null,\"permisos\":[{\"firma\":\"x\"}]}",
+      "esperado": null
+    },
+    {
+      "nombre": "permiso con expansión mal formada",
+      "texto": "{\"saldo\":0,\"movimientos\":[],\"siguiente\":null,\"permisos\":[{\"expansion\":\"Marco Fundador\"}]}",
+      "esperado": null
     }
-  ]
+  ],
+  "codigos": {
+    "descripcion": "leerCodigo (con o sin guiones, minúsculas, O/I/L, espacios) → forma canónica o null; mostrarCodigo; hash = SHA-256 de la canónica; cuerpo del canje.",
+    "codigo": "Q8E0PFNCM4NSD974V4R6",
+    "con_guiones": "Q8E0-PFNC-M4NS-D974-V4R6",
+    "hash_hex": "9fa5d841959ad041ae22e2632ccbc2bd4019ce8ea9363ac2ac1af750c017220c",
+    "cuerpo_canje": "{\"codigo\":\"Q8E0PFNCM4NSD974V4R6\"}",
+    "lecturas": [
+      {
+        "nombre": "canónico",
+        "texto": "Q8E0PFNCM4NSD974V4R6",
+        "esperado": "Q8E0PFNCM4NSD974V4R6"
+      },
+      {
+        "nombre": "con guiones",
+        "texto": "Q8E0-PFNC-M4NS-D974-V4R6",
+        "esperado": "Q8E0PFNCM4NSD974V4R6"
+      },
+      {
+        "nombre": "en minúsculas y con espacios",
+        "texto": "  q8e0 pfnc m4ns d974 v4r6\n",
+        "esperado": "Q8E0PFNCM4NSD974V4R6"
+      },
+      {
+        "nombre": "con rayas y espacios raros de copiar y pegar",
+        "texto": "Q8E0–PFNC–M4NS–D974–V4R6​",
+        "esperado": "Q8E0PFNCM4NSD974V4R6"
+      },
+      {
+        "nombre": "todo ceros",
+        "texto": "0000-0000-0000-0000-00RX",
+        "esperado": "000000000000000000RX"
+      },
+      {
+        "nombre": "O por 0, I y L por 1",
+        "texto": "oooooooooo00000000RX",
+        "esperado": "000000000000000000RX"
+      },
+      {
+        "nombre": "una errata (el control no cuadra)",
+        "texto": "Q8E0P7NCM4NSD974V4R6",
+        "esperado": null
+      },
+      {
+        "nombre": "le falta un carácter",
+        "texto": "Q8E0PFNCM4NSD974V4R",
+        "esperado": null
+      },
+      {
+        "nombre": "le sobra uno",
+        "texto": "Q8E0PFNCM4NSD974V4R6A",
+        "esperado": null
+      },
+      {
+        "nombre": "con U (no está en el alfabeto)",
+        "texto": "U8E0PFNCM4NSD974V4R6",
+        "esperado": null
+      },
+      {
+        "nombre": "con una letra acentuada",
+        "texto": "É8E0PFNCM4NSD974V4R6",
+        "esperado": null
+      },
+      {
+        "nombre": "una clave de recuperación (26)",
+        "texto": "S72H-N8W3-5J8Y-1D26-BV17-Q4JY-6R",
+        "esperado": null
+      },
+      {
+        "nombre": "vacío",
+        "texto": "",
+        "esperado": null
+      }
+    ]
+  },
+  "palabras": [
+    {
+      "texto": "Pulso",
+      "normalizada": "pulso",
+      "hash_hex": "b562296e249dab509578b531de75848835d8343e547f44182ec53ea6c0e06003"
+    },
+    {
+      "texto": "  pulso ",
+      "normalizada": "pulso",
+      "hash_hex": "b562296e249dab509578b531de75848835d8343e547f44182ec53ea6c0e06003"
+    },
+    {
+      "texto": "¡Canción 2!",
+      "normalizada": "cancion2",
+      "hash_hex": "81d88ec985a2f9658251b6a8358242cfdd33bea472d81cbf229adbe8ddafef1b"
+    },
+    {
+      "texto": "CANCIÓN 2",
+      "normalizada": "cancion2",
+      "hash_hex": "81d88ec985a2f9658251b6a8358242cfdd33bea472d81cbf229adbe8ddafef1b"
+    },
+    {
+      "texto": "Ñandú",
+      "normalizada": "nandu",
+      "hash_hex": "a620bce8e49683fe8d05dfc95533b34ce0c5c916831d410e8b7c69eb068b6594"
+    },
+    {
+      "texto": "año nuevo",
+      "normalizada": "anonuevo",
+      "hash_hex": "712d4c544dba53d7869355381d97b38df55d10879cd8aa4c959f8a469d470581"
+    },
+    {
+      "texto": "🎵",
+      "normalizada": "",
+      "hash_hex": "ccab525e014bccdec78a3ba606a24edc8e247715c5b6c92ec0b9e5426175ad25"
+    },
+    {
+      "texto": "",
+      "normalizada": "",
+      "hash_hex": "ccab525e014bccdec78a3ba606a24edc8e247715c5b6c92ec0b9e5426175ad25"
+    }
+  ],
+  "reparto": {
+    "clave_fundador_hex": "5afb72c9d259460da7cc4d2df952fd145926d9aa45dcd117091390020a34f174",
+    "sal_hex": "b8044ea166dc548ffabbb533f1062f18afcbe2bbffea4e1eb3dbf02a5c7d422b",
+    "casos": [
+      {
+        "ig": "17841400000000001",
+        "ig_hmac_hex": "4e943b8a8c5fa9f66b4c27f0dfe1658842f7fb4c8a28713dfe79ec1a8bf2b091",
+        "codigo": "GM7YX3FGB80AM2840AT7",
+        "hash_hex": "7fc7073196401ad6775217a2b9caf307747824141300449492cee6ef3b212afe"
+      },
+      {
+        "ig": "jiyu.fan_99",
+        "ig_hmac_hex": "8f197ad7520890bf5976b5d2368cba891806aca0161589d7324fd7cf860dc619",
+        "codigo": "T449STCBTY4TT4DN1Y6G",
+        "hash_hex": "71f0d9b74eee9ff5a51f1cebcacd2255e7c3b9b44a2201b933497f39179ceb91"
+      }
+    ]
+  },
+  "permiso": {
+    "semilla_hex": "ed12192857a88e0e5b278e89f700ccde35a855a55bc75d8cd4f7b824931c96f1",
+    "pub_hex": "d5a4a0c9aec9c0795b0527fd779491be4810ae1b689f802880ad59e3d606127b",
+    "datos": "{\"v\":1,\"account_id\":\"1X99P4D412HRCSNX9XJZYP85GR\",\"expansion\":\"marco-fundador\",\"version\":null,\"sha256_paquete\":null,\"canje_id\":\"CNP862ABQT3SP9HPF352PN42AC\",\"iat\":1763400000}",
+    "firma": "PlVQAUvWQRhfNUJVc2w0juGi5EtkBfX5c6Iq9tGBMN4EulnCL4OCK6tiZ5N8CJipPRVHKyZIDAJbg8f3uH5cBg",
+    "otros_datos": "{\"v\":1,\"account_id\":\"1X99P4D412HRCSNX9XJZYP85GR\",\"expansion\":\"marco-fundador\",\"version\":null,\"sha256_paquete\":null,\"canje_id\":\"CNP862ABQT3SP9HPF352PN42AC\",\"iat\":1763400001}"
+  },
+  "encuestas": {
+    "descripcion": "leerEncuesta (texto → forma canónica o null) y contenidoRespuestas (cuerpo de POST …/respuestas contra `base` → contenido canónico que guarda el servidor, o null). puntos.md §6.9 y §6.10.",
+    "base": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+    "encuestas": [
+      {
+        "nombre": "la de ejemplo (max de texto = el de por defecto: fuera; minimo se queda)",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true}]}"
+      },
+      {
+        "nombre": "sin descripcion ni minimo (minimo 20 por defecto)",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true}]}"
+      },
+      {
+        "nombre": "multiple con max = todas: fuera",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":4},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"]},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true}]}"
+      },
+      {
+        "nombre": "opcional: false se quita",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"],\"opcional\":false},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true}]}"
+      },
+      {
+        "nombre": "clave que no se conoce",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}],\"color\":\"rojo\"}",
+        "canonica": null
+      },
+      {
+        "nombre": "id con mayúsculas",
+        "texto": "{\"id\":\"Gustos\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "hasta antes de desde",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1764547200,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "0 pulsos",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":0,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "1001 pulsos",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":1001,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "una sola opción",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Sí\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "opciones repetidas",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"A\",\"A\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "tipo desconocido",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"fecha\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "max en una única",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"],\"max\":2},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "escala con opciones",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"},\"opciones\":[\"a\",\"b\"]},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "texto con max 300",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":300}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "título con espacio al final",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"Hola \",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "pregunta con salto de línea",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"Una\\nDos\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p2\",\"tipo\":\"multiple\",\"texto\":\"¿Qué te gustaría que llegara?\",\"opciones\":[\"Temas\",\"Marcos\",\"Amigos\",\"Widgets\"],\"max\":2},{\"id\":\"p3\",\"tipo\":\"escala\",\"texto\":\"¿Cuánto la recomendarías?\",\"etiquetas\":{\"min\":\"Nada\",\"max\":\"Mucho\"}},{\"id\":\"p4\",\"tipo\":\"texto\",\"texto\":\"¿Algo que quieras contarnos?\",\"opcional\":true,\"max\":140}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "ids de pregunta repetidos",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]},{\"id\":\"p1\",\"tipo\":\"unica\",\"texto\":\"¿Qué reproductor usas más?\",\"opciones\":[\"Normal\",\"Casete\",\"Vinilo\",\"Air\"]}]}",
+        "canonica": null
+      },
+      {
+        "nombre": "sin preguntas",
+        "texto": "{\"id\":\"gustos-2026\",\"titulo\":\"¿Qué te gusta de Jiyu Pulse?\",\"descripcion\":\"Dos minutos. Nos ayuda a decidir qué hacer.\",\"pulsos\":100,\"desde\":1764547200,\"hasta\":1765152000,\"minimo\":20,\"preguntas\":[]}",
+        "canonica": null
+      }
+    ],
+    "respuestas": [
+      {
+        "nombre": "todas, en otro orden y con espacios: se reescribe",
+        "cuerpo": "{ \"respuestas\" : { \"p3\": 5, \"p1\": 1, \"p2\": [3, 0], \"p4\": \"  Más temas, porfa  \" } }",
+        "contenido": "{\"p1\":1,\"p2\":[0,3],\"p3\":5,\"p4\":\"Más temas, porfa\"}"
+      },
+      {
+        "nombre": "sin la opcional",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1}}",
+        "contenido": "{\"p1\":0,\"p2\":[1],\"p3\":1}"
+      },
+      {
+        "nombre": "opcional vacía: como si no estuviera",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"   \"}}",
+        "contenido": "{\"p1\":0,\"p2\":[1],\"p3\":1}"
+      },
+      {
+        "nombre": "texto en NFD: se guarda en NFC",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"canción\"}}",
+        "contenido": "{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"canción\"}"
+      },
+      {
+        "nombre": "emoji y acentos: 140 puntos de código valen",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵\"}}",
+        "contenido": "{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵\"}"
+      },
+      {
+        "nombre": "141 puntos de código",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+        "contenido": null
+      },
+      {
+        "nombre": "falta una obligatoria",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p3\":1}}",
+        "contenido": null
+      },
+      {
+        "nombre": "pregunta que no existe",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1,\"p9\":1}}",
+        "contenido": null
+      },
+      {
+        "nombre": "única fuera de rango",
+        "cuerpo": "{\"respuestas\":{\"p1\":4,\"p2\":[1],\"p3\":1}}",
+        "contenido": null
+      },
+      {
+        "nombre": "única como texto",
+        "cuerpo": "{\"respuestas\":{\"p1\":\"0\",\"p2\":[1],\"p3\":1}}",
+        "contenido": null
+      },
+      {
+        "nombre": "múltiple vacía",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[],\"p3\":1}}",
+        "contenido": null
+      },
+      {
+        "nombre": "múltiple de más (max 2)",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[0,1,2],\"p3\":1}}",
+        "contenido": null
+      },
+      {
+        "nombre": "múltiple repetida",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1,1],\"p3\":1}}",
+        "contenido": null
+      },
+      {
+        "nombre": "escala 0",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":0}}",
+        "contenido": null
+      },
+      {
+        "nombre": "escala 2.5",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":2.5}}",
+        "contenido": null
+      },
+      {
+        "nombre": "texto con un carácter de control",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"a\\u0007b\"}}",
+        "contenido": null
+      },
+      {
+        "nombre": "texto con salto de línea",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1,\"p4\":\"a\\nb\"}}",
+        "contenido": null
+      },
+      {
+        "nombre": "clave de más en el cuerpo",
+        "cuerpo": "{\"respuestas\":{\"p1\":0,\"p2\":[1],\"p3\":1},\"cuenta\":\"x\"}",
+        "contenido": null
+      },
+      {
+        "nombre": "respuestas como lista",
+        "cuerpo": "{\"respuestas\":[0,1]}",
+        "contenido": null
+      }
+    ]
+  }
 }

@@ -2266,6 +2266,726 @@
           "playlists:P"
         ]
       }
+    },
+    {
+      "nombre": "3-E: el mismo archivo añadido en dos dispositivos (mismo id) sale una vez; quitar una propia de la biblioteca llega al otro",
+      "regla": "§5.3 y §5.5 (localSongs, baja «local»)",
+      "conmutativo": true,
+      "local": {
+        "localSongs": [
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763395000000,
+              3,
+              "TJJTHK2B"
+            ]
+          },
+          {
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "title": "Propia bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763394000000,
+              2,
+              "TJJTHK2B"
+            ]
+          }
+        ]
+      },
+      "nube": {
+        "localSongs": [
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763396000000,
+              4,
+              "WR85D13C"
+            ]
+          },
+          {
+            "id": "local:cccccccccccccccccccccccccc",
+            "title": "Propia cccccccccccccccccccccccccc",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763397000000,
+              5,
+              "WR85D13C"
+            ]
+          }
+        ],
+        "deleted": [
+          {
+            "k": "local",
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "m": [
+              1763398000000,
+              6,
+              "WR85D13C"
+            ]
+          }
+        ]
+      },
+      "esperado": {
+        "localSongs": [
+          {
+            "id": "local:cccccccccccccccccccccccccc",
+            "title": "Propia cccccccccccccccccccccccccc",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763397000000,
+              5,
+              "WR85D13C"
+            ]
+          },
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763396000000,
+              4,
+              "WR85D13C"
+            ]
+          }
+        ],
+        "deleted": [
+          {
+            "k": "local",
+            "id": "local:bbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "m": [
+              1763398000000,
+              6,
+              "WR85D13C"
+            ]
+          }
+        ]
+      },
+      "aviso": null,
+      "comprobar": {
+        "queda": [
+          "localSongs:local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "localSongs:local:cccccccccccccccccccccccccc"
+        ],
+        "no_queda": [
+          "localSongs:local:bbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ],
+        "orden_lista": {
+          "localSongs": [
+            "local:cccccccccccccccccccccccccc",
+            "local:aaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ]
+        }
+      }
+    },
+    {
+      "nombre": "3-E: una playlist mezclada (YouTube + propia) llega entera a otro dispositivo, con la referencia de la propia",
+      "regla": "§5.5 paso 4",
+      "conmutativo": true,
+      "local": {
+        "favorites": [
+          {
+            "id": "f1",
+            "title": "Canción f1",
+            "artist": "Artista",
+            "a": [
+              1763391000000,
+              1,
+              "WR85D13C"
+            ]
+          }
+        ]
+      },
+      "nube": {
+        "localSongs": [
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763395000000,
+              3,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Mezcla",
+            "v": [
+              1763395000000,
+              4,
+              "TJJTHK2B"
+            ],
+            "a": [
+              1763395000000,
+              4,
+              "TJJTHK2B"
+            ],
+            "vCanciones": [
+              1763395000000,
+              4,
+              "TJJTHK2B"
+            ],
+            "songs": [
+              {
+                "id": "yt1",
+                "title": "Canción yt1",
+                "artist": "Artista",
+                "a": [
+                  1763395000000,
+                  5,
+                  "TJJTHK2B"
+                ]
+              },
+              {
+                "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "artist": "Yo",
+                "thumbnail": null,
+                "local": {
+                  "dur": 215000,
+                  "album": "Maqueta",
+                  "fmt": "flac"
+                },
+                "a": [
+                  1763395000000,
+                  6,
+                  "TJJTHK2B"
+                ]
+              },
+              {
+                "id": "yt2",
+                "title": "Canción yt2",
+                "artist": "Artista",
+                "a": [
+                  1763395000000,
+                  7,
+                  "TJJTHK2B"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "esperado": {
+        "favorites": [
+          {
+            "id": "f1",
+            "title": "Canción f1",
+            "artist": "Artista",
+            "a": [
+              1763391000000,
+              1,
+              "WR85D13C"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Mezcla",
+            "v": [
+              1763395000000,
+              4,
+              "TJJTHK2B"
+            ],
+            "a": [
+              1763395000000,
+              4,
+              "TJJTHK2B"
+            ],
+            "vCanciones": [
+              1763395000000,
+              4,
+              "TJJTHK2B"
+            ],
+            "songs": [
+              {
+                "id": "yt1",
+                "title": "Canción yt1",
+                "artist": "Artista",
+                "a": [
+                  1763395000000,
+                  5,
+                  "TJJTHK2B"
+                ]
+              },
+              {
+                "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "artist": "Yo",
+                "thumbnail": null,
+                "local": {
+                  "dur": 215000,
+                  "album": "Maqueta",
+                  "fmt": "flac"
+                },
+                "a": [
+                  1763395000000,
+                  6,
+                  "TJJTHK2B"
+                ]
+              },
+              {
+                "id": "yt2",
+                "title": "Canción yt2",
+                "artist": "Artista",
+                "a": [
+                  1763395000000,
+                  7,
+                  "TJJTHK2B"
+                ]
+              }
+            ]
+          }
+        ],
+        "localSongs": [
+          {
+            "id": "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "title": "Propia aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "artist": "Yo",
+            "thumbnail": null,
+            "local": {
+              "dur": 215000,
+              "album": "Maqueta",
+              "fmt": "flac"
+            },
+            "a": [
+              1763395000000,
+              3,
+              "TJJTHK2B"
+            ]
+          }
+        ]
+      },
+      "aviso": null,
+      "comprobar": {
+        "orden": {
+          "playlists:P": [
+            "yt1",
+            "local:aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "yt2"
+          ]
+        },
+        "conserva": {
+          "playlists=P/songs=local:aaaaaaaaaaaaaaaaaaaaaaaaaa/local/fmt": "flac",
+          "playlists=P/songs=local:aaaaaaaaaaaaaaaaaaaaaaaaaa/local/dur": 215000,
+          "localSongs=local:aaaaaaaaaaaaaaaaaaaaaaaaaa/local/album": "Maqueta"
+        }
+      }
+    },
+    {
+      "nombre": "3-E: lo que esta versión no conoce se conserva al unir (claves de arriba, campos de playlists, canciones, carpetas y seguidos, bajas y marcas de órdenes); arriba gana lo de la nube; recientes y Fijados, lo del móvil",
+      "regla": "§5.5 paso 6 (lo decidió Toxbox el 2-12-2026)",
+      "conmutativo": false,
+      "local": {
+        "futuro": {
+          "version": 1
+        },
+        "recents": [
+          {
+            "id": "r1",
+            "title": "Canción r1",
+            "artist": "Artista"
+          }
+        ],
+        "pinnedOrder": [
+          "P"
+        ],
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true,
+            "a": [
+              1763391000000,
+              1,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123",
+            "v": [
+              1763391000000,
+              2,
+              "TJJTHK2B"
+            ],
+            "a": [
+              1763391000000,
+              2,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Viaje",
+            "ritmo": 120,
+            "v": [
+              1763391000000,
+              3,
+              "TJJTHK2B"
+            ],
+            "a": [
+              1763391000000,
+              3,
+              "TJJTHK2B"
+            ],
+            "vCanciones": [
+              1763391000000,
+              3,
+              "TJJTHK2B"
+            ],
+            "songs": [
+              {
+                "id": "s1",
+                "title": "Canción s1",
+                "artist": "Artista",
+                "a": [
+                  1763391000000,
+                  4,
+                  "TJJTHK2B"
+                ],
+                "bpm": 128,
+                "letra": {
+                  "sync": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nube": {
+        "futuro": {
+          "version": 2
+        },
+        "otraLista": [
+          {
+            "id": "Z",
+            "a": [
+              1763399000000,
+              9,
+              "WR85D13C"
+            ]
+          }
+        ],
+        "recents": [
+          {
+            "id": "r9",
+            "title": "Canción r9",
+            "artist": "Artista"
+          }
+        ],
+        "pinnedOrder": [
+          "Q"
+        ],
+        "vOrden": {
+          "futuroOrden": [
+            1763399000000,
+            8,
+            "WR85D13C"
+          ]
+        },
+        "futuroOrden": [
+          "Z"
+        ],
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true,
+            "a": [
+              1763391000000,
+              1,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123",
+            "v": [
+              1763391000000,
+              2,
+              "TJJTHK2B"
+            ],
+            "a": [
+              1763391000000,
+              2,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Viaje",
+            "ritmo": 120,
+            "v": [
+              1763391000000,
+              3,
+              "TJJTHK2B"
+            ],
+            "a": [
+              1763391000000,
+              3,
+              "TJJTHK2B"
+            ],
+            "vCanciones": [
+              1763398000000,
+              7,
+              "WR85D13C"
+            ],
+            "songs": [
+              {
+                "id": "s1",
+                "title": "Canción s1",
+                "artist": "Artista",
+                "a": [
+                  1763391000000,
+                  4,
+                  "TJJTHK2B"
+                ],
+                "bpm": 128,
+                "letra": {
+                  "sync": true
+                }
+              },
+              {
+                "id": "s2",
+                "title": "Canción s2",
+                "artist": "Artista",
+                "a": [
+                  1763398000000,
+                  7,
+                  "WR85D13C"
+                ],
+                "bpm": 90
+              }
+            ]
+          }
+        ],
+        "deleted": [
+          {
+            "k": "futuro",
+            "id": "Y",
+            "m": [
+              1763399000000,
+              10,
+              "WR85D13C"
+            ]
+          }
+        ]
+      },
+      "esperado": {
+        "followedArtists": [
+          {
+            "browseId": "UC1",
+            "name": "Artista",
+            "estrella": true,
+            "a": [
+              1763391000000,
+              1,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "folders": [
+          {
+            "id": "F",
+            "name": "Verano",
+            "color2": "#123",
+            "a": [
+              1763391000000,
+              2,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763391000000,
+              2,
+              "TJJTHK2B"
+            ]
+          }
+        ],
+        "playlists": [
+          {
+            "id": "P",
+            "name": "Viaje",
+            "ritmo": 120,
+            "a": [
+              1763391000000,
+              3,
+              "TJJTHK2B"
+            ],
+            "v": [
+              1763391000000,
+              3,
+              "TJJTHK2B"
+            ],
+            "songs": [
+              {
+                "id": "s1",
+                "title": "Canción s1",
+                "artist": "Artista",
+                "a": [
+                  1763391000000,
+                  4,
+                  "TJJTHK2B"
+                ],
+                "bpm": 128,
+                "letra": {
+                  "sync": true
+                }
+              },
+              {
+                "id": "s2",
+                "title": "Canción s2",
+                "artist": "Artista",
+                "a": [
+                  1763398000000,
+                  7,
+                  "WR85D13C"
+                ],
+                "bpm": 90
+              }
+            ],
+            "vCanciones": [
+              1763398000000,
+              7,
+              "WR85D13C"
+            ]
+          }
+        ],
+        "vOrden": {
+          "futuroOrden": [
+            1763399000000,
+            8,
+            "WR85D13C"
+          ]
+        },
+        "futuro": {
+          "version": 2
+        },
+        "recents": [
+          {
+            "id": "r1",
+            "title": "Canción r1",
+            "artist": "Artista"
+          }
+        ],
+        "pinnedOrder": [
+          "P"
+        ],
+        "otraLista": [
+          {
+            "id": "Z",
+            "a": [
+              1763399000000,
+              9,
+              "WR85D13C"
+            ]
+          }
+        ],
+        "futuroOrden": [
+          "Z"
+        ],
+        "deleted": [
+          {
+            "k": "futuro",
+            "id": "Y",
+            "m": [
+              1763399000000,
+              10,
+              "WR85D13C"
+            ]
+          }
+        ]
+      },
+      "aviso": null,
+      "comprobar": {
+        "recientes": [
+          "r1"
+        ],
+        "conserva": {
+          "futuro/version": 2,
+          "otraLista=Z/id": "Z",
+          "futuroOrden": [
+            "Z"
+          ],
+          "vOrden/futuroOrden": [
+            1763399000000,
+            8,
+            "WR85D13C"
+          ],
+          "pinnedOrder": [
+            "P"
+          ],
+          "followedArtists=UC1/estrella": true,
+          "folders=F/color2": "#123",
+          "playlists=P/ritmo": 120,
+          "playlists=P/songs=s1/bpm": 128,
+          "playlists=P/songs=s1/letra/sync": true,
+          "playlists=P/songs=s2/bpm": 90
+        },
+        "bajas": [
+          "Y"
+        ]
+      }
     }
   ]
 }

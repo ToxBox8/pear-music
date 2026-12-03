@@ -25,6 +25,8 @@ struct LibreMusicApp: App {
         AvisosStore.shared.cargarCopia()
         if AvisosStore.shared.notificar { AvisosStore.programarFondo() }
         let d = UserDefaults.standard
+        // Cambio 5 del 3-E bis: Descargadas y Favoritos van siempre en «Tu música»; el ajuste ya no existe.
+        d.removeObject(forKey: "smartPlacement")
         // Instalación nueva: Cristal, que respeta el modo claro/oscuro del móvil. Los temas
         // retirados en la 1.3 (Partículas, ASCII, Malla…) y el antiguo interruptor «cristal
         // sí/no» pasan a Cristal o Sistema.
@@ -91,7 +93,6 @@ struct RootView: View {
     /// esperan a que acabe de irse, para no salir una encima de otra (1.2 de x.1.1).
     @State private var introCoverUp = false
     @ObservedObject private var guide = Guide.shared
-    @State private var showAccount = false
     @ObservedObject private var inbox = PlaylistInbox.shared
     @State private var tab = RootView.startTab()
     @State private var demoImport = Demo.current?.showImport ?? false
@@ -105,6 +106,13 @@ struct RootView: View {
         let visible = TabOrder.visible(TabOrder.decode(d.string(forKey: "tabOrder") ?? ""), searchTab: d.string(forKey: "searchPlacement") == "tab",
                                        discover: d.object(forKey: "showDiscover") as? Bool ?? true)
         return TabOrder.tag(TabOrder.start(last: d.string(forKey: "lastTab") ?? "", visible: visible.filter { $0 != TabOrder.settings }))
+    }
+
+    /// «Crear cuenta» en la bienvenida: al acabar, Cuenta se apila en Inicio (3-C: ya no es una hoja ni está en Ajustes;
+    /// como Android, `app.tab = Tab.Home; app.push(Route.AccountR)`).
+    private func abrirCuenta() {
+        tab = TabOrder.home
+        CuentaAbrir.shared.pedida = .cuenta
     }
 
     /// iPhone en horizontal con casete o vinilo elegido: el objeto ocupa toda la pantalla.
@@ -160,7 +168,7 @@ struct RootView: View {
                                               set: { if !$0 { onboarded = true } }),
                          onDismiss: {
                              introCoverUp = false
-                             if introStage.isEmpty, openAccountAfterIntro { openAccountAfterIntro = false; showAccount = true }
+                             if introStage.isEmpty, openAccountAfterIntro { openAccountAfterIntro = false; abrirCuenta() }
                          }) {
             // El tema y el modo se aplican también dentro de la bienvenida: en iOS 16 las hojas no heredan
             // `preferredColorScheme`, y al elegir «Oscuro» no cambiaba nada (1.9.1 de x.1.1).
@@ -175,12 +183,11 @@ struct RootView: View {
             if onboarded && termsAcceptedAt > 0 && introStage == "stories" && !introCoverUp && Demo.current == nil {
                 StoriesView(onDone: {
                     withAnimation(.uiEaseOut(0.3)) { introStage = "" }
-                    if openAccountAfterIntro { openAccountAfterIntro = false; showAccount = true }
+                    if openAccountAfterIntro { openAccountAfterIntro = false; abrirCuenta() }
                 })
                 .transition(.opacity)
             }
         }
-        .sheet(isPresented: $showAccount) { NavigationStack { CuentaView() }.environmentObject(library) }
         // library.json no se pudo leer (revisión del bloque 1, T3): hay una copia guardada y no se escribe encima
         // hasta que el usuario elija. «Ahora no» deja la app en memoria; el aviso vuelve al abrirla otra vez.
         .alert(L("No hemos podido leer tu biblioteca"),
@@ -193,7 +200,7 @@ struct RootView: View {
         }
         // Novedades tras actualizar (1.1): una vez por versión; no se cierra deslizando, hay que elegir.
         .background(EmptyView().fullScreenCover(isPresented: Binding(
-            get: { onboarded && termsAcceptedAt > 0 && introStage.isEmpty && !introCoverUp && !showAccount && whatsNewSeen != WhatsNew.current
+            get: { onboarded && termsAcceptedAt > 0 && introStage.isEmpty && !introCoverUp && whatsNewSeen != WhatsNew.current
                    && guide.active == nil && Demo.current == nil },
             set: { _ in }
         )) {
@@ -223,7 +230,24 @@ struct RootView: View {
             }
         )
         .sheet(isPresented: $jam.showSheet) { JamSheet() }
-        .sheet(isPresented: $demoImport) { ImportView() }
+        .sheet(isPresented: $demoImport) {
+            // Sólo capturas (90b–90g): el paso, el resumen o el error ya puestos.
+            let d = Demo.current
+            let paso: [PasoImportar] = {
+                switch d?.importPaso {
+                case "guia:dispositivo": return [.guia(.dispositivo)]
+                case "guia:spotify": return [.guia(.spotify)]
+                case "guia:youtube": return [.guia(.youTube)]
+                case "enlace:youtube": return [.enlace(.youTube)]
+                default: return []
+                }
+            }()
+            ImportView(inicio: paso,
+                       resumenInicial: d?.importResumen == true
+                        ? (L("«Verano 2026» importada"), L("38 de 40 canciones. Ya está en tu Biblioteca; no se ha descargado nada (usa «Descargar todo» si la quieres sin conexión). Las 2 que faltan quedan en la playlist, en «Sin añadir», para buscarlas otra vez.")) : nil,
+                       errorInicial: d?.importError == true
+                        ? L("Ese enlace es de una mezcla (Mix): YouTube Music la hace para ti y no se puede importar. Copia el de una playlist o un álbum.") : nil)
+        }
         .task {
             Demo.apply(player: player, jam: jam)
             // Al abrir: la biblioteca de la cuenta (2-D).
@@ -235,7 +259,11 @@ struct RootView: View {
         }
         // libremusic://jam/CÓDIGO: el QR del Jam escaneado con la cámara del iPhone.
         // Playlist compartida por QR (0.6 de x.1.1); si no, el Jam.
-        .onOpenURL { if !PlaylistInbox.shared.receive($0) { jam.handle(url: $0) } }
+        // Música propia (3-E): «Abrir con Jiyu Pulse» / compartir un archivo de audio desde otra app (CFBundleDocumentTypes).
+        .onOpenURL { url in
+            if url.isFileURL { LocalMusic.shared.anadir([url], library: library); return }
+            if !PlaylistInbox.shared.receive(url) { jam.handle(url: url) }
+        }
         .sheet(item: $inbox.incoming) { payload in
             SharedPlaylistSheet(payload: payload) { id in
                 inbox.incoming = nil
@@ -246,6 +274,10 @@ struct RootView: View {
         .modifier(UpdateAlert())
         .overlay { IncidentOverlay() }
         .overlay { AvisoSync() }
+        // Mientras se añade música propia (3-E): «Añadiendo 3 de 10…».
+        .overlay(alignment: .top) { AvisoMusicaPropia() }
+        // La portada propia de una canción (3-E bis): el selector de fotos, desde cualquier menú de canción.
+        .modifier(ElegirPortadaCancion())
         .overlay { SimulatedVersionRibbon() }
         .modifier(NowPlayingAccessory())
         // Jam «cada uno en su móvil» (2.6 de x.1.1): sigue al anfitrión con el reproductor de aquí.
@@ -271,6 +303,12 @@ struct RootView: View {
             case .search: tab = TabOrder.tag(simpBar || searchPlacement == "tab" ? "search" : "home")
             }
         }
+        // «Buscar en YouTube» de una canción propia que no está aquí (3-E): a Buscar (o Inicio), que lo escribe.
+        .onReceive(Navegar.shared.$buscar.compactMap { $0 }) { _ in
+            tab = TabOrder.tag(simpBar || searchPlacement == "tab" ? "search" : "home")
+        }
+        // «Ver» del aviso de música propia: a la Biblioteca, que la apila.
+        .onReceive(LocalMusic.shared.$abrirPantalla.filter { $0 }) { _ in tab = TabOrder.tag(TabOrder.library) }
         // Notificación de aviso pulsada: a Inicio, que abre Avisos.
         .onReceive(AvisosStore.shared.$abrir.filter { $0 }) { _ in tab = TabOrder.tag("home") }
         // Copia automática de la biblioteca (una al día) al abrir y al salir de la app.
@@ -403,6 +441,7 @@ func timeString(_ s: Double) -> String {
 // MARK: - Buscar
 struct SearchView: View {
     @State private var query = ""
+    @ObservedObject private var navegar = Navegar.shared
 
     var body: some View {
         NavigationStack {
@@ -411,6 +450,7 @@ struct SearchView: View {
                 .themed()
                 .navigationTitle(L("Buscar"))
                 .searchable(text: $query, prompt: L("Canciones, álbumes, artistas…"))
+                .onReceive(navegar.$buscar.compactMap { $0 }) { q in query = q; navegar.buscar = nil }
                 .navigationDestination(for: RemoteCollection.self) { CollectionView(collection: $0) }
                 .navigationDestination(for: RemoteArtist.self) { ArtistView(artist: $0) }
                 .miniPlayer()
@@ -426,15 +466,22 @@ struct SongMenuItems: View {
     @EnvironmentObject var downloads: DownloadStore
     @EnvironmentObject var jam: JamService
 
+    @ObservedObject private var musica = LocalMusic.shared
+
     var body: some View {
-        if jam.isActive {
+        // Una propia (3-E) no va al Jam (los demás no la tienen) ni se descarga (ya está aquí).
+        let propia = song.isLocal
+        let propiaAqui = propia && musica.aqui.contains(song.id)
+        if jam.isActive && !propia {
             Button { jam.add(song) } label: {
                 Label(jam.contains(song) ? "Ya está en el Jam" : "Añadir al Jam", systemImage: "person.3")
             }
             .disabled(jam.contains(song))
         }
-        Button { player.playNext(song) } label: { Label(L("Reproducir a continuación"), systemImage: "text.insert") }
-        Button { player.enqueue(song) } label: { Label(L("Añadir a la cola"), systemImage: "text.append") }
+        if !propia || propiaAqui {
+            Button { player.playNext(song) } label: { Label(L("Reproducir a continuación"), systemImage: "text.insert") }
+            Button { player.enqueue(song) } label: { Label(L("Añadir a la cola"), systemImage: "text.append") }
+        }
         Button { library.toggleFavorite(song) } label: {
             Label(library.isFavorite(song) ? L("Quitar de favoritos") : L("Añadir a favoritos"),
                   systemImage: library.isFavorite(song) ? "heart.slash" : "heart")
@@ -453,7 +500,23 @@ struct SongMenuItems: View {
                 }
             }
         } label: { Label(L("Añadir a playlist"), systemImage: "plus.rectangle.on.rectangle") }
-        if downloads.isDownloaded(song) {
+        // Portada propia (cambio 4 del 3-E bis): para todas las canciones, sólo en este dispositivo.
+        Button { SongCovers.shared.preguntar(song) } label: { Label(L("Cambiar portada"), systemImage: "photo") }
+        if propia {
+            Divider()
+            if propiaAqui {
+                Button(role: .destructive) {
+                    AppAlert.confirm(L("¿Borrar el archivo de este dispositivo?"),
+                                     message: L("Liberas espacio. La canción se queda en tus playlists como «No está en este dispositivo»."),
+                                     confirm: L("Borrar el archivo")) { LocalMusic.shared.borrarArchivo(song.id) }
+                } label: { Label(L("Borrar el archivo de este dispositivo"), systemImage: "trash") }
+            }
+            Button(role: .destructive) {
+                AppAlert.confirm(L("¿Quitar «{0}» de la biblioteca?", song.title),
+                                 message: L("Sale de Música propia, de tus playlists y de favoritos, en todos tus dispositivos. El archivo de este dispositivo también se borra."),
+                                 confirm: L("Quitar")) { library.removeLocalSong(song.id) }
+            } label: { Label(L("Quitar de la biblioteca"), systemImage: "trash") }
+        } else if downloads.isDownloaded(song) {
             Button(role: .destructive) { downloads.remove(song) } label: { Label(L("Eliminar descarga"), systemImage: "trash") }
         } else {
             Button { Task { await downloads.download(song) } } label: { Label(L("Descargar"), systemImage: "arrow.down.circle") }

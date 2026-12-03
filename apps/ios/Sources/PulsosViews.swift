@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Ajustes › Cuenta › «Pulsos» (bloque 3, 3-A; docs/spec/puntos.md §7). Igual que `PulsosPantalla` de Android
-// (ui/PulsosScreen.kt): mismos textos, mismo orden y el mismo shu. Sin mascota hasta el 3-C. Con cuenta no hay shu
+// (ui/PulsosScreen.kt): mismos textos, mismo orden y el mismo shu. La mascota desde el 3-C. Con cuenta no hay shu
 // relleno (aún no hay nada que hacer con los pulsos: la tienda es la 3.1); sin cuenta, «Crear cuenta» (docs/COLOR.md).
 
 /// El símbolo de los pulsos: el del logo (MARCA/logo/simbolo-*.svg), con sus DOS arcos concéntricos y la barra, en el
@@ -77,6 +77,12 @@ final class PulsosEstado: ObservableObject {
         aplicar(canje)
         return canje
     }
+    /// Una encuesta respondida (3-D): su movimiento y el saldo nuevo, sin volver a pedir nada. Como `Pulsos.sumar`.
+    func sumar(_ m: PulsosModel.Movimiento, saldo: Int64) {
+        vista.saldo = saldo
+        vista.movimientos = [m] + vista.movimientos.filter { $0.id != m.id }
+        vista.error = nil
+    }
     func aplicar(_ canje: PulsosModel.Canje) {
         vista.saldo = canje.saldo
         vista.movimientos = [canje.movimiento] + vista.movimientos.filter { $0.id != canje.movimiento.id }
@@ -128,24 +134,36 @@ final class PulsosEstado: ObservableObject {
 
 struct PulsosView: View {
     @ObservedObject private var cuenta = CuentaPear.shared
-    /// «Tengo un código» (3-B) se abre ENCIMA de Pulsos (Cuenta › Pulsos › Tengo un código, como Android): Cuenta sólo
-    /// tiene un hueco para la pantalla de encima, así que el segundo nivel lo lleva Pulsos.
-    @State private var codigo = false
+    /// «Tengo un código» (3-B) y una encuesta (3-D) se abren ENCIMA de Pulsos (Cuenta › Pulsos › Tengo un código, como
+    /// Android): Cuenta sólo tiene un hueco para la pantalla de encima, así que el segundo nivel lo lleva Pulsos.
+    private enum Encima: Hashable { case codigo, encuesta(String) }
+    @State private var encima: Encima?
     var body: some View {
         Form {
-            if cuenta.tieneCuenta { PulsosConCuenta(abrirCodigo: { codigo = true }) } else { PulsosSinCuenta() }
+            if cuenta.tieneCuenta {
+                PulsosConCuenta(abrirCodigo: { encima = .codigo }, abrirEncuesta: { encima = .encuesta($0.id) })
+            } else {
+                PulsosSinCuenta()
+            }
             QueSonLosPulsos()
         }
         .navigationTitle(L("Pulsos"))
         .navigationBarTitleDisplayMode(.inline)
         .themed()
-        .navigationDestination(isPresented: $codigo) { CodigoView().enLaCuenta() }
+        .navigationDestination(isPresented: Binding(get: { encima != nil }, set: { if !$0 { encima = nil } })) {
+            switch encima {
+            case .codigo: CodigoView().enLaCuenta()
+            case .encuesta(let id): EncuestaView(id: id).enLaCuenta()
+            case nil: EmptyView()
+            }
+        }
     }
 }
 
 private struct PulsosConCuenta: View {
     @ObservedObject private var pulsos = PulsosEstado.shared
     let abrirCodigo: () -> Void
+    let abrirEncuesta: (EncuestasModel.Encuesta) -> Void
     @ScaledMetric(relativeTo: .largeTitle) private var simbolo: CGFloat = 44
 
     private var v: PulsosEstado.Vista { pulsos.vista }
@@ -159,7 +177,10 @@ private struct PulsosConCuenta: View {
 
     var body: some View {
         // El saldo: el símbolo y la cifra, grandes, en una línea; debajo, «pulsos». Sin tarjeta: es lo que es la pantalla.
+        // Encima, la mascota de los pulsos (3-C): come contenta, nunca pide; si no gastas no pasa nada (brandbook pág. 19).
         Section {
+            Mascota(pose: "comiendo-pulsos", escala: 0.72).frame(maxWidth: .infinity).padding(.top, 4)
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
             VStack(spacing: 2) {
                 HStack(spacing: 14) {
                     SimboloPulsos(lado: simbolo).foregroundStyle(.tint)
@@ -174,7 +195,6 @@ private struct PulsosConCuenta: View {
                 Text(v.saldo == 1 ? L("pulso") : L("pulsos")).font(.headline).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 12)
             .listRowBackground(Color.clear)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(etiqueta)
@@ -201,6 +221,8 @@ private struct PulsosConCuenta: View {
                 .accessibilityIdentifier("filaTengoCodigo")
             }
         }
+        // Las encuestas abiertas (3-D): responder una da pulsos, una vez por cuenta.
+        SeccionEncuestas(abrir: abrirEncuesta)
         // El historial: qué fue, cuándo y cuánto.
         Section {
             if v.movimientos.isEmpty {
@@ -244,7 +266,7 @@ private struct PulsosSinCuenta: View {
     var body: some View {
         Section {
             VStack(spacing: 8) {
-                SimboloPulsos(lado: 52).foregroundStyle(.tint).padding(.bottom, 4).accessibilityHidden(true)
+                Mascota(pose: "comiendo-pulsos", escala: 0.6).padding(.bottom, 4)
                 Text(L("Los pulsos van con tu cuenta")).font(.title3.bold()).multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(L("Créala gratis, sin contraseña, y empieza a ganarlos.")).font(.subheadline).foregroundStyle(.secondary)
@@ -259,6 +281,7 @@ private struct PulsosSinCuenta: View {
                 .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 14, trailing: 16))
                 .accessibilityIdentifier("crearCuentaPulsos")
         }
+        SeccionEncuestasSinCuenta(crearCuenta: { nav.cambiar(.crear) })
     }
 }
 
@@ -367,6 +390,8 @@ private struct CodigoCanjeado: View {
     var body: some View {
         Section {
             VStack(spacing: 2) {
+                // «Victoria» al canjear (3-B/3-C): la única pose de este estado.
+                Mascota(pose: "victoria").padding(.bottom, 10)
                 HStack(spacing: 14) {
                     SimboloPulsos(lado: simbolo).foregroundStyle(.tint)
                     Text(PulsosEstado.cifraConSigno(canje.pulsos)).displayTitle(Tokens.TypeSize.displayBalance).monospacedDigit()

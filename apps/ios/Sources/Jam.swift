@@ -261,7 +261,8 @@ final class JamService: NSObject, ObservableObject {
     func contains(_ song: Song) -> Bool { jam?.entries.contains { $0.song.id == song.id } ?? false }
 
     func add(_ song: Song) {
-        guard isActive, !contains(song) else { return }
+        // Las propias (3-E) no van al Jam: los demás no las tienen y pasarles el archivo sería repartir música.
+        guard isActive, !contains(song), !song.isLocal else { return }
         let entry = JamEntry(song: song, by: myName)
         jam?.entries.append(entry)          // se ve al instante; el anfitrión confirma después
         if isHost {

@@ -104,7 +104,10 @@ final class PlaylistInbox: ObservableObject {
 struct SharePlaylistSheet: View {
     let playlist: Playlist
     var body: some View {
-        let link = PlaylistShare.link(name: playlist.name, ids: playlist.songs.map(\.id), icon: playlist.icon, tint: playlist.tint)
+        // Las propias (3-E) no viajan en el QR: son archivos de tus dispositivos.
+        let deYoutube = playlist.songs.filter { !$0.isLocal }
+        let propias = playlist.songs.count - deYoutube.count
+        let link = PlaylistShare.link(name: playlist.name, ids: deYoutube.map(\.id), icon: playlist.icon, tint: playlist.tint)
         VStack(spacing: 14) {
             Text(playlist.name).font(.title2.bold()).multilineTextAlignment(.center)
             if let link, let qr = PlaylistShare.qrImage(link) {
@@ -113,7 +116,8 @@ struct SharePlaylistSheet: View {
                     .frame(width: 280, height: 280).padding(14)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .accessibilityLabel(L("Código QR de {0}", playlist.name))
-                Text(L("Escanéalo con la cámara de otro móvil con Jiyu Pulse. Viajan el nombre, las {0} canciones y su orden.", playlist.songs.count)
+                Text(L("Escanéalo con la cámara de otro móvil con Jiyu Pulse. Viajan el nombre, las {0} canciones y su orden.", deYoutube.count)
+                     + (propias == 1 ? L(" Una canción propia no viaja en el QR.") : propias > 1 ? L(" {0} canciones propias no viajan en el QR.", propias) : "")
                      + (PlaylistArt.exists(playlist.id) ? L(" La foto de la portada no cabe en el QR.") : ""))
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 if let url = URL(string: link) {
@@ -121,7 +125,9 @@ struct SharePlaylistSheet: View {
                         .buttonStyle(PillButtonStyle(prominent: false))
                 }
             } else {
-                Text(playlist.songs.isEmpty ? L("Esta playlist está vacía.") : L("Tiene demasiadas canciones para un QR (como mucho {0}).", PlaylistShare.maxSongs))
+                Text(playlist.songs.isEmpty ? L("Esta playlist está vacía.")
+                     : deYoutube.isEmpty ? L("Sólo tiene música propia, y eso no viaja en un QR.")
+                     : L("Tiene demasiadas canciones para un QR (como mucho {0}).", PlaylistShare.maxSongs))
                     .foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
         }
