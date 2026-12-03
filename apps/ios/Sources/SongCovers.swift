@@ -71,7 +71,7 @@ struct ElegirPortadaCancion: ViewModifier {
         content
             .photosPicker(isPresented: Binding(get: { covers.pedir != nil }, set: { if !$0 { para = covers.pedir; covers.pedir = nil } }),
                           selection: $item, matching: .images)
-            .onChange(of: covers.pedir?.id) { if let s = covers.pedir { para = s } }
+            .onChange(of: covers.pedir?.id) { _ in if let s = covers.pedir { para = s } }
             .onChange(of: item) { nuevo in
                 guard let nuevo, let s = para else { return }
                 item = nil
