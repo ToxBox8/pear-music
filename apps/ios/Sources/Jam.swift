@@ -260,6 +260,16 @@ final class JamService: NSObject, ObservableObject {
     // MARK: Canciones
     func contains(_ song: Song) -> Bool { jam?.entries.contains { $0.song.id == song.id } ?? false }
 
+    /// Toda una lista al Jam sin las propias (3-E: los demás no las tienen). Devuelve cuántas propias se han dejado
+    /// fuera, para avisar. Igual que `JamService.addAll` en Android.
+    @discardableResult
+    func addAll(_ songs: [Song]) -> Int {
+        var vistas = Set<String>()
+        let unicas = songs.filter { vistas.insert($0.id).inserted }
+        unicas.filter { !$0.isLocal }.forEach { add($0) }
+        return unicas.filter { $0.isLocal }.count
+    }
+
     func add(_ song: Song) {
         // Las propias (3-E) no van al Jam: los demás no las tienen y pasarles el archivo sería repartir música.
         guard isActive, !contains(song), !song.isLocal else { return }
