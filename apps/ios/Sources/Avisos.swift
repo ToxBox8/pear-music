@@ -216,6 +216,9 @@ final class AvisosStore: ObservableObject {
 
     /// Permiso de notificaciones la primera vez que se abre Avisos; si se deniega, el interruptor se apaga.
     func pedirPermiso() async {
+        // En el modo de capturas y de tests de interfaz (sólo simulador) no se pide: el aviso del sistema tapaba la
+        // pantalla en las capturas y se comía los toques de los tests (CI 47162016435).
+        guard Demo.current == nil else { return }
         let centro = UNUserNotificationCenter.current()
         let ajustes = await centro.notificationSettings()
         guard ajustes.authorizationStatus == .notDetermined else {

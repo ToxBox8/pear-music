@@ -10,6 +10,11 @@ final class CuentaUITests: XCTestCase {
         continueAfterFailure = true
         try? FileManager.default.createDirectory(at: Self.out, withIntermediateDirectories: true)
         app = XCUIApplication()
+        // Por si el sistema pregunta por las notificaciones: no tapa los toques de los tests.
+        addUIInterruptionMonitor(withDescription: "Notificaciones") { alert in
+            for t in ["Don’t Allow", "Don't Allow", "No permitir"] where alert.buttons[t].exists { alert.buttons[t].tap(); return true }
+            return false
+        }
     }
 
     private func launch(_ scenario: String, ready: String) {
@@ -250,7 +255,7 @@ final class CuentaUITests: XCTestCase {
     func testPulsosHistorial() {
         launch("72_pulsos", ready: "Movimientos")
         for t in ["Código de fundador", "Encuesta respondida", "Gastados en la tienda", "+500", "\u{2212}300"] {
-            XCTAssertTrue(any(t).exists, "En el historial falta «\(t)»")
+            XCTAssertTrue(any(t).waitForExistence(timeout: 10), "En el historial falta «\(t)»")
         }
         bajarHasta(any("Son tuyos"))
         XCTAssertTrue(any("Se ganan, nunca se compran").exists && any("Son tuyos").exists, "«Qué son los pulsos», entero")

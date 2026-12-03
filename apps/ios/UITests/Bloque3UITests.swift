@@ -13,6 +13,11 @@ final class Bloque3UITests: XCTestCase {
         continueAfterFailure = true
         try? FileManager.default.createDirectory(at: Self.out, withIntermediateDirectories: true)
         app = XCUIApplication()
+        // Por si el sistema pregunta por las notificaciones: no tapa los toques de los tests.
+        addUIInterruptionMonitor(withDescription: "Notificaciones") { alert in
+            for t in ["Don’t Allow", "Don't Allow", "No permitir"] where alert.buttons[t].exists { alert.buttons[t].tap(); return true }
+            return false
+        }
     }
 
     private func launch(_ scenario: String, ready: String? = nil, readyId: String? = nil) {
@@ -78,7 +83,9 @@ final class Bloque3UITests: XCTestCase {
 
     func testLaEncuestaSeAbreYEnviarEmpiezaApagado() {
         launch("81_encuesta", readyId: "encuesta")
-        let enviar = id("enviarEncuesta")
+        // El botón está al final de la lista: se baja hasta que sale.
+        let enviar = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Enviar")).firstMatch
+        for _ in 0..<5 where !enviar.exists { app.swipeUp() }
         XCTAssertTrue(enviar.waitForExistence(timeout: 10), "Hay botón de enviar")
         XCTAssertFalse(enviar.isEnabled, "Enviar está apagado sin las obligatorias")
         XCTAssertTrue(any("Tus respuestas no van unidas a tu cuenta").exists, "La línea anónima, también al responder")
@@ -88,7 +95,7 @@ final class Bloque3UITests: XCTestCase {
     func testLasGraciasDanLosPulsosYVuelven() {
         launch("82_encuesta_gracias", readyId: "graciasEncuesta")
         XCTAssertTrue(any("pulsos más").exists, "Dice los pulsos ganados")
-        XCTAssertTrue(id("volverEncuesta").exists, "Se puede volver")
+        XCTAssertTrue(app.buttons["Hecho"].waitForExistence(timeout: 10), "Se puede volver con «Hecho»")
         captura("82_encuesta_gracias")
     }
 
@@ -110,8 +117,8 @@ final class Bloque3UITests: XCTestCase {
     }
 
     func testUnResumenAlAnadirYElAvisoDeSinEspacio() {
-        launch("87_resumen_anadir", readyId: "avisoMusicaPropia")
-        XCTAssertTrue(any("canciones añadidas").exists, "El resumen dice «N canciones añadidas»")
+        // El resumen es un aviso del sistema (`AppAlert`), no la cápsula del progreso.
+        launch("87_resumen_anadir", ready: "canciones añadidas")
         captura("87_resumen_anadir")
         app.terminate()
         launch("87b_sin_espacio", ready: "No hay espacio suficiente")

@@ -14,6 +14,11 @@ final class BibliotecaUITests: XCTestCase {
         continueAfterFailure = true
         try? FileManager.default.createDirectory(at: Self.out, withIntermediateDirectories: true)
         app = XCUIApplication()
+        // Por si el sistema pregunta por las notificaciones: no tapa los toques de los tests.
+        addUIInterruptionMonitor(withDescription: "Notificaciones") { alert in
+            for t in ["Don’t Allow", "Don't Allow", "No permitir"] where alert.buttons[t].exists { alert.buttons[t].tap(); return true }
+            return false
+        }
     }
 
     /// `ready`: un texto que tiene que verse cuando la pantalla del escenario ya está.
@@ -198,7 +203,9 @@ final class BibliotecaUITests: XCTestCase {
     /// (VoiceOver, Control por botón o quien no atina con el gesto).
     func testOrdenarTuMusicaConLasFlechas() {
         launch("01_biblioteca_cristal")
-        let before = vertical(sections)
+        // Desde el 3-E bis, tras «Playlists» va «Descargadas» (fila de Tu música).
+        let sectionsFlechas = ["Descargadas"] + sections
+        let before = vertical(sectionsFlechas)
         XCTAssertEqual(before.first, "Playlists")
         let sort = sortButton
         XCTAssertTrue(sort.waitForExistence(timeout: 5), "No hay botón «Ordenar» en Tu música")
@@ -213,10 +220,10 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Hecho"].exists, "No hay «Hecho» para salir del modo de ordenar")
         app.buttons["Hecho"].tap()
         sleep(1)
-        let after = vertical(sections)
+        let after = vertical(sectionsFlechas)
         shot("2-despues")
         note("despues", after.joined(separator: "\n"))
-        XCTAssertEqual(Array(after.prefix(2)), ["Tus álbumes", "Playlists"], "«Bajar Playlists» no la deja debajo de «Tus álbumes»; antes: \(before)")
+        XCTAssertEqual(Array(after.prefix(2)), ["Descargadas", "Playlists"], "«Bajar Playlists» no la deja debajo de «Descargadas»; antes: \(before)")
         XCTAssertTrue(sortButton.exists, "«Hecho» no sale del modo de ordenar")
     }
 
@@ -259,7 +266,8 @@ final class BibliotecaUITests: XCTestCase {
 
     // MARK: Cuadrícula de Playlists: menú (pieza 2) y modo «Ordenar» (pieza 3)
 
-    private let lists = ["Descargadas", "Favoritos", "Noche", "Viaje a la playa", "Para correr"]
+    /// Desde el 3-E bis (DECISIONS 111) Descargadas y Favoritos son filas de Tu música, no portadas de Playlists.
+    private let lists = ["Noche", "Viaje a la playa", "Para correr"]
 
     private func center(_ name: String) -> XCUICoordinate {
         any(name).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
@@ -420,7 +428,7 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertTrue(any("Noche").waitForExistence(timeout: 5))
         startOrdering()
         let before = reading(lists)
-        center("Noche").press(forDuration: 0.02, thenDragTo: center("Favoritos"), withVelocity: .fast, thenHoldForDuration: 0.3)
+        center("Noche").press(forDuration: 0.02, thenDragTo: center("Viaje a la playa"), withVelocity: .fast, thenHoldForDuration: 0.3)
         sleep(1)
         // Volver arriba, por si la lista se ha desplazado.
         app.swipeDown()
@@ -434,13 +442,13 @@ final class BibliotecaUITests: XCTestCase {
     /// lista sola, y la portada llega a lo que no se veía.
     func testOrdenarDesplazamientoAlBorde() {
         // «Lista 01» está abajo, fuera de la pantalla (por eso sirve): se espera a la cuadrícula.
-        launch("ui_muchas_playlists", ready: "Descargadas")
+        launch("ui_muchas_playlists", ready: "Noche")
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 10), "No se abrió Playlists")
         startOrdering()
-        // La primera portada es siempre «Descargadas». (Antes se buscaba leyendo las 29 portadas, que en la CI tardaba
+        // La primera portada es siempre «Noche». (Antes se buscaba leyendo las 29 portadas, que en la CI tardaba
         // de 2 a 5 minutos con la app parada en «Ordenar» antes del gesto.)
-        let first = "Descargadas"
-        XCTAssertTrue(any(first).isHittable, "«Descargadas» no está arriba al entrar en «Ordenar»")
+        let first = "Noche"
+        XCTAssertTrue(any(first).isHittable, "«Noche» no está arriba al entrar en «Ordenar»")
         let farName = "Lista 01"
         let wasVisible = any(farName).exists && any(farName).isHittable
         let y0 = any(first).frame.minY
@@ -457,10 +465,10 @@ final class BibliotecaUITests: XCTestCase {
         note("arbol", app.debugDescription)
         XCTAssertTrue(app.navigationBars["Ordenar"].exists, "Se ha salido del modo de ordenar")
         // Dos fallos distintos: que la portada no se haya cogido (sigue en su sitio) o que, cogida, la lista no baje.
-        let stayed = any(first).isHittable && abs(any(first).frame.minY - y0) < 2 && any("Favoritos").isHittable
-        XCTAssertFalse(stayed, "«Descargadas» sigue en su sitio (\(y0)): la portada no se ha cogido o la lista no se ha movido nada; \(log)")
+        let stayed = any(first).isHittable && abs(any(first).frame.minY - y0) < 2 && any("Viaje a la playa").isHittable
+        XCTAssertFalse(stayed, "«Noche» sigue en su sitio (\(y0)): la portada no se ha cogido o la lista no se ha movido nada; \(log)")
         // La lista ha bajado: la primera fila ya no está arriba del todo.
-        XCTAssertFalse(any("Descargadas").isHittable && any("Favoritos").isHittable,
+        XCTAssertFalse(any("Noche").isHittable && any("Viaje a la playa").isHittable,
                        "Con el dedo cerca del borde de abajo, la lista no se desplaza sola; \(log)")
         XCTAssertFalse(wasVisible, "«\(farName)» ya se veía al empezar: el test no prueba nada")
     }
@@ -478,21 +486,21 @@ final class BibliotecaUITests: XCTestCase {
     /// Entrar y salir de «Ordenar» con la lista bajada no la lleva arriba: lo que se veía sigue a la vista y casi en
     /// el mismo sitio (cambia sólo lo que ocupan el buscador y la ayuda).
     func testOrdenarNoLlevaLaListaArriba() {
-        launch("ui_muchas_playlists", ready: "Descargadas")
+        launch("ui_muchas_playlists", ready: "Noche")
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 10), "No se abrió Playlists")
         app.swipeUp()
         app.swipeUp()
         sleep(1)
         guard let name = visibleList() else { return XCTFail("Tras desplazar no se ve ninguna «Lista NN»") }
         let y0 = any(name).frame.minY
-        XCTAssertFalse(any("Descargadas").isHittable, "La lista no ha bajado: el test no prueba nada")
+        XCTAssertFalse(any("Noche").isHittable, "La lista no ha bajado: el test no prueba nada")
         shot("1-bajada")
         startOrdering()
         sleep(1)
         shot("2-ordenando")
         XCTAssertTrue(any(name).exists && any(name).isHittable, "Al entrar en «Ordenar» «\(name)» ya no se ve: la lista ha vuelto arriba")
         XCTAssertLessThan(abs(any(name).frame.minY - y0), 120, "Al entrar en «Ordenar» la lista salta (\(y0) → \(any(name).frame.minY))")
-        XCTAssertFalse(any("Descargadas").isHittable, "Al entrar en «Ordenar» la lista vuelve arriba")
+        XCTAssertFalse(any("Noche").isHittable, "Al entrar en «Ordenar» la lista vuelve arriba")
         app.buttons["Hecho"].tap()
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 5), "«Hecho» no sale del modo de ordenar")
         sleep(1)
@@ -503,7 +511,7 @@ final class BibliotecaUITests: XCTestCase {
 
     /// «Ordenar» desde el menú de una portada de abajo: esa portada sigue a la vista.
     func testOrdenarDesdeElMenuDejaLaPortadaALaVista() {
-        launch("ui_muchas_playlists", ready: "Descargadas")
+        launch("ui_muchas_playlists", ready: "Noche")
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 10), "No se abrió Playlists")
         app.swipeUp()
         sleep(1)
@@ -611,7 +619,7 @@ final class BibliotecaUITests: XCTestCase {
         shot("1-ordenando")
         let log = orderLog("orden-temblor")
         note("temblor", log)
-        XCTAssertTrue(log.contains("tiemblan=5 bordes=0"), "En «Ordenar» no tiemblan las cinco portadas; \(log)")
+        XCTAssertTrue(log.contains("tiemblan=3 bordes=0"), "En «Ordenar» no tiemblan las tres portadas; \(log)")
         app.buttons["Hecho"].tap()
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 5))
         sleep(1)
@@ -643,7 +651,7 @@ final class BibliotecaUITests: XCTestCase {
         startOrdering()
         sleep(1)
         let before = reading(lists)
-        guard before.count == lists.count else { return XCTFail("No se ven las cinco portadas: \(before)") }
+        guard before.count == lists.count else { return XCTFail("No se ven las tres portadas: \(before)") }
         let (a, b) = (before[from], before[to])
         shot("1-antes")
         holdAndDrag(a, to: center(b))
@@ -656,23 +664,25 @@ final class BibliotecaUITests: XCTestCase {
         note("orden", "antes: \(before)\ndespués: \(after)")
         XCTAssertEqual(after.firstIndex(of: a), to, "Arrastrar «\(a)» al sitio de «\(b)» no la deja ahí; antes \(before), después \(after); \(log)")
         XCTAssertEqual(Set(after), Set(before), "Al ordenar se ha perdido alguna portada")
-        XCTAssertTrue(log.contains("arrancados=1") && log.contains("fallo=-") && log.contains("celdas=5"),
+        XCTAssertTrue(log.contains("arrancados=1") && log.contains("fallo=-") && log.contains("celdas=3"),
                       "El arrastre no arrancó con las cinco celdas medidas; \(log)")
     }
 
-    /// Fila del medio: de la izquierda a la derecha.
-    func testOrdenarArrastrandoALaDerecha() { dragInGrid(from: 2, to: 3) }
-    /// Fila del medio: de la derecha a la izquierda.
-    func testOrdenarArrastrandoALaIzquierda() { dragInGrid(from: 3, to: 2) }
-    /// De la tercera fila a la segunda.
-    func testOrdenarArrastrandoHaciaArriba() { dragInGrid(from: 4, to: 2) }
-    /// De la segunda fila a la tercera.
-    func testOrdenarArrastrandoHaciaAbajo() { dragInGrid(from: 2, to: 4) }
+    /// Primera fila: de la izquierda a la derecha.
+    func testOrdenarArrastrandoALaDerecha() { dragInGrid(from: 0, to: 1) }
+    /// Primera fila: de la derecha a la izquierda.
+    func testOrdenarArrastrandoALaIzquierda() { dragInGrid(from: 1, to: 0) }
+    /// De la segunda fila a la primera.
+    func testOrdenarArrastrandoHaciaArriba() { dragInGrid(from: 2, to: 0) }
+    /// De la primera fila a la segunda.
+    func testOrdenarArrastrandoHaciaAbajo() { dragInGrid(from: 0, to: 2) }
 
     private let albums = ["After Hours", "Un Verano Sin Ti", "Future Nostalgia"]
 
     private func openAlbums() {
         let row = button("Tus álbumes")
+        // Con las filas nuevas de Tu música (3-E bis), «Tus álbumes» queda por debajo de la primera pantalla.
+        for _ in 0..<4 where !(row.exists && row.isHittable) { app.swipeUp(); sleep(1) }
         XCTAssertTrue(row.waitForExistence(timeout: 5), "No está la fila «Tus álbumes» de Tu música")
         row.tap()
         XCTAssertTrue(app.navigationBars["Tus álbumes"].waitForExistence(timeout: 5), "No se abrió Tu música › Tus álbumes")

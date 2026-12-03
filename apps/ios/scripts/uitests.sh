@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests de interfaz de iOS (UITests/, XCUITest) en el simulador del iPhone 16, como scripts/screenshots.sh.
 # Uso (desde apps/ios, con el proyecto ya generado por XcodeGen): scripts/uitests.sh <carpeta de salida> [Clase]
-# [Clase] (opcional, p. ej. CuentaUITests): sólo esa clase de tests (-only-testing:LibreMusicUITests/<Clase>).
+# [Clase] (opcional, p. ej. CuentaUITests o CuentaUITests,Bloque3UITests): sólo esas clases de tests (-only-testing:LibreMusicUITests/<Clase>).
 # Deja en la salida las capturas y notas de cada test (los tests las escriben en /tmp/jiyu-uitests) y el registro.
 # Sale con 1 si algún test falla; los fallos van también como anotaciones de GitHub.
 set -uo pipefail
@@ -10,9 +10,11 @@ OUT="$1"
 SOLO="${2:-}"
 SOLO_ARGS=()
 if [[ -n "$SOLO" ]]; then
-  [[ "$SOLO" =~ ^[A-Za-z0-9_/]+$ ]] || { echo "::error::Clase de tests no válida: $SOLO"; exit 2; }
-  SOLO_ARGS=(-only-testing:"LibreMusicUITests/$SOLO")
-  echo "Sólo: LibreMusicUITests/$SOLO"
+  # Varias clases separadas por comas (p. ej. CuentaUITests,Bloque3UITests): una pasada más corta que la de todos.
+  [[ "$SOLO" =~ ^[A-Za-z0-9_/,]+$ ]] || { echo "::error::Clase de tests no válida: $SOLO"; exit 2; }
+  IFS=',' read -ra CLASES <<< "$SOLO"
+  for c in "${CLASES[@]}"; do SOLO_ARGS+=(-only-testing:"LibreMusicUITests/$c"); done
+  echo "Sólo: ${CLASES[*]}"
 fi
 mkdir -p "$OUT"
 rm -rf /tmp/jiyu-uitests
