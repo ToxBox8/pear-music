@@ -256,6 +256,8 @@ final class CuentaUITests: XCTestCase {
         launch("72_pulsos", ready: "Movimientos")
         // Para ver qué expone el historial a VoiceOver si falla la búsqueda de abajo (CI 47162016435 y 47181532724).
         try? app.debugDescription.write(to: Self.out.appendingPathComponent("pulsos-historial-arbol.txt"), atomically: true, encoding: .utf8)
+        // Con la sección «Encuestas» (3-D) por encima, los movimientos quedan por debajo de la primera pantalla.
+        bajarHasta(any("Código de fundador"))
         for t in ["Código de fundador", "Encuesta respondida", "Gastados en la tienda", "+500", "\u{2212}300"] {
             XCTAssertTrue(any(t).waitForExistence(timeout: 10), "En el historial falta «\(t)»")
         }
