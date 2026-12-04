@@ -102,7 +102,9 @@ final class Bloque3UITests: XCTestCase {
         for _ in 0..<6 where !enviar.exists { app.swipeUp() }
         XCTAssertTrue(enviar.waitForExistence(timeout: 10), "Hay botón de enviar")
         XCTAssertFalse(enviar.isEnabled, "Sin contestar las obligatorias, «Enviar» está apagado")
-        XCTAssertTrue(any("Contesta las preguntas que no dicen «opcional»").exists, "Y dice por qué")
+        // El pie con el porqué queda justo debajo del botón, tapado por la barra: se baja un poco más.
+        app.swipeUp()
+        XCTAssertTrue(any("Contesta las preguntas que no dicen «opcional»").waitForExistence(timeout: 5), "Y dice por qué")
     }
 
     func testLasGraciasDanLosPulsosYVuelven() {
