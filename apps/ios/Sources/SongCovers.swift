@@ -22,7 +22,7 @@ final class SongCovers: ObservableObject {
     static let lado: CGFloat = 700
 
     nonisolated static func archivo(_ id: String) -> URL? {
-        guard id.range(of: "^[A-Za-z0-9_:-]{1,64}$", options: .regularExpression) != nil else { return nil }
+        guard id.range(of: "^[A-Za-z0-9_:-]{1,64}\\z", options: .regularExpression) != nil else { return nil }
         return dir.appendingPathComponent(id.replacingOccurrences(of: ":", with: "_") + ".jpg")
     }
     nonisolated static func tiene(_ id: String) -> Bool { archivo(id).map { FileManager.default.fileExists(atPath: $0.path) } ?? false }

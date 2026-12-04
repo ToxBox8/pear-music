@@ -852,7 +852,7 @@
 852	Revidi la bonvenigon, la trairon kaj la rakontojn
 853	Revenas la etoso Vitro, la ludilo Normala, la koloroj de la kovrilo malŝaltitaj kaj la defaŭlta ordo de langetoj.
 854	Fenestraĵoj
-855	Jam en la Jam
+855	Jam estas en la Jam
 856	Ne plu fiksita
 857	Mi jam havas ŝlosilon (de alia telefono)
 858	ĵus
@@ -914,7 +914,7 @@
 914	{0} · aldonita de {1}
 915	{0} · {1}
 916	{0} · {1} senkonekte
-917	{0}, jam en la Jam
+917	{0}, jam estas en la Jam
 918	{0}, {1} kaj {2} pliaj
 919	{0}. Tenu premite por konfirmi
 920	«Maksimuma» uzas AAC je 128 kbps; «Datumŝparo», 48 kbps. Aplikiĝas ekde la sekva kanto.
@@ -1557,13 +1557,13 @@
 1557	Ŝargante vian saldon
 1558	Ŝargante…
 1559	Kreu ĝin senpage, sen pasvorto, kaj ekgajnu ilin.
-1560	Kiam vi elaĉetos kodon aŭ respondos enketon, vi vidos tion ĉi tie.
+1560	Kiam vi uzos kodon aŭ respondos enketon, vi vidos tion ĉi tie.
 1561	Kodo de fondinto
 1562	Enketo respondita
 1563	Elspezitaj en la butiko
 1564	Pulsoj iras kun via konto
 1565	Kadroj, etosoj kaj pli, en butiko kiu baldaŭ venos. Elspezi ilin estas nutri la maskoton: ĝi adoras ilin.
-1566	Movoj
+1566	Transakcioj
 1567	Ne eblis ŝargi
 1568	Viaj pulsoj ne sufiĉas por tio
 1569	Por personigi Jiyu Pulse
@@ -1582,9 +1582,9 @@
 1582	pulsoj
 1583	{0} pulsoj
 1584	Nun vi havas {0} pulsojn. Dankon, ke vi estas ĉi tie ekde la komenco.
-1585	Elaĉetu vian fondinto-kodon
-1586	Elaĉetante…
-1587	Elaĉeti
+1585	Uzu vian fondinto-kodon
+1586	Uzante…
+1587	Uzi
 1588	Ne gravas majuskloj, spacoj aŭ streketoj.
 1589	Tiu kodo ne ekzistas. Kontrolu, ke ĝi estas ĝuste skribita
 1590	Tiu kodo jam eksvalidiĝis
@@ -1596,9 +1596,9 @@
 1596	Ni donas ĝin al vi per Instagram, kiam vi sendas al ni la vorton de la WhatsApp-kanalo. Ĝi validas unufoje por ĉiu konto: 500 pulsoj kaj la Fondinta kadro.
 1597	Mi havas kodon
 1598	Via fondinto-kodo
-1599	Vi jam elaĉetis fondinto-kodon en ĉi tiu konto
+1599	Vi jam uzis fondinto-kodon en ĉi tiu konto
 1600	{0} pulsoj pli
-1601	Vi nun estas fondinto!
+1601	Vi jam estas fondinto!
 1602	Agordoj kaj via konto
 1603	Kreu ĝin senpage kaj sen pasvorto: via muziko vojaĝas ĉifrita inter viaj aparatoj kaj vi gajnas pulsojn.
 1604	Aparatoj, sinkronigo kaj sekureco
@@ -1606,12 +1606,12 @@
 1606	En Hejmo, via cirklo
 1607	En Hejmo, ⋯ › Konto
 1608	En Hejmo, ⋯ › Pulsoj
-1609	En la nova aparato, malfermu Hejmo › ⋯ › Konto › Eniri per alia aparato kaj celu la fotilon al ĝia kodo.
+1609	En la nova aparato, malfermu Hejmo › ⋯ › Konto › Eniri de alia aparato kaj celu la fotilon al ĝia kodo.
 1610	En via alia aparato, malfermu Hejmo › ⋯ › Konto › Aldoni aparaton kaj skanu ĉi tiun kodon.
 1611	En ⋯ estas Agordoj (etoso, ludilo, fenestraĵoj, viaj datumoj kaj helpo), via nedeviga konto kaj viaj pulsoj.
 1612	Fondinto
 1613	Tiuj, kiuj aliĝos, vidos ĝin.
-1614	Movoj kaj kio ili estas
+1614	Transakcioj kaj kio ili estas
 1615	Donu al ĝi nomon en Konto › Sekureco kaj konto.
 1616	Via konto
 1617	Via profilo

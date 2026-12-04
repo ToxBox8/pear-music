@@ -115,6 +115,7 @@ struct SeccionEncuestas: View {
                 Fila(titulo: L("Cargando…"))
             }
         } header: { Text(L("Encuestas")) } footer: { Text(lineaAnonima) }
+        .filaDeHoja()
         .task { await estado.cargar() }
     }
 }
@@ -145,6 +146,7 @@ struct SeccionEncuestasSinCuenta: View {
         } header: { Text(L("Encuestas")) } footer: {
             Text(L("Con una cuenta, respondes encuestas cortas y ganas pulsos. Las respuestas no van unidas a tu cuenta."))
         }
+        .filaDeHoja()
     }
 }
 
@@ -166,6 +168,7 @@ struct EncuestaView: View {
         Form { contenido }
             .navigationTitle(L("Encuesta")).navigationBarTitleDisplayMode(.inline)
             .themed()
+            .environment(\.defaultMinListHeaderHeight, 0)
             .onAppear { if !listo { listo = true; respuestas = respuestasIniciales; hecho = hechoInicial } }
     }
 
@@ -176,9 +179,10 @@ struct EncuestaView: View {
         } else if let e, !e.hecha {
             Section {
                 Cabecera(pose: "pensando", titulo: e.titulo, texto: e.descripcion ?? L("Responde y gana {0} pulsos.", e.pulsos))
+                    .listRowSeparator(.hidden)
                     .accessibilityIdentifier("encuesta")
                 Text(lineaAnonima).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                    .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
             ForEach(e.preguntas, id: \.id) { p in
                 PreguntaEncuesta(pregunta: p, valor: respuestas[p.id]) { nuevo in
@@ -186,7 +190,7 @@ struct EncuestaView: View {
                     if let nuevo { respuestas[p.id] = nuevo } else { respuestas[p.id] = nil }
                 }
             }
-            if let error { Section { Estado(ok: false, texto: error).accessibilityIdentifier("errorEncuesta") } }
+            if let error { Section { Estado(ok: false, texto: error).accessibilityIdentifier("errorEncuesta") }.filaDeHoja() }
             let lista = EncuestasModel.contenido(e, respuestas) != nil
             Section {
                 Button(enviando ? L("Enviando…") : L("Enviar · +{0} pulsos", e.pulsos)) { enviar(e) }
@@ -288,6 +292,7 @@ private struct PreguntaEncuesta: View {
                 .accessibilityIdentifier("texto-\(pregunta.id)")
             }
         } header: { Text(titulo).textCase(nil) } footer: { if let pie { Text(pie) } }
+        .filaDeHoja()
     }
 
     private func opcion(_ texto: String, elegida: Bool, activa: Bool, _ accion: @escaping () -> Void) -> some View {

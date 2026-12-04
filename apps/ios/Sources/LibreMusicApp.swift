@@ -474,7 +474,7 @@ struct SongMenuItems: View {
         let propiaAqui = propia && musica.aqui.contains(song.id)
         if jam.isActive && !propia {
             Button { jam.add(song) } label: {
-                Label(jam.contains(song) ? "Ya está en el Jam" : "Añadir al Jam", systemImage: "person.3")
+                Label(jam.contains(song) ? L("Ya está en el Jam") : L("Añadir al Jam"), systemImage: "person.3")
             }
             .disabled(jam.contains(song))
         }

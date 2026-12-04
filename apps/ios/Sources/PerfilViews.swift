@@ -144,6 +144,7 @@ struct PerfilView: View {
         .navigationTitle(L("Tu perfil"))
         .navigationBarTitleDisplayMode(.inline)
         .themed()
+        .environment(\.defaultMinListHeaderHeight, 0) // F-4: sin el hueco de arriba (como Android)
         .navigationDestination(isPresented: Binding(get: { abierta != nil }, set: { if !$0 { abierta = nil } })) {
             switch abierta {
             case .pulsos: CuentaSuelta(inicio: .pulsos)
@@ -169,7 +170,7 @@ private struct PerfilConCuenta: View {
             VStack(spacing: 0) {
                 CirculoInicial(inicial: inicialDe(nombre), lado: 96) // 3.1: la foto dentro y el marco alrededor
                 Text(nombre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? L("Tu cuenta") : nombre.trimmingCharacters(in: .whitespacesAndNewlines))
-                    .font(.title2).multilineTextAlignment(.center).padding(.top, 12)
+                    .font(.title2.bold()).multilineTextAlignment(.center).padding(.top, 12)
                     .accessibilityAddTraits(.isHeader)
                 // 3.1: el apodo, aquí.
                 if nombre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -190,6 +191,7 @@ private struct PerfilConCuenta: View {
             }
             .accessibilityIdentifier("perfilSaldo")
         }
+        .filaDeHoja()
         Section {
             Button { abrir(.cuenta) } label: {
                 Fila(titulo: L("Cuenta"), subtitulo: L("Dispositivos, sincronización y seguridad"), icono: "person.crop.circle", flecha: true)
@@ -197,6 +199,7 @@ private struct PerfilConCuenta: View {
             .accessibilityIdentifier("perfilCuenta")
             // 3.1: «Tu marco» (elegir marco), aquí. Y debajo de esta sección, «Amigos».
         }
+        .filaDeHoja()
         FilaEstadisticas(abrir: { abrir(.estadisticas) })
             .task { await pulsos.cargar() }
     }
@@ -208,17 +211,18 @@ private struct PerfilSinCuenta: View {
         Section {
             Cabecera(pose: "victoria", titulo: L("Tu perfil va con tu cuenta"),
                      texto: L("Créala gratis y sin contraseña: tu música viaja cifrada entre tus dispositivos y ganas pulsos."))
+                .listRowSeparator(.hidden)
                 .accessibilityIdentifier("perfilSinCuenta")
             // «Crear cuenta» se abre encima de Cuenta: al acabar, se llega a Cuenta; atrás, aquí… como en Android.
             Button(L("Crear cuenta")) { abrir(.crear) }
                 .buttonStyle(PillButtonStyle(prominent: true))
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 0, trailing: 16))
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0)) // F-4: a todo el ancho de las filas
                 .accessibilityIdentifier("crearCuentaPerfil")
             Button { abrir(.cuenta) } label: {
                 Text(L("Ya tengo cuenta")).foregroundStyle(.tint).frame(maxWidth: .infinity, minHeight: 44)
             }
-            .listRowBackground(Color.clear)
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
             .accessibilityIdentifier("yaTengoCuenta")
         }
         Section {
@@ -226,6 +230,7 @@ private struct PerfilSinCuenta: View {
                 Fila(titulo: L("Pulsos"), subtitulo: L("Qué son y cómo se ganan"), pulsos: true, flecha: true)
             }
         }
+        .filaDeHoja()
         FilaEstadisticas(abrir: { abrir(.estadisticas) })
     }
 }
@@ -244,6 +249,7 @@ private struct FilaEstadisticas: View {
             }
             .accessibilityIdentifier("estadisticasPerfil")
         }
+        .filaDeHoja()
     }
 }
 

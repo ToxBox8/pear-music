@@ -264,6 +264,12 @@ struct SettingsView: View {
                     EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
                 }
             }
+            .demoRoute(.cuentaEncuestaVacia) {
+                EncuestaView(id: "prueba-diciembre").enLaCuenta().onAppear { // i18n: no
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
             .demoRoute(.cuentaEncuestaGracias) {
                 EncuestaView(id: "prueba-diciembre", hechoInicial: EncuestasEstado.hechoEjemplo).enLaCuenta().onAppear { // i18n: no
                     PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))

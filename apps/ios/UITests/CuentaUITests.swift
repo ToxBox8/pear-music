@@ -43,7 +43,17 @@ final class CuentaUITests: XCTestCase {
             antes = ahora
         }
         fila.tap()
-        if !pantalla.waitForExistence(timeout: 5) { fila.tap() }
+        if !pantalla.waitForExistence(timeout: 5) {
+            // F-7 de la revisión: el reintento puede tapar una fila que de verdad necesite dos toques; queda anotado en
+            // el .txt del test (y en el registro de la CI) para verlo.
+            nota("reintento-\(fila.label.filter { $0.isLetter || $0.isNumber })", "«\(fila.label)» necesitó DOS toques (el primero pudo sólo frenar la lista).")
+            print("NOTA-REINTENTO CuentaUITests.abrir: tocó dos veces «\(fila.label)»")
+            fila.tap()
+        }
+    }
+    private func nota(_ name: String, _ text: String) {
+        try? text.write(to: Self.out.appendingPathComponent("\(self.name.filter { $0.isLetter || $0.isNumber })-\(name).txt"),
+                        atomically: true, encoding: .utf8)
     }
     private func shot(_ name: String) {
         try? XCUIScreen.main.screenshot().pngRepresentation

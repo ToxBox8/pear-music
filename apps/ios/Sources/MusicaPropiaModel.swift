@@ -43,7 +43,7 @@ enum MusicaPropiaModel {
     static func huella(sha256: Data) -> String { Song.prefijoLocal + base32(sha256.prefix(16)) }
     static func huella(de datos: Data) -> String { huella(sha256: Data(SHA256.hash(data: datos))) }
     /// La huella sin el prefijo tiene que ser esto (para no abrir rutas raras con un id que llega de fuera).
-    static func esHuella(_ h: String) -> Bool { h.range(of: "^[a-z2-7]{26}$", options: .regularExpression) != nil }
+    static func esHuella(_ h: String) -> Bool { h.range(of: "^[a-z2-7]{26}\\z", options: .regularExpression) != nil }
 
     /// Copia `origen` a `destino` mientras calcula el SHA-256, por trozos (nunca el archivo entero en memoria).
     static func copiarConHuella(_ origen: URL, a destino: URL) throws -> String {

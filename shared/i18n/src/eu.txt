@@ -1551,27 +1551,27 @@
 1551	Zure kontua erabili eta zure liburutegia ikusi ahal izango du. Face ID, hatz-marka edo gailuaren kodea eskatuko dizugu.
 1552	Zure kontua erabili eta zure liburutegia ikusi ahal izango du. Hatz-marka edo gailuaren kodea eskatuko dizugu.
 1553	Denbora gutxian askotan sinkronizatu duzu. Zain dagoena bere kabuz igoko da handik gutxira
-1554	Pultsu 1
+1554	1 pultsu
 1555	Jiyu Pulseren doikuntza
 1556	Oraindik ez duzu pultsurik
 1557	Zure saldoa kargatzen
 1558	Kargatzen…
 1559	Sortu doan, pasahitzik gabe, eta hasi irabazten.
 1560	Kode bat trukatzen duzunean edo inkesta bati erantzuten diozunean, hemen ikusiko duzu.
-1561	Sortzaile-kodea
+1561	Fundatzaile-kodea
 1562	Inkesta erantzunda
 1563	Dendan gastatuak
 1564	Pultsuak zure kontuarekin doaz
 1565	Markoak, gaiak eta gehiago, laster iritsiko den denda batean. Gastatzea maskotari jaten ematea da: zoratzen da haiekin.
 1566	Mugimenduak
 1567	Ezin izan da kargatu
-1568	Ez zaizkizu pultsuak iristen honetarako
+1568	Ez daukazu pultsu nahikorik horretarako
 1569	Jiyu Pulse pertsonalizatzeko
 1570	Saiatu berriro
 1571	Pultsuak
 1572	Zer dira pultsuak
 1573	Zer diren eta nola irabazten diren
-1574	Inkestei erantzunez, bakoitza behin, eta sortzailearena bezalako kodeekin. Ezin dira erosi ezta diruaren truke aldatu ere.
+1574	Inkestei erantzunez, bakoitza behin, eta fundatzailearena bezalako kodeekin. Ezin dira erosi ezta diruaren truke aldatu ere.
 1575	Irabazi egiten dira, ez dira inoiz erosten
 1576	Gastatzen ez badituzu, ez da ezer gertatzen: zain izango dituzu. Maskotak ez du inoiz gosea zure errua dela eta.
 1577	Presarik gabe
@@ -1606,10 +1606,10 @@
 1606	Hasieran, zure zirkulua
 1607	Hasieran, ⋯ › Kontua
 1608	Hasieran, ⋯ › Pultsuak
-1609	Gailu berrian, ireki Hasiera › ⋯ › Kontua › Sartu beste gailu batekin eta zuzendu kamera haren kodera.
+1609	Gailu berrian, ireki Hasiera › ⋯ › Kontua › Sartu beste gailu batetik eta zuzendu kamera haren kodera.
 1610	Zure beste gailuan, ireki Hasiera › ⋯ › Kontua › Gehitu gailu bat eta eskaneatu kode hau.
 1611	⋯ atalean daude Ezarpenak (gaia, erreproduzitzailea, widgetak, zure datuak eta laguntza), zure aukerako kontua eta zure pultsuak.
-1612	Sortzailea
+1612	Fundatzailea
 1613	Batzen direnek ikusiko dute.
 1614	Mugimenduak eta zer diren
 1615	Jarri izena Kontua › Segurtasuna eta kontua atalean.
@@ -1618,8 +1618,8 @@
 1618	Zure profila zure kontuarekin doa
 1619	Badut kontua
 1620	kontua posta hodeia sinkronizatu kopia zifratua gakoa berreskuratu saioa hasi gailuak saioa itxi
-1621	profila izena sortzailea
-1622	pultsuak saldoa kodea sortzailea markoa puntuak
+1621	profila izena fundatzailea
+1622	pultsuak saldoa kodea fundatzailea markoa puntuak
 1623	+{0} pultsu · {1} arte
 1624	1: {0} · 5: {1}
 1625	Orain {0} pultsu dituzu.
@@ -1777,7 +1777,7 @@
 1777	Bazenuen
 1778	Bazenituen
 1779	estatistikak entzualdiak entzunenak hilabetea urtea laburpena
-1780	profila izena sortzailea estatistikak
+1780	profila izena fundatzailea estatistikak
 1781	{0} abesti gehitu dira
 1782	{0} abesti, YouTube Music-en bezalakoak. Zure Liburutegian daude; ez da ezer deskargatu.
 1783	{0} entzualdi hilabete honetan

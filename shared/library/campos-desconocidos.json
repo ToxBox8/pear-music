@@ -109,7 +109,9 @@
         "tres",
         null,
         true
-      ]
+      ],
+      "i64": 9007199254740993,
+      "negativo": -9007199254740993
     },
     "amigos": [
       {
@@ -131,6 +133,8 @@
     "albumFolders/0/orden",
     "localSongs/0/local/bitrate",
     "futuro/lista/1",
+    "futuro/i64",
+    "futuro/negativo",
     "amigos/0/nombre"
   ]
 }

@@ -631,7 +631,7 @@ enum MusicOrder {
     static func decode(_ raw: String?) -> [String] {
         var seen = Set<String>()
         var out = (raw ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { $0.range(of: "^[A-Za-z0-9_:-]{1,40}$", options: .regularExpression) != nil && seen.insert($0).inserted }
+            .filter { $0.range(of: "^[A-Za-z0-9_:-]{1,40}\\z", options: .regularExpression) != nil && seen.insert($0).inserted }
         if !out.contains(where: defaults.contains) { return defaults }
         for (i, k) in defaults.enumerated() where !out.contains(k) { out.insert(k, at: min(i, out.count)) }
         return out

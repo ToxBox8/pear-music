@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import ImageIO
 import UIKit
 import UniformTypeIdentifiers
 
@@ -233,13 +234,43 @@ final class LocalMusic: ObservableObject {
     }
 
     /// La carátula de las etiquetas, a JPEG de 700 px como mucho (como las portadas de las playlists).
-    private static func guardarCaratula(_ datos: Data, en destino: URL) {
-        guard let img = UIImage(data: datos) else { return }
-        let escala = min(1, 700 / max(img.size.width, img.size.height))
-        let tam = CGSize(width: (img.size.width * escala).rounded(), height: (img.size.height * escala).rounded())
-        let r = UIGraphicsImageRenderer(size: tam, format: { let f = UIGraphicsImageRendererFormat(); f.scale = 1; return f }())
-        let out = r.image { _ in img.draw(in: CGRect(origin: .zero, size: tam)) }
-        try? out.jpegData(compressionQuality: 0.85)?.write(to: destino, options: .atomic)
+    static func guardarCaratula(_ datos: Data, en destino: URL, maximo: Int = 700) {
+        guard let img = miniatura(datos, maximo: maximo) else { return }
+        try? UIImage(cgImage: img).jpegData(compressionQuality: 0.85)?.write(to: destino, options: .atomic)
+    }
+
+    /// La carátula reducida a `maximo` px SIN decodificar la imagen entera (F-10 de la revisión del bloque 3): ImageIO baja
+    /// el tamaño al leer, así que una carátula incrustada de 8000×8000 (~256 MB de bitmap) no tumba la app por memoria.
+    /// Respeta la orientación EXIF. nil si no se puede leer.
+    static func miniatura(_ datos: Data, maximo: Int) -> CGImage? {
+        guard let fuente = CGImageSourceCreateWithData(datos as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(fuente, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maximo,
+        ] as CFDictionary)
+    }
+
+    /// Sólo el simulador de la CI (escenario `ui_caratula_enorme`, F-10): fabrica un PNG de 8000×8000 (gris, 64 MB en
+    /// memoria un momento, pocos KB en el archivo), lo reduce con `miniatura` y dice qué ha salido («OK 700×700 from 8000×8000…»).
+    static func pruebaCaratulaEnorme() -> String {
+        let lado = 8000
+        let png: Data? = autoreleasepool {
+            guard let ctx = CGContext(data: nil, width: lado, height: lado, bitsPerComponent: 8, bytesPerRow: lado,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
+            ctx.setFillColor(gray: 0.6, alpha: 1); ctx.fill(CGRect(x: 0, y: 0, width: lado, height: lado))
+            ctx.setFillColor(gray: 0.2, alpha: 1); ctx.fill(CGRect(x: 1000, y: 1000, width: 3000, height: 3000))
+            guard let img = ctx.makeImage() else { return nil }
+            let datos = NSMutableData()
+            guard let dest = CGImageDestinationCreateWithData(datos, UTType.png.identifier as CFString, 1, nil) else { return nil }
+            CGImageDestinationAddImage(dest, img, nil)
+            return CGImageDestinationFinalize(dest) ? datos as Data : nil
+        }
+        guard let png else { return "FAIL could not build the test cover" } // i18n: no
+        guard let mini = miniatura(png, maximo: 700) else { return "FAIL thumbnail is nil (PNG \(png.count) bytes)" } // i18n: no
+        let ok = max(mini.width, mini.height) <= 700 && max(mini.width, mini.height) >= 600
+        return "\(ok ? "OK" : "FAIL") \(mini.width)×\(mini.height) from \(lado)×\(lado) (PNG \(png.count) bytes)" // i18n: no
     }
 
     /// Tamaño legible («120 MB»), como `tamanoLegible` de Android.

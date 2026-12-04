@@ -50,6 +50,11 @@ let guardada = try! JV.leer(try! JSONEncoder().encode(leida))
 comprobar(guardada.canon == entrada.canon, "guardar da lo mismo\n  sale:     \(guardada.canon)\n  entrada:  \(entrada.canon)")
 let otraVez = try! JV.leer(try! JSONEncoder().encode(try! LibraryFile.decode(guardada.datos())))
 comprobar(otraVez.canon == entrada.canon, "guardar dos veces da lo mismo")
+// F-8 (revisión del bloque 3): los enteros de 64 bits que Double no guarda exactos salen tal cual.
+comprobar(entrada["futuro"]?["i64"]?.canon == "9007199254740993", "se lee 9007199254740993 sin perder el último dígito")
+comprobar(guardada["futuro"]?["i64"]?.canon == "9007199254740993" && guardada["futuro"]?["negativo"]?.canon == "-9007199254740993", "y se guarda igual (también negativo)")
+comprobar(String(data: guardada.datos(), encoding: .utf8)?.contains("9007199254740993") == true, "escrito como número de 64 bits, no como ...992")
+comprobar(try! JV.leer(Data(#"{"a":9007199254740992,"b":-9007199254740992,"c":9223372036854775807,"d":1.5,"e":3}"#.utf8)).canon == #"{"a":9007199254740992,"b":-9007199254740992,"c":9223372036854775807,"d":1.5,"e":3}"#, "los bordes: 2^53 y Int64.max")
 
 // MARK: … y al sincronizar (A sube; B vacío baja, une, lo pone en la app y lo vuelve a exportar)
 let rutas = d["rutas"]!.lista!.compactMap(\.texto).filter { !$0.hasPrefix("recents") }
@@ -57,12 +62,14 @@ let ajA = ajustes("musica-propia-A"), ajB = ajustes("musica-propia-B")
 let marcadaA = SyncModel.marcar(nil, exportar(leida, ajA), t: 1_763_400_000_000, c: 1, d: "TJJTHK2B").lib
 let nube = SyncModel.unir(marcadaA, nil, ahora: 1_763_400_000_000).lib
 for r in rutas { comprobar(ruta(nube, r, entrada) != nil, "sube \(r)") }
+comprobar(nube["futuro"]?["i64"]?.canon == "9007199254740993", "sube el entero de 64 bits exacto")
 let vacia = LibraryFile(favorites: [], playlists: [], recents: [], folders: nil)
 let marcadaB = SyncModel.marcar(nil, exportar(vacia, ajB), t: 1_763_400_001_000, c: 1, d: "WR85D13C").lib
 let unida = SyncModel.unir(marcadaB, nube, ahora: 1_763_400_001_000).lib
 let enB = adoptar(unida.datos(), ajB)
 let exportB = exportar(enB, ajB)
 for r in rutas { comprobar(ruta(exportB, r, entrada) != nil, "en B \(r)") }
+comprobar(exportB["futuro"]?["i64"]?.canon == "9007199254740993" && exportB["futuro"]?["negativo"]?.canon == "-9007199254740993", "en B, el entero de 64 bits exacto")
 let remarcada = SyncModel.marcar(unida, exportB, t: 1_763_400_002_000, c: 9, d: "WR85D13C").lib
 comprobar(remarcada["deleted"] == nil, "B no deja bajas")
 comprobar(SyncModel.mismoContenido(SyncModel.unir(remarcada, unida, ahora: 1_763_400_002_000).lib, unida), "B no cambia lo de A")

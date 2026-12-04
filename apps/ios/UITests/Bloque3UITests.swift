@@ -86,11 +86,23 @@ final class Bloque3UITests: XCTestCase {
         // La línea anónima va arriba (la lista no pinta lo que se sale por arriba): se mira antes de bajar.
         XCTAssertTrue(any("Tus respuestas no van unidas a tu cuenta").exists, "La línea anónima, también al responder")
         captura("81_encuesta")
-        // El botón está al final de la lista: se baja hasta que sale. El escenario 81 es «a medias», así que puede estar
-        // encendido; que se apague sin las obligatorias lo comprueba el test de Android (`EncuestasUiTest`).
+        // El botón está al final de la lista: se baja hasta que sale. El escenario 81 es «a medias» (las obligatorias
+        // contestadas), así que «Enviar» está ENCENDIDO.
         let enviar = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Enviar")).firstMatch
         for _ in 0..<5 where !enviar.exists { app.swipeUp() }
         XCTAssertTrue(enviar.waitForExistence(timeout: 10), "Hay botón de enviar")
+        XCTAssertTrue(enviar.isEnabled, "Con las obligatorias contestadas, «Enviar» está encendido")
+    }
+
+    /// F-6 de la revisión: iOS vuelve a tener una prueba de que `.disabled(!lista || enviando)` apaga «Enviar». El
+    /// escenario 81b es la misma encuesta sin contestar nada.
+    func testEnviarEmpiezaApagadoSinLasObligatorias() {
+        launch("81b_encuesta_vacia", readyId: "encuesta")
+        let enviar = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Enviar")).firstMatch
+        for _ in 0..<6 where !enviar.exists { app.swipeUp() }
+        XCTAssertTrue(enviar.waitForExistence(timeout: 10), "Hay botón de enviar")
+        XCTAssertFalse(enviar.isEnabled, "Sin contestar las obligatorias, «Enviar» está apagado")
+        XCTAssertTrue(any("Contesta las preguntas que no dicen «opcional»").exists, "Y dice por qué")
     }
 
     func testLasGraciasDanLosPulsosYVuelven() {
@@ -115,6 +127,39 @@ final class Bloque3UITests: XCTestCase {
     func testBibliotecaMusicaPropiaTieneSuFila() {
         launch("83_biblioteca_musica_propia", ready: "Música propia")
         captura("83_biblioteca_musica_propia")
+        // 83b (F-13): el + de Biblioteca con «Importar música». No se puede sacar con `-screenshotScenario`: es un menú.
+        let mas = app.buttons["Añadir playlist"].firstMatch
+        if mas.waitForExistence(timeout: 5) {
+            mas.tap()
+            if any("Importar música").waitForExistence(timeout: 5) { captura("83b_biblioteca_anadir") }
+        }
+    }
+
+    /// 89 y 91 (F-13): el menú de una canción propia y el de una cualquiera con «Cambiar portada». Son menús: no hay
+    /// escenario para ellos. En iOS «Cambiar portada» sólo está en el menú (diferencia aceptada).
+    func testElMenuDeUnaCancionPropiaYElCambiarPortada() {
+        launch("84_musica_propia", ready: "Maqueta del garaje")
+        let fila = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Maqueta del garaje")).firstMatch
+        XCTAssertTrue(fila.waitForExistence(timeout: 10), "La fila de la canción propia")
+        fila.press(forDuration: 1.2)
+        // Sin aserción dura sobre cómo expone iOS el menú contextual (no se ha visto nunca en el simulador): si sale, se
+        // comprueba y se capturan 89 y 91; si no, queda dicho en el registro y el test no falla por una captura.
+        if app.buttons["Cambiar portada"].waitForExistence(timeout: 8) {
+            XCTAssertFalse(app.buttons["Añadir al Jam"].exists, "Una propia no va al Jam")
+            captura("89_menu_cancion_propia")
+            captura("91_cambiar_portada")
+        } else {
+            print("NOTA 89/91: el menú contextual no apareció con press(forDuration:); sin captura")
+        }
+    }
+
+    /// F-10 de la revisión: una carátula de 8000×8000 se reduce a 700 px con ImageIO (sin decodificarla entera) y la app
+    /// sigue viva. El escenario fabrica la imagen, la reduce y lo dice en un aviso.
+    func testUnaCaratulaEnormeSeReduceSinMorir() {
+        launch("ui_caratula_enorme", ready: "Carátula enorme")
+        let resultado = any("from 8000×8000")
+        XCTAssertTrue(resultado.waitForExistence(timeout: 20), "El aviso dice qué ha salido")
+        XCTAssertTrue(resultado.label.contains("OK"), "La carátula de 8000×8000 sale a 700 px o menos: \(resultado.label)")
     }
 
     func testUnResumenAlAnadirYElAvisoDeSinEspacio() {

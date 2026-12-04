@@ -196,7 +196,8 @@ struct AvisoSync: View {
 struct DeslizarParaQuitar: ViewModifier {
     let reduceMotion: Bool
     let alQuitar: () -> Void
-    @State private var dy: CGFloat = 0
+    /// Sólo la captura 69c: la cápsula a medio deslizar (sin quitarla: no llega a los 40 pt).
+    @State private var dy: CGFloat = Demo.current?.futbolDesliza == true ? -34 : 0
     private let curva = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.22)
     func body(content: Content) -> some View {
         content

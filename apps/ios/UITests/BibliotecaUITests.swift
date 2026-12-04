@@ -665,7 +665,7 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertEqual(after.firstIndex(of: a), to, "Arrastrar «\(a)» al sitio de «\(b)» no la deja ahí; antes \(before), después \(after); \(log)")
         XCTAssertEqual(Set(after), Set(before), "Al ordenar se ha perdido alguna portada")
         XCTAssertTrue(log.contains("arrancados=1") && log.contains("fallo=-") && log.contains("celdas=3"),
-                      "El arrastre no arrancó con las cinco celdas medidas; \(log)")
+                      "El arrastre no arrancó con las tres celdas medidas; \(log)")
     }
 
     /// Primera fila: de la izquierda a la derecha.
@@ -687,7 +687,12 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5), "No está la fila «Tus álbumes» de Tu música")
         row.tap()
         // La primera vez el toque puede sólo frenar la lista (inercia): si no se abre, otra vez.
-        if !app.navigationBars["Tus álbumes"].waitForExistence(timeout: 5) { row.tap() }
+        if !app.navigationBars["Tus álbumes"].waitForExistence(timeout: 5) {
+            // F-7 de la revisión: el reintento puede tapar un fallo real; queda anotado en el .txt del test (y en el registro).
+            note("reintento-tus-albumes", "«Tus álbumes» necesitó DOS toques (el primero pudo sólo frenar la lista).")
+            print("NOTA-REINTENTO BibliotecaUITests.openAlbums: tocó dos veces «Tus álbumes»")
+            row.tap()
+        }
         XCTAssertTrue(app.navigationBars["Tus álbumes"].waitForExistence(timeout: 5), "No se abrió Tu música › Tus álbumes")
         XCTAssertTrue(any(albums[0]).waitForExistence(timeout: 5))
     }

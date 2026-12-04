@@ -1606,8 +1606,8 @@
 1606	A Inici, el teu cercle
 1607	A Inici, ⋯ › Compte
 1608	A Inici, ⋯ › Polsos
-1609	En el dispositiu nou, obri Inici › ⋯ › Compte › Entrar amb un altre dispositiu i apunta la càmera al seu codi.
-1610	En l'altre dispositiu, obri Inici › ⋯ › Compte › Afegir un dispositiu i escaneja este codi.
+1609	En el dispositiu nou, obri Inici › ⋯ › Compte › Entra des d'un altre dispositiu i apunta la càmera al seu codi.
+1610	En l'altre dispositiu, obri Inici › ⋯ › Compte › Afig un dispositiu i escaneja este codi.
 1611	En ⋯ estan els Ajustos (tema, reproductor, ginys, les teues dades i ajuda), el teu compte opcional i els teus polsos.
 1612	Fundador
 1613	Ho voran els qui s'unisquen.

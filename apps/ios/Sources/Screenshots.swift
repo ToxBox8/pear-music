@@ -17,7 +17,7 @@ enum Demo {
                  // 3-C (bloque 3): «Tu perfil» y Avisos vacío, apilados en Inicio.
                  perfil, avisosVacio,
                  // 3-D: una encuesta a medias (81) y enviada (82).
-                 cuentaEncuesta, cuentaEncuestaGracias,
+                 cuentaEncuesta, cuentaEncuestaVacia, cuentaEncuestaGracias,
                  // 3-E: «Música propia», una playlist mezclada y Ajustes › Descargas.
                  musicaPropia, mezcla, descargasAjustes }
 
@@ -71,6 +71,11 @@ enum Demo {
         var propias: Int? = nil
         /// 3-E: al abrir, el aviso del final de añadir («anadir») o el de falta de espacio («sinEspacio»), 87 y 87b.
         var avisoMusica: String? = nil
+        /// 69b/69c (modo fútbol): la cápsula «Bloqueado» arriba en Inicio; con `futbolDesliza`, a medio deslizar (69c).
+        var futbol = false
+        var futbolDesliza = false
+        /// Sólo test de interfaz (F-10): reduce una carátula de 8000×8000 y lo dice en un aviso.
+        var caratulaEnorme = false
     }
 
     /// Los mismos nombres que las PNG de Android (shared/design/compare_shots.py los empareja).
@@ -211,6 +216,8 @@ enum Demo {
         // Encuestas (3-D): respondiendo (81) y enviada (82), como ScreenshotTest.encuesta* de Android.
         "81_encuesta": Scenario(tab: .settings, route: .cuentaEncuesta),
         "81_encuesta_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaEncuesta),
+        // 81b: sin contestar nada (para comprobar que «Enviar» está apagado; sólo tests de interfaz, F-6 de la revisión).
+        "81b_encuesta_vacia": Scenario(tab: .settings, route: .cuentaEncuestaVacia),
         "82_encuesta_gracias": Scenario(tab: .settings, route: .cuentaEncuestaGracias),
         "82_encuesta_gracias_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaEncuestaGracias),
         // Música propia (3-E), como MusicaPropiaShotTest de Android: tres aquí y dos en otros dispositivos (el + abierto,
@@ -225,8 +232,14 @@ enum Demo {
         "87_resumen_anadir": Scenario(playing: false, tab: .library, propias: 3, avisoMusica: "anadir"),
         "87_resumen_anadir_oscuro": Scenario(appearance: "dark", playing: false, tab: .library, propias: 3, avisoMusica: "anadir"),
         "87b_sin_espacio": Scenario(playing: false, tab: .library, propias: 3, avisoMusica: "sinEspacio"),
+        // Cápsula del modo fútbol en Inicio (DECISIONS 112), como AvisoFutbolTest de Android: 69b y, a medio deslizar, 69c.
+        "69b_futbol_inicio": Scenario(playing: false, reduceMotion: true, futbol: true),
+        "69b_futbol_inicio_oscuro": Scenario(appearance: "dark", playing: false, reduceMotion: true, futbol: true),
+        "69c_futbol_deslizando": Scenario(playing: false, futbol: true, futbolDesliza: true),
         "88_ajustes_descargas": Scenario(playing: false, tab: .settings, route: .descargasAjustes, propias: 3),
         "88_ajustes_descargas_oscuro": Scenario(appearance: "dark", playing: false, tab: .settings, route: .descargasAjustes, propias: 3),
+        // Sólo tests de interfaz (F-10 de la revisión): una carátula de etiqueta de 8000×8000 se reduce a 700 px sin morir.
+        "ui_caratula_enorme": Scenario(playing: false, tab: .library, propias: 3, caratulaEnorme: true),
         // Sólo tests de interfaz (MusicaPropiaUITests): la Biblioteca con música propia, sin capturas propias.
         "ui_musica_propia": Scenario(playing: false, tab: .library, propias: 3),
         // Sólo tests de interfaz (BibliotecaUITests): Playlists con 24 playlists más, para el desplazamiento al borde.
@@ -408,6 +421,13 @@ enum Demo {
             AppAlert.show(L("No hay espacio suficiente"),
                           message: L("Para añadir lo que has elegido hacen falta unos {0} libres y quedan {1}. Libera espacio y vuelve a intentarlo.",
                                      "1,6 GB", "820 MB")) // i18n: no
+        }
+        if s.caratulaEnorme { AppAlert.show("Carátula enorme", message: LocalMusic.pruebaCaratulaEnorme()) } // i18n: no
+        if s.futbol {
+            let ahora = Date().timeIntervalSince1970 * 1000
+            var v = VistaSync(ultimaOk: 0, pendiente: true, sinRed: true)
+            v.bloqueado = true; v.reintentoEn = ahora + 4 * 60_000
+            SyncBiblioteca.shared.vistaDePrueba(v)
         }
         if s.mantenimiento {
             Incident.shared.estadoDePrueba(.init(level: 3, message: "Estamos actualizando los servidores. Vuelve en un rato.", counter: 1)) // i18n: no

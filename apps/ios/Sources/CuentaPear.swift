@@ -70,7 +70,7 @@ final class CuentaPear: ObservableObject {
                                           .cuentaSincronizado, .cuentaBloqueado, .cuentaSeguridad, .cuentaCerrarSesion,
                                           .cuentaCerrarSesionUnico, .cuentaTerminos, .cuentaPulsos, .cuentaPulsosVacio,
                                           .cuentaCodigo, .cuentaCodigoMal, .cuentaCodigoCanjeado,
-                                          .cuentaEncuesta, .cuentaEncuestaGracias].contains(r) {
+                                          .cuentaEncuesta, .cuentaEncuestaVacia, .cuentaEncuestaGracias].contains(r) {
             estadoDePrueba(unico: r == .cuentaCerrarSesionUnico)
         } else if Demo.current?.cuenta == true {
             estadoDePrueba(unico: false) // 3-C: Inicio, «Tu perfil» y el Jam con cuenta (capturas 73–79)

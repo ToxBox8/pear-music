@@ -150,6 +150,7 @@ struct PulsosView: View {
         .navigationTitle(L("Pulsos"))
         .navigationBarTitleDisplayMode(.inline)
         .themed()
+        .environment(\.defaultMinListHeaderHeight, 0) // sin el hueco de arriba de las secciones sin título (F-4: como Android)
         .navigationDestination(isPresented: Binding(get: { encima != nil }, set: { if !$0 { encima = nil } })) {
             switch encima {
             case .codigo: CodigoView().enLaCuenta()
@@ -178,9 +179,10 @@ private struct PulsosConCuenta: View {
     var body: some View {
         // El saldo: el símbolo y la cifra, grandes, en una línea; debajo, «pulsos». Sin tarjeta: es lo que es la pantalla.
         // Encima, la mascota de los pulsos (3-C): come contenta, nunca pide; si no gastas no pasa nada (brandbook pág. 19).
+        // F-4 (revisión del bloque 3): la mascota y el saldo, en la MISMA fila y pegados, como la cabecera de Android.
         Section {
+            VStack(spacing: 0) {
             Mascota(pose: "comiendo-pulsos", escala: 0.72).frame(maxWidth: .infinity).padding(.top, 4)
-                .listRowBackground(Color.clear).listRowSeparator(.hidden)
             VStack(spacing: 2) {
                 HStack(spacing: 14) {
                     SimboloPulsos(lado: simbolo).foregroundStyle(.tint)
@@ -194,18 +196,21 @@ private struct PulsosConCuenta: View {
                 }
                 Text(v.saldo == 1 ? L("pulso") : L("pulsos")).font(.headline).foregroundStyle(.secondary)
             }
-            .frame(maxWidth: .infinity)
-            .listRowBackground(Color.clear)
+            .padding(.top, 8)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(etiqueta)
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("saldoPulsos")
+            }
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
         }
         if let codigo = v.error {
             Section {
                 Estado(ok: false, texto: CuentaErrores.mensaje(codigo))
                 Button { Task { await pulsos.cargar() } } label: { Label(L("Probar otra vez"), systemImage: "arrow.clockwise") }
             }
+            .filaDeHoja()
         }
         // Lo que tienes (3-B): el marco Fundador, si canjeaste el código; si no, la fila para canjearlo. El dibujo del
         // marco y lucirlo en el perfil llegan en la 3.1. Sin shu: son filas de texto.
@@ -213,6 +218,7 @@ private struct PulsosConCuenta: View {
             Section {
                 Fila(titulo: L("Marco Fundador"), subtitulo: L("Lo lucirás en tu perfil cuando llegue."), icono: "rosette")
             } header: { Text(L("Lo que tienes")) }
+            .filaDeHoja()
         } else if v.saldo != nil {
             Section {
                 Button(action: abrirCodigo) {
@@ -220,6 +226,7 @@ private struct PulsosConCuenta: View {
                 }
                 .accessibilityIdentifier("filaTengoCodigo")
             }
+            .filaDeHoja()
         }
         // Las encuestas abiertas (3-D): responder una da pulsos, una vez por cuenta.
         SeccionEncuestas(abrir: abrirEncuesta)
@@ -251,6 +258,7 @@ private struct PulsosConCuenta: View {
                 }
             }
         } header: { Text(L("Movimientos")) }
+        .filaDeHoja()
         .task { await pulsos.cargar() }
     }
 
@@ -275,10 +283,13 @@ private struct PulsosSinCuenta: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 10)
             .listRowSeparator(.hidden)
+            .filaDeHoja()
             // Sin cuenta, «Crear cuenta» sustituye a Pulsos: atrás vuelve a Cuenta (dos niveles como mucho).
+            // F-4: a todo el ancho de las filas (antes con 16 pt de más a cada lado), sin tarjeta.
             Button(L("Crear cuenta")) { nav.cambiar(.crear) }
                 .buttonStyle(PillButtonStyle(prominent: true))
-                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 14, trailing: 16))
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 4, trailing: 0))
                 .accessibilityIdentifier("crearCuentaPulsos")
         }
         SeccionEncuestasSinCuenta(crearCuenta: { nav.cambiar(.crear) })
@@ -300,6 +311,7 @@ private struct QueSonLosPulsos: View {
             }
             .padding(.bottom, 8)
         } header: { Text(L("Qué son los pulsos")) }
+        .filaDeHoja()
     }
 
     private func punto(_ icon: String, _ palette: Int, _ title: String, _ text: String) -> some View {
@@ -336,6 +348,7 @@ struct CodigoView: View {
         }
         .navigationTitle(L("Tengo un código")).navigationBarTitleDisplayMode(.inline)
         .themed()
+        .environment(\.defaultMinListHeaderHeight, 0)
         .onAppear { if !listo { texto = textoInicial; hecho = canjeInicial; listo = true } }
     }
 
@@ -349,9 +362,9 @@ struct CodigoView: View {
                 Text(L("Te lo damos por Instagram al mandarnos la palabra del canal de WhatsApp. Vale una vez por cuenta: 500 pulsos y el marco Fundador."))
                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity).padding(.top, 8).listRowBackground(Color.clear)
-        }
-        Section {
+            .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 8)
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            // F-4: el campo en la MISMA sección, justo debajo del texto (antes, en otra y con un hueco de por medio).
             TextField("XXXX-XXXX-XXXX-XXXX-XXXX", text: $texto) // i18n: no
                 .font(.system(.body, design: .monospaced))
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
@@ -360,9 +373,10 @@ struct CodigoView: View {
                 .submitLabel(.go)
                 .onSubmit { if escrito == .bien && !canjeando { canjear() } } // Intro canjea: el teclado tapa el botón
                 .onChange(of: texto) { t in error = nil; if t.count > 40 { texto = String(t.prefix(40)) } }
+                .filaDeHoja()
         } footer: { Text(L("Da igual mayúsculas, espacios o guiones.")) }
         if let aviso = error ?? (escrito == .malEscrito ? CuentaErrores.mensaje("codigo_mal_escrito") : nil) {
-            Section { Estado(ok: false, texto: aviso).accessibilityIdentifier("errorCodigo") }
+            Section { Estado(ok: false, texto: aviso).accessibilityIdentifier("errorCodigo") }.filaDeHoja()
         }
         Section {
             Button(canjeando ? L("Canjeando…") : L("Canjear")) { canjear() }
@@ -410,7 +424,7 @@ private struct CodigoCanjeado: View {
             .accessibilityIdentifier("codigoCanjeado")
         }
         if canje.expansion == PulsosModel.marcoFundador {
-            Section { Fila(titulo: L("Marco Fundador"), subtitulo: L("Lo lucirás en tu perfil cuando llegue."), icono: "rosette") }
+            Section { Fila(titulo: L("Marco Fundador"), subtitulo: L("Lo lucirás en tu perfil cuando llegue."), icono: "rosette") }.filaDeHoja()
         }
         Section {
             Button(L("Hecho"), action: hecho)

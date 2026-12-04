@@ -19,6 +19,7 @@ SCENARIOS=(
   58_cuenta_tu_clave 58_cuenta_tu_clave_oscuro 59_cuenta_entrar 59_cuenta_entrar_oscuro
   61_cuenta_comprobar 61_cuenta_comprobar_oscuro 62_cuenta_borrar 62_cuenta_borrar_oscuro
   63_cuenta_qr 64_cuenta_qr_emojis 65_cuenta_anadir 66_cuenta_anadir_emojis
+  69b_futbol_inicio 69b_futbol_inicio_oscuro 69c_futbol_deslizando
   67_cuenta_conectada 67_cuenta_conectada_oscuro 67b_cuenta_seguridad 67b_cuenta_seguridad_oscuro
   68_cuenta_sincronizado 68_cuenta_sincronizado_oscuro 69_cuenta_bloqueado
   70_cuenta_cerrar_sesion 70_cuenta_cerrar_sesion_oscuro 70b_cuenta_cerrar_sesion_unico 70b_cuenta_cerrar_sesion_unico_oscuro
@@ -34,6 +35,9 @@ SCENARIOS=(
   90f_importar_resumen 90f_importar_resumen_oscuro 90g_importar_error 90g_importar_error_oscuro
   92_perfil_sin_cuenta 92_perfil_sin_cuenta_oscuro 92b_perfil_con_cuenta 92b_perfil_con_cuenta_oscuro 93_tu_musica 93_tu_musica_oscuro
 )
+# Las que NO se pueden sacar con `-screenshotScenario` porque piden abrir un menú o el selector del sistema las sacan los
+# UITests (`Bloque3UITests`, con nombre `paridad-<n>.png`): 74 (menú ⋯ de Inicio), 83b (el + de Biblioteca), 86 (tocar una
+# que no está aquí), 89 (menú de una canción propia) y 91 (menú con «Cambiar portada»: el selector de fotos es del sistema).
 # DEMO=1: las del tráiler v2 con el catálogo del patrocinador (Sources/DemoCatalog.swift; sólo en Debug y Jiyu Dev).
 # En castellano, como ScreenshotTest de Android: la app usa `language` (UserDefaults) o el idioma del sistema, y el
 # simulador de la CI está en inglés (PARIDAD.md, 14-11-2026).

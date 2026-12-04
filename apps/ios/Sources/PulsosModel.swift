@@ -26,7 +26,7 @@ enum PulsosModel {
     }
     static let marcoFundador = "marco-fundador"
     static let rutaCanjes = "/v1/puntos/canjes"
-    private static let reExpansion = "^[a-z0-9][a-z0-9-]{0,39}$"
+    private static let reExpansion = "^[a-z0-9][a-z0-9-]{0,39}\\z"
 
     /// «1250» → «1.250» (de 3 en 3, siempre). Igual que `Pulsos.agrupar` en Android.
     static func agrupar(_ n: Int64, separador: String) -> String {
@@ -49,13 +49,13 @@ enum PulsosModel {
         return i & 3 == 0
     }
 
-    /// 16 bytes de `SecRandomCopyBytes` en base32: uno por gasto, y el mismo si se repite.
+    /// 16 bytes del generador del sistema (`SystemRandomNumberGenerator`, vía `CuentaCripto.aleatorio`) en base32: uno por gasto, y el mismo si se repite.
     static func nuevoIdOperacion() -> String { CuentaCripto.base32(CuentaCripto.aleatorio(16)) }
 
     /// El cuerpo exacto de un gasto: estas tres claves, en este orden y sin espacios (lo que se firma). nil si no vale.
     static func cuerpoGasto(_ idOperacion: String, _ cantidad: Int64, _ concepto: String) -> String? {
         guard esIdOperacion(idOperacion), (1...1_000_000).contains(cantidad),
-              concepto.range(of: "^[a-z0-9][a-z0-9-]{0,39}$", options: .regularExpression) != nil else { return nil }
+              concepto.range(of: "^[a-z0-9][a-z0-9-]{0,39}\\z", options: .regularExpression) != nil else { return nil }
         return "{\"id_operacion\":\"\(idOperacion)\",\"cantidad\":\(cantidad),\"concepto\":\"\(concepto)\"}"
     }
 
@@ -78,7 +78,7 @@ enum PulsosModel {
         var siguiente: String?
         switch o["siguiente"] {
         case nil, is NSNull: siguiente = nil
-        case let s as String where s.range(of: "^(0|[1-9][0-9]{0,14})-[0-9A-HJKMNP-TV-Z]{26}$", options: .regularExpression) != nil: siguiente = s
+        case let s as String where s.range(of: "^(0|[1-9][0-9]{0,14})-[0-9A-HJKMNP-TV-Z]{26}\\z", options: .regularExpression) != nil: siguiente = s
         default: return nil
         }
         var movimientos: [Movimiento] = []
@@ -138,7 +138,7 @@ enum PulsosModel {
 
     /// El cuerpo exacto del canje, o nil si no es una forma canónica.
     static func cuerpoCanje(_ c20: String) -> String? {
-        guard c20.range(of: "^[0-9A-HJKMNP-TV-Z]{20}$", options: .regularExpression) != nil else { return nil }
+        guard c20.range(of: "^[0-9A-HJKMNP-TV-Z]{20}\\z", options: .regularExpression) != nil else { return nil }
         return "{\"codigo\":\"\(c20)\"}"
     }
 
