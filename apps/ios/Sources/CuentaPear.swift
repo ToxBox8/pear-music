@@ -66,7 +66,7 @@ final class CuentaPear: ObservableObject {
         cuentaId = meta.cuenta
         // Capturas: la cuenta de mentira sólo en los escenarios que la necesitan. (No en el cierre de `.demoRoute`:
         // SwiftUI construye el destino aunque no sea la ruta del escenario, y la ponía en todos.)
-        if let r = Demo.current?.route, [.cuentaComprobar, .cuentaBorrar, .cuentaAnadir, .cuentaAnadirEmojis, .cuentaConectada,
+        if let r = Demo.current?.route, [.cuentaComprobar, .cuentaBorrar, .cuentaBorrarAhora, .cuentaBorrarAhoraClave, .cuentaAnadir, .cuentaAnadirEmojis, .cuentaConectada,
                                           .cuentaSincronizado, .cuentaBloqueado, .cuentaSeguridad, .cuentaCerrarSesion,
                                           .cuentaCerrarSesionUnico, .cuentaTerminos, .cuentaPulsos, .cuentaPulsosVacio,
                                           .cuentaCodigo, .cuentaCodigoMal, .cuentaCodigoCanjeado,
@@ -255,6 +255,31 @@ final class CuentaPear: ObservableObject {
             let r = try await json(try await firmada("DELETE", "/v1/id/cuenta", nil, cuentaFirma: true))
             borrarEn = r["borrar_en"] as? Int
         }
+    }
+
+    /// «Borrar ahora» (Worker 0.4.2): al momento y sin la clave. Quien llama ya lo ha confirmado con biometría
+    /// (`biometria`); sin ella se borra con la clave, por `borrar`.
+    func borrarAhora() async throws {
+        _ = try await firmada("DELETE", "/v1/id/cuenta/ahora", nil, cuentaFirma: true)
+        olvidar()
+    }
+
+    /// Sólo biometría, SIN el código del iPhone (`deviceOwnerAuthenticationWithBiometrics`): quien sepa el código no basta.
+    var hayBiometria: Bool {
+        #if targetEnvironment(simulator)
+        if deMentira { return true } // capturas y CuentaUITests: se enseña como en un iPhone con Face ID
+        #endif
+        return LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+    }
+
+    /// false si falla, se cancela o no hay biometría: entonces la pantalla pide la clave de recuperación.
+    func biometria(_ motivo: String) async -> Bool {
+        #if targetEnvironment(simulator)
+        if deMentira { return false } // CuentaUITests: como si se cancelara
+        #endif
+        let ctx = LAContext()
+        ctx.localizedFallbackTitle = "" // sin «Introducir código»
+        return (try? await ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: motivo)) == true
     }
 
     func cancelarBorrado() async throws {

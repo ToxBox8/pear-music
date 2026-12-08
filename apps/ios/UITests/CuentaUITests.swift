@@ -321,6 +321,21 @@ final class CuentaUITests: XCTestCase {
         shot("codigo-canjeado")
     }
 
+    /// «Borrar ahora» (DECISIONS 119): la pantalla principal no pide la clave; al mantener pulsado se pide Face ID y, si
+    /// se cancela (así responde la cuenta de mentira), aparece el campo de la clave.
+    func testBorrarAhoraPideLaClaveSiSeCancelaFaceID() {
+        launch("62_cuenta_borrar", ready: "Borrar dentro de 14 días")
+        XCTAssertFalse(id("campoClave").exists, "La pantalla principal no pide la clave")
+        id("borrarAhora").tap()
+        let boton = id("mantenerBorrar")
+        XCTAssertTrue(boton.waitForExistence(timeout: 5), "«Borrar ahora» abre su pantalla")
+        XCTAssertTrue(any("Te pediremos Face ID").exists, "Dice lo que va a pedir")
+        XCTAssertFalse(id("campoClave").exists, "Con Face ID no se pide la clave de entrada")
+        bajarHasta(boton)
+        boton.press(forDuration: 2.2)
+        XCTAssertTrue(id("campoClave").waitForExistence(timeout: 5), "Cancelado Face ID, se pide la clave")
+    }
+
     /// Pulsos (3-A): sin cuenta, explica qué son y «Crear cuenta» la sustituye (atrás vuelve a Cuenta, no a Pulsos).
     func testPulsosSinCuentaOfreceCrearla() {
         launch("56_cuenta_sin_crear", ready: "Tu música en todos tus dispositivos")

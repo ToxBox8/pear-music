@@ -59,7 +59,7 @@ enum UserData {
 
     /// Prepara un .zip en una carpeta temporal con la biblioteca, estadísticas, letras, portadas, borradores
     /// de soporte y los ajustes. Devuelve su URL para compartirlo o guardarlo en Archivos.
-    static func export() throws -> URL {
+    static func export(extra: [String: Data] = [:]) throws -> URL {
         let fm = FileManager.default
         let stamp = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
         let folder = fm.temporaryDirectory.appendingPathComponent("pear-music-datos-\(stamp)")
@@ -73,6 +73,7 @@ enum UserData {
             let data = try PropertyListSerialization.data(fromPropertyList: prefs.filter { $0.value is NSSecureCoding }, format: .xml, options: 0)
             try data.write(to: folder.appendingPathComponent("ajustes.plist"))
         }
+        for (nombre, datos) in extra { try datos.write(to: folder.appendingPathComponent(nombre)) }
         try readme.write(to: folder.appendingPathComponent("LEEME.txt"), atomically: true, encoding: .utf8)
         // El sistema comprime una carpeta a .zip al pedirla «para subir»; así no hace falta otra librería.
         var zip: URL?
@@ -124,7 +125,10 @@ enum UserData {
     app/support/          Borradores de «Informar de un error» (con tu correo, si lo escribiste).
     ajustes.plist         Ajustes de la app (tema, reproductor, avisos leídos, nombre en el Jam…).
 
-    Jiyu Pulse no tiene cuentas ni guarda estos datos en ningún servidor.
+    pulsos.json           Sólo con cuenta, al descargar desde «Borrar ahora»: tu saldo y tu historial de pulsos,
+                          pedidos al servidor.
+
+    Sin cuenta, estos datos no salen del iPhone.
     """
 }
 

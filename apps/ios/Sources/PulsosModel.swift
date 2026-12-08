@@ -113,6 +113,30 @@ enum PulsosModel {
     }
     static func leer(_ texto: String) -> Pagina? { leer(Data(texto.utf8)) }
 
+    struct HistorialIncompleto: Error {}
+
+    /// Todo el historial para «Descargar tus datos»: `GET /v1/puntos` y todas las páginas anteriores, con los
+    /// movimientos tal como los manda el servidor. Si una página no cuadra se lanza un error: nunca un historial a
+    /// medias. Igual que `Pulsos.historialEntero` en Android.
+    static func historialEntero(_ pedir: (String?) async throws -> Data) async throws -> Data {
+        var movimientos: [[String: Any]] = []
+        var vistos = Set<String>(), cursores = Set<String>()
+        var primera: [String: Any]?
+        var cursor: String?
+        repeat {
+            let datos = try await pedir(cursor)
+            guard let pagina = leer(datos), let o = (try JSONSerialization.jsonObject(with: datos)) as? [String: Any],
+                  let lista = o["movimientos"] as? [[String: Any]] else { throw HistorialIncompleto() }
+            if primera == nil { primera = o }
+            movimientos += lista.filter { m in (m["id"] as? String).map { vistos.insert($0).inserted } ?? false }
+            cursor = pagina.siguiente
+            if let c = cursor, !cursores.insert(c).inserted { throw HistorialIncompleto() }
+        } while cursor != nil
+        var todo: [String: Any] = ["saldo": primera?["saldo"] ?? 0, "movimientos": movimientos]
+        if let permisos = primera?["permisos"] { todo["permisos"] = permisos }
+        return try JSONSerialization.data(withJSONObject: todo, options: [.prettyPrinted, .sortedKeys])
+    }
+
     // MARK: Código de fundador (puntos.md §6.2 y §6.3)
 
     /// Los 2 de control: SHA-256("pear-codigo/v1|" + los 18), ALFABETO[h[0] & 31] y ALFABETO[h[1] & 31].

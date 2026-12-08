@@ -158,6 +158,8 @@ struct HoldToConfirmButton: View {
     let title: String
     var systemImage = "trash"
     var duration = 1.6
+    /// Lo que dice al llenarse; el propio título si después aún falta confirmar algo.
+    var doneTitle: String? = nil
     let action: () -> Void
 
     @State private var progress: CGFloat = 0
@@ -197,7 +199,7 @@ struct HoldToConfirmButton: View {
     }
 
     private var content: some View {
-        Label(confirmed ? L("Hecho") : title, systemImage: confirmed ? "checkmark" : systemImage)
+        Label(confirmed ? doneTitle ?? L("Hecho") : title, systemImage: confirmed && doneTitle == nil ? "checkmark" : systemImage)
             .font(.subheadline.weight(.semibold))
     }
 

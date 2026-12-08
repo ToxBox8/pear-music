@@ -368,7 +368,7 @@ struct CodigoView: View {
         Section {
             VStack(spacing: 8) {
                 SimboloPulsos(lado: 52).foregroundStyle(.tint).padding(.bottom, 4).accessibilityHidden(true)
-                Text(L("Tu código de fundador")).font(.title2).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                Text(L("Tu código de fundador")).font(.title2.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
                 Text(L("Te lo damos por Instagram al mandarnos la palabra del canal de WhatsApp. Vale una vez por cuenta: 500 pulsos y el marco Fundador."))
                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }

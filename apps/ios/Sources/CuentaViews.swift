@@ -418,7 +418,7 @@ private extension String { var nilSiVacio: String? { isEmpty ? nil : self } }
 /// `version 3/ESTADO.md` y DECISIONS 101. El título de cada una es la fila que la abre. Igual que `PantallaCuenta` en
 /// Android.
 enum PantallaCuenta: Hashable {
-    case crear, clave, entrar, qrNuevo, anadirMovil, sincronizado, comprobar, cerrarSesion, borrar, terminos, pulsos
+    case crear, clave, entrar, qrNuevo, anadirMovil, sincronizado, comprobar, cerrarSesion, borrar, borrarAhora, terminos, pulsos
     /// Cuenta › Pulsos › «Tengo un código» (3-B): el segundo nivel. «Hecho» vuelve a Pulsos.
     case codigo
 }
@@ -547,6 +547,7 @@ struct CuentaPantalla: View {
             case .comprobar: ComprobarClaveView()
             case .cerrarSesion: CerrarSesionView()
             case .borrar: BorrarCuentaView()
+            case .borrarAhora: BorrarAhoraView()
             case .terminos: TerminosNuevosView()
             case .pulsos: PulsosView()
             case .codigo: if CuentaPear.shared.tieneCuenta { CodigoView() } else { PulsosView() }
@@ -560,7 +561,7 @@ struct CuentaPantalla: View {
 extension PantallaCuenta {
     /// Se ve o se escribe la clave de recuperación (revisión del bloque 2, B2-7). Igual que `PantallaCuenta.conClave`
     /// en Android.
-    var conClave: Bool { [.clave, .entrar, .comprobar, .borrar].contains(self) }
+    var conClave: Bool { [.clave, .entrar, .comprobar, .borrarAhora].contains(self) }
 }
 
 /// Revisión del bloque 2, B2-7 (lo decidió Toxbox el 26-11): mientras se ve «Tu clave» o se escribe la clave, en cuanto
@@ -1232,38 +1233,142 @@ struct CerrarSesionView: View {
 
 // MARK: Borrar cuenta (§7.3 punto 6)
 
+/// «Borrar cuenta»: dentro de 14 días (por defecto, se puede cancelar) o «Borrar ahora», en su propia pantalla.
 struct BorrarCuentaView: View {
     @Environment(\.navCuenta) private var nav
     @ObservedObject private var cuenta = CuentaPear.shared
     @Environment(\.dismiss) private var dismiss
-    @State private var clave = ""
     @State private var error: String?
 
     var body: some View {
         Form {
             Cabecera(pose: "de-espaldas", titulo: L("Borrar tu cuenta"),
                      texto: L("Se borran tu cuenta y todo lo que hay en la nube. Lo que tienes en tus dispositivos se queda."))
-            Section {
-                CampoClave(texto: $clave, titulo: L("Tu clave de recuperación (opcional)"))
-            } footer: {
-                Text(L("Con tu clave se borra al momento. Sin ella, se borra dentro de 14 días y lo verás en todos tus dispositivos, por si no has sido tú."))
-            }
             if let error { Section { Estado(ok: false, texto: error) } }
             Section {
                 Button {
-                    AppAlert.confirm(L("¿Borrar tu cuenta?"), message: L("No se puede deshacer."), confirm: L("Borrar la cuenta")) { borrar() }
-                } label: { Fila(titulo: clave.isEmpty ? L("Borrar dentro de 14 días") : L("Borrar ahora"), icono: "trash", rojo: true) }
+                    AppAlert.confirm(L("¿Borrar tu cuenta?"), message: L("Tienes 14 días para cancelarlo."), confirm: L("Borrar la cuenta")) { borrar() }
+                } label: { Fila(titulo: L("Borrar dentro de 14 días"), icono: "trash", rojo: true) }
                 .accessibilityIdentifier("botonBorrar")
+            } footer: {
+                Text(L("Lo verás en todos tus dispositivos y puedes cancelarlo antes de que pasen, por si no has sido tú."))
+            }
+            Section {
+                Button { nav.ir(.borrarAhora) } label: {
+                    Fila(titulo: L("Borrar ahora"), subtitulo: L("Sin esperar los 14 días"), icono: "bolt.fill", rojo: true, flecha: true)
+                }
+                .accessibilityIdentifier("borrarAhora")
             }
         }
         .navigationTitle(L("Borrar cuenta")).navigationBarTitleDisplayMode(.inline)
     }
 
     private func borrar() {
-        let c = clave
         Task {
-            do { try await cuenta.borrar(clave: c.isEmpty ? nil : c); nav.acabar(dismiss) }
+            do { try await cuenta.borrar(clave: nil); nav.acabar(dismiss) }
             catch is CancellationError {} catch { self.error = CuentaPear.mensajeDe(error) }
+        }
+    }
+}
+
+/// «Borrar ahora» (DECISIONS 119, lo decidió Toxbox): se confirma manteniendo pulsado y después SÓLO con biometría, sin
+/// el código del iPhone. Si no hay biometría, o falla o se cancela, hace falta la clave de recuperación. Antes se ofrece
+/// «Descargar tus datos», en el color del texto: el rojo es sólo para borrar. Igual que `BorrarAhora` en Android.
+struct BorrarAhoraView: View {
+    @Environment(\.navCuenta) private var nav
+    @Environment(\.dismiss) private var dismiss
+    @State private var pedirClave: Bool
+    @State private var clave = ""
+    @State private var error: String?
+    @State private var borrando = false
+    @State private var preparando = false
+    @State private var exportado: ExportedFile?
+
+    /// `conClave`: sólo capturas (62c), como en un iPhone sin Face ID.
+    init(conClave: Bool = false) { _pedirClave = State(initialValue: conClave || !CuentaPear.shared.hayBiometria) }
+
+    var body: some View {
+        Form {
+            Section {
+                VStack(spacing: 6) {
+                    Text(L("Borrar ahora")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    Text(L("Tu cuenta se borra en este momento. No se puede deshacer.")).font(.subheadline).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+            Section {
+                HStack(alignment: .top, spacing: 14) {
+                    Image(systemName: "exclamationmark.triangle.fill").font(.title2).foregroundStyle(.red).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L("Se pierde todo")).font(.title3.bold())
+                        Text(L("Tu cuenta y lo que hay en la nube, también tus pulsos y el marco Fundador."))
+                        Text(L("Tu código de fundador no se puede volver a usar."))
+                        Text(L("Lo que tienes en tus dispositivos se queda.")).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 8)
+                .accessibilityElement(children: .combine)
+                .filaDeHoja()
+            }
+            Section {
+                Button { descargar() } label: {
+                    Fila(titulo: L("Descargar tus datos"),
+                         subtitulo: preparando ? L("Preparando tus datos…") : L("Antes de borrar: biblioteca, estadísticas, letras, ajustes y pulsos"),
+                         icono: "arrow.down.to.line")
+                }
+                .disabled(preparando)
+                .accessibilityIdentifier("descargarDatos")
+                .filaDeHoja()
+            }
+            if let error { Section { Estado(ok: false, texto: error).accessibilityIdentifier("errorBorrar") } }
+            if pedirClave { Section { CampoClave(texto: $clave).filaDeHoja() } }
+            Section {
+                VStack(spacing: 10) {
+                    HoldToConfirmButton(title: L("Mantén para borrar mi cuenta ahora"), doneTitle: L("Mantén para borrar mi cuenta ahora")) { borrar() }
+                        .accessibilityIdentifier("mantenerBorrar")
+                    Text(pedirClave ? L("Escribe tu clave de recuperación para borrar la cuenta.") : L("Te pediremos Face ID (o tu clave de recuperación)"))
+                        .font(.footnote).foregroundStyle(Color(uiColor: .label)).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .filaDeHoja()
+            }
+        }
+        .pegadaALaBarra()
+        .navigationTitle(L("Borrar cuenta")).navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $exportado) { archivo in ActivityView(items: [archivo.url]) }
+    }
+
+    private func borrar() {
+        guard !borrando else { return }
+        if pedirClave && clave.isEmpty { error = L("Escribe tu clave de recuperación para borrar la cuenta."); return }
+        borrando = true; error = nil
+        Task {
+            defer { borrando = false }
+            do {
+                if pedirClave { try await CuentaPear.shared.borrar(clave: clave) }
+                else if await CuentaPear.shared.biometria(L("Borrar tu cuenta")) { try await CuentaPear.shared.borrarAhora() }
+                else { pedirClave = true; return }
+                nav.acabar(dismiss)
+            } catch is CancellationError {} catch { self.error = CuentaPear.mensajeDe(error) }
+        }
+    }
+
+    /// La exportación de «Tus datos» más el historial de pulsos del servidor. Primero se pide el historial: si falla, no
+    /// se crea nada.
+    private func descargar() {
+        preparando = true; error = nil
+        Task {
+            defer { preparando = false }
+            do {
+                let historial = try await PulsosModel.historialEntero { try await CuentaPear.shared.pedirPulsos($0) }
+                let url = try await Task.detached(priority: .userInitiated) { try UserData.export(extra: ["pulsos.json": historial]) }.value
+                exportado = ExportedFile(url: url)
+            } catch { self.error = CuentaPear.mensajeDe(error) }
         }
     }
 }

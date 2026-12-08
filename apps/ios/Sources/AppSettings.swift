@@ -237,6 +237,8 @@ struct SettingsView: View {
             }
             .demoRoute(.cuentaComprobar) { CuentaPantalla(.comprobar) }
             .demoRoute(.cuentaBorrar) { CuentaPantalla(.borrar) }
+            .demoRoute(.cuentaBorrarAhora) { CuentaPantalla(.borrarAhora) }
+            .demoRoute(.cuentaBorrarAhoraClave) { BorrarAhoraView(conClave: true).enLaCuenta() }
             .demoRoute(.cuentaSinCrearAbierto) { CuentaView() }
             .demoRoute(.cuentaSeguridad) {
                 CuentaView().onAppear { SyncBiblioteca.shared.vistaDePrueba(VistaSync(ultimaOk: Date().timeIntervalSince1970 * 1000 - 120_000)) }

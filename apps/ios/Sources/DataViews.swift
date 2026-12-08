@@ -155,7 +155,7 @@ private struct AdminTests: View {
 }
 
 /// Hoja de compartir del sistema (guardar en Archivos, AirDrop…).
-private struct ActivityView: UIViewControllerRepresentable {
+struct ActivityView: UIViewControllerRepresentable {
     let items: [Any]
     func makeUIViewController(context: Context) -> UIActivityViewController {
         UIActivityViewController(activityItems: items, applicationActivities: nil)
@@ -164,7 +164,7 @@ private struct ActivityView: UIViewControllerRepresentable {
 }
 
 /// El .zip exportado, para `.sheet(item:)`.
-private struct ExportedFile: Identifiable {
+struct ExportedFile: Identifiable {
     let url: URL
     var id: String { url.absoluteString }
 }

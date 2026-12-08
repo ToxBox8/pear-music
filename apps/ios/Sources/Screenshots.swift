@@ -9,7 +9,7 @@ import UIKit
 enum Demo {
     enum Tab: String { case home, reels, library, settings }
     enum Route { case favorites, themePicker, artist, downloads, playlists, folder, artists, manage, badges,
-                 cuenta, cuentaCrear, cuentaClave, cuentaEntrar, cuentaComprobar, cuentaBorrar,
+                 cuenta, cuentaCrear, cuentaClave, cuentaEntrar, cuentaComprobar, cuentaBorrar, cuentaBorrarAhora, cuentaBorrarAhoraClave,
                  cuentaSinCrearAbierto, cuentaSeguridad, cuentaCerrarSesion, cuentaCerrarSesionUnico, cuentaTerminos,
                  cuentaQr, cuentaQrEmojis, cuentaAnadir, cuentaAnadirEmojis, cuentaConectada, cuentaSincronizado, cuentaBloqueado,
                  cuentaPulsos, cuentaPulsosVacio, cuentaPulsosSinCuenta,
@@ -158,6 +158,10 @@ enum Demo {
         "61_cuenta_comprobar_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaComprobar),
         "62_cuenta_borrar": Scenario(tab: .settings, route: .cuentaBorrar),
         "62_cuenta_borrar_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaBorrar),
+        "62b_cuenta_borrar_ahora": Scenario(tab: .settings, route: .cuentaBorrarAhora),
+        "62b_cuenta_borrar_ahora_oscuro": Scenario(appearance: "dark", tab: .settings, route: .cuentaBorrarAhora),
+        "62b_cuenta_borrar_ahora_neon": Scenario(theme: .neon, appearance: "dark", tab: .settings, route: .cuentaBorrarAhora),
+        "62c_cuenta_borrar_ahora_clave": Scenario(tab: .settings, route: .cuentaBorrarAhoraClave),
         // Móvil nuevo por QR (2-E): el QR del nuevo, sus emojis, «¿Añadir…?» del viejo y sus emojis.
         "63_cuenta_qr": Scenario(tab: .settings, route: .cuentaQr),
         "64_cuenta_qr_emojis": Scenario(tab: .settings, route: .cuentaQrEmojis),
