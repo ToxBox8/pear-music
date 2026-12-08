@@ -102,8 +102,9 @@ struct SeccionEncuestas: View {
                         Button { abrir(e) } label: {
                             Fila(titulo: e.titulo,
                                  subtitulo: e.hecha ? L("Hecha. ¡Gracias!") : L("+{0} pulsos · hasta el {1}", e.pulsos, fechaEncuesta(e.hasta - 1)),
-                                 icono: "checklist", flecha: !e.hecha)
+                                 icono: "checklist", paleta: 5, apagada: e.hecha, flecha: !e.hecha)
                         }
+                        .filaBaja(6)
                         .disabled(e.hecha)
                         .accessibilityIdentifier("encuesta-\(e.id)")
                     }
@@ -132,16 +133,9 @@ struct SeccionEncuestasSinCuenta: View {
     var body: some View {
         Section {
             Button(action: crearCuenta) {
-                HStack(spacing: 12) {
-                    Image(systemName: "checklist").font(.body).frame(width: 28).accessibilityHidden(true)
-                    Text(L("Crea tu cuenta para responderlas"))
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color(uiColor: .tertiaryLabel)).accessibilityHidden(true)
-                }
-                .foregroundStyle(.tint)
-                .frame(minHeight: 44)
+                Fila(titulo: L("Crea tu cuenta para responderlas"), icono: "checklist", paleta: 5, flecha: true)
             }
+            .filaBaja(6)
             .accessibilityIdentifier("encuestasSinCuenta")
         } header: { Text(L("Encuestas")) } footer: {
             Text(L("Con una cuenta, respondes encuestas cortas y ganas pulsos. Las respuestas no van unidas a tu cuenta."))
@@ -168,7 +162,7 @@ struct EncuestaView: View {
         Form { contenido }
             .navigationTitle(L("Encuesta")).navigationBarTitleDisplayMode(.inline)
             .themed()
-            .environment(\.defaultMinListHeaderHeight, 0)
+            .pegadaALaBarra()
             .onAppear { if !listo { listo = true; respuestas = respuestasIniciales; hecho = hechoInicial } }
     }
 
@@ -178,11 +172,16 @@ struct EncuestaView: View {
             GraciasEncuesta(hecho: h) { dismiss() }
         } else if let e, !e.hecha {
             Section {
-                Cabecera(pose: "pensando", titulo: e.titulo, texto: e.descripcion ?? L("Responde y gana {0} pulsos.", e.pulsos))
-                    .listRowSeparator(.hidden)
-                    .accessibilityIdentifier("encuesta")
-                Text(lineaAnonima).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                // F-4: la cabecera y la línea anónima en la misma fila, sin un hueco de fila de por medio.
+                VStack(spacing: 4) {
+                    Cabecera(pose: "pensando", titulo: e.titulo, texto: e.descripcion ?? L("Responde y gana {0} pulsos.", e.pulsos))
+                        .accessibilityIdentifier("encuesta")
+                    Text(lineaAnonima).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity)
+                .filaBaja(0)
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
             ForEach(e.preguntas, id: \.id) { p in
                 PreguntaEncuesta(pregunta: p, valor: respuestas[p.id]) { nuevo in
@@ -302,9 +301,10 @@ private struct PreguntaEncuesta: View {
                 Spacer(minLength: 8)
                 if elegida { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: 50)
             .contentShape(Rectangle())
         }
+        .filaBaja(1) // F-4: 52 pt, como las filas de la encuesta de Android
         .disabled(!activa)
         .accessibilityAddTraits(elegida ? .isSelected : [])
     }

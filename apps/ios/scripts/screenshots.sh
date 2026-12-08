@@ -37,7 +37,7 @@ SCENARIOS=(
 )
 # Las que NO se pueden sacar con `-screenshotScenario` porque piden abrir un menú o el selector del sistema las sacan los
 # UITests (`Bloque3UITests`, con nombre `paridad-<n>.png`): 74 (menú ⋯ de Inicio), 83b (el + de Biblioteca), 86 (tocar una
-# que no está aquí), 89 (menú de una canción propia) y 91 (menú con «Cambiar portada»: el selector de fotos es del sistema).
+# que no está aquí), 89 (menú de una canción propia) y 91 (aviso de «Cambiar portada»: el selector de fotos es del sistema).
 # DEMO=1: las del tráiler v2 con el catálogo del patrocinador (Sources/DemoCatalog.swift; sólo en Debug y Jiyu Dev).
 # En castellano, como ScreenshotTest de Android: la app usa `language` (UserDefaults) o el idioma del sistema, y el
 # simulador de la CI está en inglés (PARIDAD.md, 14-11-2026).

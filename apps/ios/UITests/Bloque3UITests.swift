@@ -137,22 +137,35 @@ final class Bloque3UITests: XCTestCase {
         }
     }
 
-    /// 89 y 91 (F-13): el menú de una canción propia y el de una cualquiera con «Cambiar portada». Son menús: no hay
-    /// escenario para ellos. En iOS «Cambiar portada» sólo está en el menú (diferencia aceptada).
+    /// 89 y 91 (F-13): el menú de una canción propia y «Cambiar portada» de una cualquiera. Son menús: no hay escenario
+    /// para ellos. En iOS «Cambiar portada» sólo está en el menú (diferencia aceptada). Si el menú no sale, el test falla.
     func testElMenuDeUnaCancionPropiaYElCambiarPortada() {
         launch("84_musica_propia", ready: "Maqueta del garaje")
-        let fila = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Maqueta del garaje")).firstMatch
-        XCTAssertTrue(fila.waitForExistence(timeout: 10), "La fila de la canción propia")
-        fila.press(forDuration: 1.2)
-        // Sin aserción dura sobre cómo expone iOS el menú contextual (no se ha visto nunca en el simulador): si sale, se
-        // comprueba y se capturan 89 y 91; si no, queda dicho en el registro y el test no falla por una captura.
-        if app.buttons["Cambiar portada"].waitForExistence(timeout: 8) {
-            XCTAssertFalse(app.buttons["Añadir al Jam"].exists, "Una propia no va al Jam")
-            captura("89_menu_cancion_propia")
-            captura("91_cambiar_portada")
-        } else {
-            print("NOTA 89/91: el menú contextual no apareció con press(forDuration:); sin captura")
+        abrirMenu("Maqueta del garaje", "89_menu_cancion_propia")
+        XCTAssertTrue(app.buttons["Quitar de la biblioteca"].exists, "El menú de una propia")
+        XCTAssertFalse(app.buttons["Añadir al Jam"].exists, "Una propia no va al Jam")
+        app.terminate()
+
+        launch("06_playlist", ready: "Blinding Lights")
+        abrirMenu("Blinding Lights", "91_menu_cancion")
+        app.buttons["Cambiar portada"].tap()
+        XCTAssertTrue(any("Portada de «Blinding Lights»").waitForExistence(timeout: 5), "«Cambiar portada» pregunta")
+        captura("91_cambiar_portada")
+    }
+
+    /// Mantiene pulsada la fila de una canción, captura lo que haya y exige que sea su menú. Si no lo es, deja el árbol de
+    /// la pantalla junto a la captura para saber qué pasó.
+    private func abrirMenu(_ titulo: String, _ nombre: String) {
+        let fila = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", titulo)).firstMatch
+        XCTAssertTrue(fila.waitForExistence(timeout: 10), "La fila de «\(titulo)»")
+        sleep(1) // la pantalla se abre sola 300 ms después de arrancar: que esté quieta antes de pulsar
+        fila.press(forDuration: 1.3)
+        let sale = app.buttons["Cambiar portada"].waitForExistence(timeout: 8)
+        captura(nombre)
+        if !sale {
+            try? app.debugDescription.write(to: Self.out.appendingPathComponent("paridad-\(nombre)-arbol.txt"), atomically: true, encoding: .utf8)
         }
+        XCTAssertTrue(sale, "Mantener pulsada «\(titulo)» no abre su menú")
     }
 
     /// F-10 de la revisión: una carátula de 8000×8000 se reduce a 700 px con ImageIO (sin decodificarla entera) y la app

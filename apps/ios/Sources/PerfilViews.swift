@@ -144,7 +144,7 @@ struct PerfilView: View {
         .navigationTitle(L("Tu perfil"))
         .navigationBarTitleDisplayMode(.inline)
         .themed()
-        .environment(\.defaultMinListHeaderHeight, 0) // F-4: sin el hueco de arriba (como Android)
+        .pegadaALaBarra()
         .navigationDestination(isPresented: Binding(get: { abierta != nil }, set: { if !$0 { abierta = nil } })) {
             switch abierta {
             case .pulsos: CuentaSuelta(inicio: .pulsos)
@@ -194,7 +194,7 @@ private struct PerfilConCuenta: View {
         .filaDeHoja()
         Section {
             Button { abrir(.cuenta) } label: {
-                Fila(titulo: L("Cuenta"), subtitulo: L("Dispositivos, sincronización y seguridad"), icono: "person.crop.circle", flecha: true)
+                Fila(titulo: L("Cuenta"), subtitulo: L("Dispositivos, sincronización y seguridad"), icono: "person.crop.circle.fill", flecha: true)
             }
             .accessibilityIdentifier("perfilCuenta")
             // 3.1: «Tu marco» (elegir marco), aquí. Y debajo de esta sección, «Amigos».
@@ -245,7 +245,7 @@ private struct FilaEstadisticas: View {
         Section {
             Button(action: abrir) {
                 Fila(titulo: L("Estadísticas"), subtitulo: mes == 1 ? L("1 escucha este mes") : L("{0} escuchas este mes", mes),
-                     icono: "chart.bar", flecha: true)
+                     icono: "chart.bar.fill", flecha: true)
             }
             .accessibilityIdentifier("estadisticasPerfil")
         }

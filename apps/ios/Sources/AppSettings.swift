@@ -244,42 +244,6 @@ struct SettingsView: View {
             .demoRoute(.cuentaCerrarSesion) { CuentaPantalla(.cerrarSesion) }
             .demoRoute(.cuentaCerrarSesionUnico) { CuentaPantalla(.cerrarSesion) }
             .demoRoute(.cuentaTerminos) { CuentaPantalla(.terminos) }
-            // Pulsos (3-A), como ScreenshotTest.pulsos* de Android: la vista fija antes de abrir (no se pide a la red).
-            // Con las encuestas (3-D): una abierta y otra hecha; ninguna en 72b.
-            .demoRoute(.cuentaPulsos) {
-                CuentaPantalla(.pulsos).onAppear {
-                    PulsosEstado.shared.vistaDePrueba(PulsosEstado.ejemplo)
-                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
-                }
-            }
-            .demoRoute(.cuentaPulsosVacio) {
-                CuentaPantalla(.pulsos).onAppear {
-                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 0))
-                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: []))
-                }
-            }
-            .demoRoute(.cuentaEncuesta) {
-                EncuestaView(id: "prueba-diciembre", respuestasIniciales: EncuestasEstado.aMedias).enLaCuenta().onAppear { // i18n: no
-                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
-                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
-                }
-            }
-            .demoRoute(.cuentaEncuestaVacia) {
-                EncuestaView(id: "prueba-diciembre").enLaCuenta().onAppear { // i18n: no
-                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
-                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
-                }
-            }
-            .demoRoute(.cuentaEncuestaGracias) {
-                EncuestaView(id: "prueba-diciembre", hechoInicial: EncuestasEstado.hechoEjemplo).enLaCuenta().onAppear { // i18n: no
-                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
-                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
-                }
-            }
-            .demoRoute(.cuentaPulsosSinCuenta) { CuentaPantalla(.pulsos) }
-            .demoRoute(.cuentaCodigo) { CuentaPantalla(.codigo).onAppear { PulsosEstado.shared.vistaDePrueba(.init(saldo: 0)) } }
-            .demoRoute(.cuentaCodigoMal) { CodigoView(textoInicial: "q8e0-pfnc-m4ns-d974-v4r7") } // i18n: no
-            .demoRoute(.cuentaCodigoCanjeado) { CodigoView(canjeInicial: PulsosEstado.canjeEjemplo) }
             .demoRoute(.cuentaQr) { QrNuevoView(prueba: .qr) }
             .demoRoute(.cuentaQrEmojis) { QrNuevoView(prueba: .emojis) }
             .demoRoute(.cuentaAnadir) { AnadirMovilView(prueba: .confirmar) }

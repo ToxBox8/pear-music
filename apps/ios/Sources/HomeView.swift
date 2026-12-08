@@ -140,6 +140,7 @@ struct HomeView: View {
             .navigationDestination(isPresented: $showPerfil) { PerfilView() }
             .demoRoute(.perfil) { PerfilView() }
             .demoRoute(.avisosVacio) { AvisosView() }
+            .modifier(CapturasDePulsos())
             // «Buscar en YouTube» de una canción propia que no está aquí (3-E), si Buscar está en Inicio.
             .onReceive(Navegar.shared.$buscar.compactMap { $0 }) { q in
                 guard searchInHome else { return }
@@ -520,5 +521,50 @@ struct HomeScroll: ViewModifier {
         #else
         content
         #endif
+    }
+}
+
+/// Capturas 72, 81 y 82. Van aparte para no alargar más la cadena de modificadores de Inicio.
+private struct CapturasDePulsos: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            // Se abren desde aquí, como de verdad (⋯ › Pulsos y «Tu perfil»): Ajustes es una hoja y en las capturas
+            // salían dentro de ella (revisión del bloque 3, F-4).
+            // Pulsos (3-A), como ScreenshotTest.pulsos* de Android: la vista fija antes de abrir (no se pide a la red).
+            // Con las encuestas (3-D): una abierta y otra hecha; ninguna en 72b.
+            .demoRoute(.cuentaPulsos) {
+                CuentaPantalla(.pulsos).onAppear {
+                    PulsosEstado.shared.vistaDePrueba(PulsosEstado.ejemplo)
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
+            .demoRoute(.cuentaPulsosVacio) {
+                CuentaPantalla(.pulsos).onAppear {
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 0))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: []))
+                }
+            }
+            .demoRoute(.cuentaEncuesta) {
+                EncuestaView(id: "prueba-diciembre", respuestasIniciales: EncuestasEstado.aMedias).enLaCuenta().onAppear { // i18n: no
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
+            .demoRoute(.cuentaEncuestaVacia) {
+                EncuestaView(id: "prueba-diciembre").enLaCuenta().onAppear { // i18n: no
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
+            .demoRoute(.cuentaEncuestaGracias) {
+                EncuestaView(id: "prueba-diciembre", hechoInicial: EncuestasEstado.hechoEjemplo).enLaCuenta().onAppear { // i18n: no
+                    PulsosEstado.shared.vistaDePrueba(.init(saldo: 1250))
+                    EncuestasEstado.shared.vistaDePrueba(.init(encuestas: EncuestasEstado.ejemplo))
+                }
+            }
+            .demoRoute(.cuentaPulsosSinCuenta) { CuentaPantalla(.pulsos) }
+            .demoRoute(.cuentaCodigo) { CuentaPantalla(.codigo).onAppear { PulsosEstado.shared.vistaDePrueba(.init(saldo: 0)) } }
+            .demoRoute(.cuentaCodigoMal) { CodigoView(textoInicial: "q8e0-pfnc-m4ns-d974-v4r7") } // i18n: no
+            .demoRoute(.cuentaCodigoCanjeado) { CodigoView(canjeInicial: PulsosEstado.canjeEjemplo) }
     }
 }

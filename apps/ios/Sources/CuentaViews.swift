@@ -593,6 +593,11 @@ struct Fila: View {
     let titulo: String
     var subtitulo: String? = nil
     var icono: String? = nil
+    /// El icono en una baldosa de color (`iconPalette` en Android).
+    var paleta: Int? = nil
+    /// Lo que ya no se puede tocar (una encuesta hecha): el título apagado. Los colores van explícitos, así que
+    /// `.disabled` solo no lo apagaría.
+    var apagada = false
     /// El símbolo de los pulsos en vez de un SF Symbol (los dos arcos del logo: no hay símbolo del sistema igual).
     var pulsos = false
     var valor: String? = nil
@@ -601,14 +606,16 @@ struct Fila: View {
     var mas = false
     var body: some View {
         HStack(spacing: 12) {
-            if let icono {
+            if let icono, let paleta {
+                GradientIcon(systemName: icono, palette: paleta, size: 30).accessibilityHidden(true)
+            } else if let icono {
                 Image(systemName: icono).font(.body).frame(width: 28)
                     .foregroundStyle(rojo ? Color.red : Color(uiColor: .label)).accessibilityHidden(true)
             } else if pulsos {
                 SimboloPulsos(lado: 20).foregroundStyle(Color(uiColor: .label)).frame(width: 28).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(titulo).foregroundStyle(rojo ? Color.red : Color(uiColor: .label))
+                Text(titulo).foregroundStyle(rojo ? Color.red : Color(uiColor: apagada ? .tertiaryLabel : .label))
                 if let subtitulo { Text(subtitulo).font(.footnote).foregroundStyle(Color(uiColor: .secondaryLabel)) }
             }
             Spacer(minLength: 0)

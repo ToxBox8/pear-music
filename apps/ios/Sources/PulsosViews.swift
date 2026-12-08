@@ -31,6 +31,17 @@ struct SimboloPulsos: View {
     }
 }
 
+extension View {
+    /// F-4: el contenido empieza justo bajo la barra de título y las secciones van juntas, como en Android (el `Form` de
+    /// iOS deja unos 35 pt arriba y más aire entre bloques). En iOS 16 sólo se puede quitar lo de las cabeceras.
+    @ViewBuilder func pegadaALaBarra() -> some View {
+        let v = environment(\.defaultMinListHeaderHeight, 0)
+        if #available(iOS 17.0, *) { v.contentMargins(.top, 0, for: .scrollContent).listSectionSpacing(.compact) } else { v }
+    }
+    /// F-4: una fila tan alta como la `FormRow` de Android (el `Form` añade unos 11 pt arriba y abajo).
+    func filaBaja(_ vertical: CGFloat) -> some View { listRowInsets(EdgeInsets(top: vertical, leading: 16, bottom: vertical, trailing: 16)) }
+}
+
 /// Lo que enseña la pantalla: el saldo y el historial, sólo en memoria (no hace falta sin red). Igual que `Pulsos` en Android.
 @MainActor
 final class PulsosEstado: ObservableObject {
@@ -150,7 +161,7 @@ struct PulsosView: View {
         .navigationTitle(L("Pulsos"))
         .navigationBarTitleDisplayMode(.inline)
         .themed()
-        .environment(\.defaultMinListHeaderHeight, 0) // sin el hueco de arriba de las secciones sin título (F-4: como Android)
+        .pegadaALaBarra()
         .navigationDestination(isPresented: Binding(get: { encima != nil }, set: { if !$0 { encima = nil } })) {
             switch encima {
             case .codigo: CodigoView().enLaCuenta()
@@ -273,24 +284,23 @@ private struct PulsosSinCuenta: View {
     @Environment(\.navCuenta) private var nav
     var body: some View {
         Section {
+            // F-4: una sola tarjeta con la mascota, el texto y «Crear cuenta», como Android.
             VStack(spacing: 8) {
                 Mascota(pose: "comiendo-pulsos", escala: 0.6).padding(.bottom, 4)
                 Text(L("Los pulsos van con tu cuenta")).font(.title3.bold()).multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 Text(L("Créala gratis, sin contraseña, y empieza a ganarlos.")).font(.subheadline).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                // Sin cuenta, «Crear cuenta» sustituye a Pulsos: atrás vuelve a Cuenta (dos niveles como mucho).
+                Button(L("Crear cuenta")) { nav.cambiar(.crear) }
+                    .buttonStyle(PillButtonStyle(prominent: true))
+                    .padding(.top, 4)
+                    .accessibilityIdentifier("crearCuentaPulsos")
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 10)
+            .padding(.top, 12).padding(.bottom, 2)
             .listRowSeparator(.hidden)
             .filaDeHoja()
-            // Sin cuenta, «Crear cuenta» sustituye a Pulsos: atrás vuelve a Cuenta (dos niveles como mucho).
-            // F-4: a todo el ancho de las filas (antes con 16 pt de más a cada lado), sin tarjeta.
-            Button(L("Crear cuenta")) { nav.cambiar(.crear) }
-                .buttonStyle(PillButtonStyle(prominent: true))
-                .listRowBackground(Color.clear).listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 4, trailing: 0))
-                .accessibilityIdentifier("crearCuentaPulsos")
         }
         SeccionEncuestasSinCuenta(crearCuenta: { nav.cambiar(.crear) })
     }
@@ -348,7 +358,7 @@ struct CodigoView: View {
         }
         .navigationTitle(L("Tengo un código")).navigationBarTitleDisplayMode(.inline)
         .themed()
-        .environment(\.defaultMinListHeaderHeight, 0)
+        .pegadaALaBarra()
         .onAppear { if !listo { texto = textoInicial; hecho = canjeInicial; listo = true } }
     }
 
