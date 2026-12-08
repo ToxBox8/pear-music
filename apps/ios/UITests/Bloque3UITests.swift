@@ -146,10 +146,12 @@ final class Bloque3UITests: XCTestCase {
         XCTAssertFalse(app.buttons["Añadir al Jam"].exists, "Una propia no va al Jam")
         app.terminate()
 
-        launch("06_playlist", ready: "Blinding Lights")
-        abrirMenu("Blinding Lights", "91_menu_cancion")
+        // «Flowers» es la primera de Favoritos: las de más abajo quedan tapadas por el mini reproductor, y la pulsación
+        // abría el menú del reproductor.
+        launch("06_playlist", ready: "Flowers")
+        abrirMenu("Flowers", "91_menu_cancion")
         app.buttons["Cambiar portada"].tap()
-        XCTAssertTrue(any("Portada de «Blinding Lights»").waitForExistence(timeout: 5), "«Cambiar portada» pregunta")
+        XCTAssertTrue(any("Portada de «Flowers»").waitForExistence(timeout: 5), "«Cambiar portada» pregunta")
         captura("91_cambiar_portada")
     }
 
