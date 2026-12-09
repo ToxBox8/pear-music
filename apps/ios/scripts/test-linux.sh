@@ -75,6 +75,12 @@ cp scripts/tests/HistorialPulsosTests.swift "$OUT/historial-pulsos/main.swift"
 "$SWIFT" -o "$OUT/historial-pulsos/tests" Sources/PulsosModel.swift "$OUT/historial-pulsos/main.swift"
 "$OUT/historial-pulsos/tests"
 
+# Mantener pulsada una fila de canción sólo abre el menú, nunca la reproduce (DECISIONS 121).
+mkdir "$OUT/pulsacion"
+cp scripts/tests/PulsacionTests.swift "$OUT/pulsacion/main.swift"
+"$SWIFT" -o "$OUT/pulsacion/tests" Sources/Pulsacion.swift "$OUT/pulsacion/main.swift"
+"$OUT/pulsacion/tests"
+
 # Los permisos del Info.plist (DECISIONS 94), con el de project.yml (en la CI, el del .app compilado, ios.yml).
 if python3 -c 'import yaml' 2>/dev/null; then
   python3 -c 'import yaml,plistlib,sys; plistlib.dump(yaml.safe_load(open("project.yml"))["targets"]["LibreMusic"]["info"]["properties"], open(sys.argv[1],"wb"))' "$OUT/Info.plist"

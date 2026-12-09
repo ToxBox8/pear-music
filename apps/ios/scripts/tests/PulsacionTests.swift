@@ -1,0 +1,54 @@
+import Foundation
+
+// Mantener pulsada una fila de canción sólo abre el menú, nunca la reproduce (DECISIONS 121): Pulsacion.eraLarga.
+// Lo mismo que `PulsacionLargaTest` de Android con `Modifier.tactile`.
+
+var fallos = 0, total = 0
+func cierto(_ c: Bool, _ que: String) { total += 1; if !c { fallos += 1; print("FALLA: \(que)") } }
+
+let t0 = Date(timeIntervalSince1970: 1_000_000)
+func en(_ s: TimeInterval) -> Date { t0.addingTimeInterval(s) }
+
+// Un toque corto: la acción va.
+var p = Pulsacion()
+p.empieza(en(0)); p.acaba(en(0.12))
+cierto(!p.eraLarga(en(0.13)), "un toque de 0,12 s reproduce")
+
+// Mantener pulsado 1,3 s (lo del test de interfaz) y soltar: no reproduce, salga o no el menú.
+p.empieza(en(10)); p.acaba(en(11.3))
+cierto(p.eraLarga(en(11.31)), "1,3 s pulsada no reproduce")
+
+// La acción antes de que llegue el «soltar» (el orden no está garantizado en SwiftUI): cuenta hasta ahora.
+p.empieza(en(20))
+cierto(p.eraLarga(en(21.3)), "1,3 s pulsada, sin el «soltar» todavía, no reproduce")
+p.empieza(en(30))
+cierto(!p.eraLarga(en(30.1)), "0,1 s pulsada, sin el «soltar» todavía, reproduce")
+
+// Justo en el límite: 0,5 s ya es larga.
+p.empieza(en(40)); p.acaba(en(40 + Pulsacion.larga))
+cierto(p.eraLarga(en(40.6)), "0,5 s ya es una pulsación larga")
+p.empieza(en(50)); p.acaba(en(50.49))
+cierto(!p.eraLarga(en(50.5)), "0,49 s todavía es un toque")
+
+// Sin pulsación (VoiceOver, Control por botón): la acción va.
+var q = Pulsacion()
+cierto(!q.eraLarga(en(60)), "sin pulsación reproduce")
+
+// Una pulsación larga que se quedó a medias (se desplazó la lista) no bloquea una acción que llega mucho después.
+q.empieza(en(70)); q.acaba(en(72))
+cierto(!q.eraLarga(en(80)), "una pulsación vieja no bloquea la acción de VoiceOver")
+
+// Cada pulsación se olvida al usarse: después de una larga, un toque corto reproduce.
+q.empieza(en(90)); q.acaba(en(91))
+cierto(q.eraLarga(en(91.01)), "larga")
+q.empieza(en(92)); q.acaba(en(92.1))
+cierto(!q.eraLarga(en(92.11)), "el toque de después reproduce")
+cierto(!q.eraLarga(en(92.12)), "una segunda acción sin pulsar reproduce")
+
+// La caja: lo mismo con isPressed de verdad (fechas del reloj).
+let caja = CajaPulsacion()
+caja.cambia(true); caja.cambia(false)
+cierto(!caja.eraLarga(), "la caja: un toque reproduce")
+
+print("Pulsación: \(total - fallos)/\(total)")
+exit(fallos == 0 ? 0 : 1)

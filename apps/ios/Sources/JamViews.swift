@@ -541,7 +541,7 @@ private struct JamEntryRow: View {
 
     var body: some View {
         let isCurrent = player.current?.id == entry.song.id
-        Button { player.play(entry.song, in: context) } label: {
+        BotonConMenu(accion: { player.play(entry.song, in: context) }) {
             HStack(spacing: 12) {
                 CoverImage(url: entry.song.thumb(200))
                     .frame(width: 50, height: 50)
@@ -556,7 +556,6 @@ private struct JamEntryRow: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(TactileButtonStyle())
         .contextMenu { SongMenuItems(song: entry.song) }
     }
 }

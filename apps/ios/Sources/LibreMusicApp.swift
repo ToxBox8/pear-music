@@ -912,7 +912,7 @@ struct PlayerView: View {
     private var queueList: some View {
         List {
             ForEach(Array(player.queue.enumerated()), id: \.offset) { i, song in
-                Button { player.jump(to: i) } label: {
+                BotonConMenu(plano: true, accion: { player.jump(to: i) }) {
                     HStack {
                         if i == player.index { Image(systemName: "speaker.wave.2.fill").foregroundStyle(.tint) }
                         VStack(alignment: .leading) {
@@ -921,7 +921,6 @@ struct PlayerView: View {
                         }
                     }
                 }
-                .buttonStyle(.plain)
                 // Mantener pulsada una fila de la cola abre el mismo menú de canción que en el resto de la app.
                 .contextMenu { SongMenuItems(song: song) }
                 .listRowBackground(Color.clear)

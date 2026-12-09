@@ -283,10 +283,9 @@ struct SongCardsRow: View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 14) {
                 ForEach(songs) { s in
-                    Button { player.play(s, in: songs) } label: {
+                    BotonConMenu(accion: { player.play(s, in: songs) }) {
                         CardLabel(url: s.thumb(400), title: s.title, subtitle: s.artist)
                     }
-                    .buttonStyle(TactileButtonStyle())
                     .contextMenu { SongMenuItems(song: s) }
                 }
             }
@@ -305,7 +304,7 @@ struct QuickPicks: View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHGrid(rows: Array(repeating: GridItem(.fixed(58), spacing: 8), count: rows), spacing: 12) {
                 ForEach(songs) { s in
-                    Button { player.play(s, in: songs) } label: {
+                    BotonConMenu(accion: { player.play(s, in: songs) }) {
                         HStack(spacing: 10) {
                             CoverImage(url: s.thumb(120))
                                 .frame(width: 50, height: 50)
@@ -321,7 +320,6 @@ struct QuickPicks: View {
                         .background(ThemeSurface(radius: 14))
                         .foregroundStyle(.primary)
                     }
-                    .buttonStyle(TactileButtonStyle())
                     .contextMenu { SongMenuItems(song: s) }
                 }
             }
@@ -348,10 +346,9 @@ struct ShelfContent: View {
                     ForEach(items) { item in
                         switch item {
                         case .song(let s):
-                            Button { player.play(s, in: songs) } label: {
+                            BotonConMenu(accion: { player.play(s, in: songs) }) {
                                 CardLabel(url: s.thumb(400), title: s.title, subtitle: s.artist)
                             }
-                            .buttonStyle(TactileButtonStyle())
                             .contextMenu { SongMenuItems(song: s) }
                         case .collection(let c):
                             NavigationLink(value: c) {

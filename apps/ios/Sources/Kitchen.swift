@@ -20,15 +20,18 @@ private func haptic(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
 /// con un "labio" inferior que desaparece al presionar, como un botón físico.
 struct TactileButtonStyle: ButtonStyle {
     var lip = false
+    /// Se llama al pulsar (true) y al soltar o cancelar (false): la fila de canción mide así la pulsación (`Pulsacion`).
+    var alPulsar: ((Bool) -> Void)? = nil
 
     func makeBody(configuration: Configuration) -> some View {
-        TactileBody(configuration: configuration, lip: lip)
+        TactileBody(configuration: configuration, lip: lip, alPulsar: alPulsar)
     }
 }
 
 private struct TactileBody: View {
     let configuration: ButtonStyleConfiguration
     let lip: Bool
+    let alPulsar: ((Bool) -> Void)?
 
     var body: some View {
         let pressed = configuration.isPressed
@@ -48,7 +51,35 @@ private struct TactileBody: View {
             .offset(y: lip && pressed ? 3 : 0)
             .scaleEffect(pressed ? 0.97 : 1)
             .animation(.uiEaseOut(0.15), value: pressed)
-            .onChange(of: pressed) { if $0 { haptic() } }
+            .onChange(of: pressed) { if $0 { haptic() }; alPulsar?($0) }
+    }
+}
+
+/// Un botón con menú al mantenerlo pulsado (`.contextMenu`, que se pone fuera): soltar tras una pulsación larga no hace
+/// la acción aunque el menú no haya llegado a salir (`Pulsacion`, DECISIONS 121). Las tarjetas y filas de canción de
+/// Inicio, la cola y el Jam; la fila de las listas (`SongRowV11`) hace lo mismo con su propio botón.
+struct BotonConMenu<Contenido: View>: View {
+    /// Sin el hundimiento de `TactileButtonStyle` (la cola, que antes iba con `.plain`).
+    var plano = false
+    let accion: () -> Void
+    @ViewBuilder let contenido: () -> Contenido
+    @State private var pulsacion = CajaPulsacion()
+
+    var body: some View {
+        let boton = Button { if !pulsacion.eraLarga() { accion() } } label: { contenido() }
+        if plano {
+            boton.buttonStyle(PlanoPulsado(alPulsar: pulsacion.cambia))
+        } else {
+            boton.buttonStyle(TactileButtonStyle(alPulsar: pulsacion.cambia))
+        }
+    }
+}
+
+/// Como `.plain`, avisando al pulsar y al soltar.
+private struct PlanoPulsado: ButtonStyle {
+    let alPulsar: (Bool) -> Void
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.onChange(of: configuration.isPressed) { alPulsar($0) }
     }
 }
 

@@ -544,6 +544,8 @@ struct SongRowV11: View {
     @ObservedObject private var musica = LocalMusic.shared
     @ObservedObject private var covers = SongCovers.shared
     @State private var elegir = false
+    /// Mantener pulsada la fila sólo abre su menú: si el menú no llega a salir, soltar no la reproduce (DECISIONS 121).
+    @State private var pulsacion = CajaPulsacion()
 
     var body: some View {
         let isCurrent = player.current?.id == song.id
@@ -551,7 +553,10 @@ struct SongRowV11: View {
         let fuera = song.isLocal && !musica.aqui.contains(song.id)
         let linea = song.isLocal ? LocalMusic.linea(song, aqui: !fuera) : song.artist
         HStack(spacing: 4) {
-            Button { if fuera { LocalMusic.noEstaAqui(song) { elegir = true } } else { player.play(song, in: context) } } label: {
+            Button {
+                if pulsacion.eraLarga() { return }
+                if fuera { LocalMusic.noEstaAqui(song) { elegir = true } } else { player.play(song, in: context) }
+            } label: {
                 HStack(spacing: 12) {
                     CoverImage(url: song.thumb(256))
                         .frame(width: 52, height: 52)
@@ -577,7 +582,7 @@ struct SongRowV11: View {
                 .contentShape(Rectangle())
                 .opacity(fuera ? 0.5 : 1)
             }
-            .buttonStyle(TactileButtonStyle())
+            .buttonStyle(TactileButtonStyle(alPulsar: { pulsacion.cambia($0) }))
             .accessibilityLabel("\(song.title), \(linea)")
 
             FavoriteGlyphButton(song: song)

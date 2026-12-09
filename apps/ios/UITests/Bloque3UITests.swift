@@ -155,18 +155,26 @@ final class Bloque3UITests: XCTestCase {
         captura("91_cambiar_portada")
     }
 
-    /// Mantiene pulsada la fila de una canción, captura lo que haya y exige que sea su menú. Si no lo es, deja el árbol de
-    /// la pantalla junto a la captura para saber qué pasó.
+    /// Mantiene pulsada la fila de una canción, captura lo que haya y exige que sea su menú y que la canción no empiece a
+    /// sonar (DECISIONS 121: antes, si el menú no llegaba a salir, soltar la reproducía). Si falla, deja el árbol de la
+    /// pantalla junto a la captura para saber qué pasó.
     private func abrirMenu(_ titulo: String, _ nombre: String) {
         let fila = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", titulo)).firstMatch
         XCTAssertTrue(fila.waitForExistence(timeout: 10), "La fila de «\(titulo)»")
         sleep(1) // la pantalla se abre sola 300 ms después de arrancar: que esté quieta antes de pulsar
-        fila.press(forDuration: 1.3)
+        // Sonando, la fila lleva encima el altavoz o la pausa, y el mini reproductor dice su título.
+        let marcaSonando = { fila.images["pause.fill"].exists || fila.images["speaker.wave.2.fill"].exists }
+        let titulos = { self.app.staticTexts.matching(NSPredicate(format: "label == %@", titulo)).count }
+        XCTAssertFalse(marcaSonando(), "«\(titulo)» no suena antes de pulsarla")
+        let antes = titulos()
+        fila.press(forDuration: 2.0) // 2 s: el simulador de la CI va lento
         let sale = app.buttons["Cambiar portada"].waitForExistence(timeout: 8)
         captura(nombre)
-        if !sale {
+        let suena = marcaSonando() || titulos() > antes
+        if !sale || suena {
             try? app.debugDescription.write(to: Self.out.appendingPathComponent("paridad-\(nombre)-arbol.txt"), atomically: true, encoding: .utf8)
         }
+        XCTAssertFalse(suena, "Mantener pulsada «\(titulo)» la pone a sonar")
         XCTAssertTrue(sale, "Mantener pulsada «\(titulo)» no abre su menú")
     }
 
