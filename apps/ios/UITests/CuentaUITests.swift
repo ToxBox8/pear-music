@@ -322,15 +322,28 @@ final class CuentaUITests: XCTestCase {
     }
 
     /// «Borrar ahora» (DECISIONS 119): la pantalla principal no pide la clave; al mantener pulsado se pide Face ID y, si
-    /// se cancela (así responde la cuenta de mentira), aparece el campo de la clave.
+    /// se cancela (así responde la cuenta de mentira), aparece el campo de la clave. Se llega desde Cuenta, por la
+    /// navegación de verdad (`NavCuenta`): Cuenta › Seguridad y cuenta › Borrar cuenta › Borrar ahora; atrás vuelve a
+    /// «Borrar cuenta», como en Android (revisión del remate del bloque 3, puntos 1 y 4).
     func testBorrarAhoraPideLaClaveSiSeCancelaFaceID() {
-        launch("62_cuenta_borrar", ready: "Borrar dentro de 14 días")
+        launch("67_cuenta_conectada", ready: "Tus dispositivos")
+        bajarHasta(id("seguridadYCuenta"))
+        id("seguridadYCuenta").tap()
+        bajarHasta(id("borrarCuenta"))
+        abrir(id("borrarCuenta"), espera: any("Borrar dentro de 14 días"))
+        XCTAssertTrue(any("Borrar dentro de 14 días").waitForExistence(timeout: 5), "«Borrar cuenta» abre su pantalla")
         XCTAssertFalse(id("campoClave").exists, "La pantalla principal no pide la clave")
-        id("borrarAhora").tap()
         let boton = id("mantenerBorrar")
+        abrir(id("borrarAhora"), espera: boton)
         XCTAssertTrue(boton.waitForExistence(timeout: 5), "«Borrar ahora» abre su pantalla")
         XCTAssertTrue(any("Te pediremos Face ID").exists, "Dice lo que va a pedir")
         XCTAssertFalse(id("campoClave").exists, "Con Face ID no se pide la clave de entrada")
+        atras()
+        XCTAssertTrue(id("botonBorrar").waitForExistence(timeout: 5), "Atrás desde «Borrar ahora» vuelve a «Borrar cuenta»")
+        XCTAssertFalse(boton.exists, "y no se queda en «Borrar ahora»")
+        XCTAssertFalse(id("seguridadYCuenta").exists, "ni salta hasta Cuenta")
+        abrir(id("borrarAhora"), espera: boton)
+        XCTAssertTrue(boton.waitForExistence(timeout: 5))
         bajarHasta(boton)
         boton.press(forDuration: 2.2)
         XCTAssertTrue(id("campoClave").waitForExistence(timeout: 5), "Cancelado Face ID, se pide la clave")

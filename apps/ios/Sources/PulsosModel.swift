@@ -128,7 +128,11 @@ enum PulsosModel {
             guard let pagina = leer(datos), let o = (try JSONSerialization.jsonObject(with: datos)) as? [String: Any],
                   let lista = o["movimientos"] as? [[String: Any]] else { throw HistorialIncompleto() }
             if primera == nil { primera = o }
-            movimientos += lista.filter { m in (m["id"] as? String).map { vistos.insert($0).inserted } ?? false }
+            // Un movimiento sin id no se descarta en silencio: el historial no vale, como en Android (`getString("id")`).
+            for m in lista {
+                guard let id = m["id"] as? String else { throw HistorialIncompleto() }
+                if vistos.insert(id).inserted { movimientos.append(m) }
+            }
             cursor = pagina.siguiente
             if let c = cursor, !cursores.insert(c).inserted { throw HistorialIncompleto() }
         } while cursor != nil

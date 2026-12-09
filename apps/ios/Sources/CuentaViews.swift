@@ -1234,11 +1234,15 @@ struct CerrarSesionView: View {
 // MARK: Borrar cuenta (§7.3 punto 6)
 
 /// «Borrar cuenta»: dentro de 14 días (por defecto, se puede cancelar) o «Borrar ahora», en su propia pantalla.
+/// «Borrar ahora» se apila encima (Cuenta › Borrar cuenta › Borrar ahora): atrás vuelve a «Borrar cuenta», como
+/// `NavCuenta.ir` de Android (`app.push`). Es la única pantalla de la cuenta con un tercer nivel (revisión del remate
+/// del bloque 3, punto 4).
 struct BorrarCuentaView: View {
     @Environment(\.navCuenta) private var nav
     @ObservedObject private var cuenta = CuentaPear.shared
     @Environment(\.dismiss) private var dismiss
     @State private var error: String?
+    @State private var ahora = false
 
     var body: some View {
         Form {
@@ -1254,13 +1258,14 @@ struct BorrarCuentaView: View {
                 Text(L("Lo verás en todos tus dispositivos y puedes cancelarlo antes de que pasen, por si no has sido tú."))
             }
             Section {
-                Button { nav.ir(.borrarAhora) } label: {
+                Button { ahora = true } label: {
                     Fila(titulo: L("Borrar ahora"), subtitulo: L("Sin esperar los 14 días"), icono: "bolt.fill", rojo: true, flecha: true)
                 }
                 .accessibilityIdentifier("borrarAhora")
             }
         }
         .navigationTitle(L("Borrar cuenta")).navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: $ahora) { CuentaPantalla(.borrarAhora).environment(\.navCuenta, nav) }
     }
 
     private func borrar() {
