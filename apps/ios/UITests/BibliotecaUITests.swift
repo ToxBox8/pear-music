@@ -777,9 +777,19 @@ final class BibliotecaUITests: XCTestCase {
     func testCambiarElIconoDeUnaCarpeta() {
         launch("43_carpetas", ready: "Viajes")
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 10), "No se abrió Playlists")
-        any("Carpeta Viajes").press(forDuration: 1.2)
+        // 2 s, como la canción de Bloque3UITests: en la CI el simulador puede ir lento (DECISIONS 122).
+        any("Carpeta Viajes").press(forDuration: 2.0)
         let item = app.buttons["Cambiar icono…"]
-        XCTAssertTrue(item.waitForExistence(timeout: 3), "El menú de una carpeta no ofrece «Cambiar icono…»")
+        let sale = item.waitForExistence(timeout: 3)
+        // La pantalla tal cual antes de comprobar nada: si falla, se ve qué había (menú, carpeta abierta…).
+        let pantalla = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        pantalla.name = "tras-mantener-pulsada-la-carpeta"
+        pantalla.lifetime = .keepAlways
+        add(pantalla)
+        shot("0-tras-pulsar")
+        // Mantener pulsado sólo abre el menú: al soltar no se entra en la carpeta, salga o no el menú.
+        XCTAssertFalse(app.navigationBars["Viajes"].exists, "Mantener pulsada la carpeta la abre")
+        XCTAssertTrue(sale, "El menú de una carpeta no ofrece «Cambiar icono…»")
         item.tap()
         XCTAssertTrue(app.navigationBars["Icono de la carpeta"].waitForExistence(timeout: 5), "No se abre «Icono de la carpeta»")
         let color = app.buttons["color-2"]

@@ -31,10 +31,13 @@ func primaryArtist(_ s: String) -> String {
 }
 
 struct RowHighlightStyle: ButtonStyle {
+    /// Avisa al pulsar y al soltar (`BotonEnlace`, DECISIONS 122).
+    var alPulsar: ((Bool) -> Void)? = nil
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(Color.primary.opacity(configuration.isPressed ? 0.08 : 0))
             .animation(.uiEaseOut(0.15), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { alPulsar?($0) }
     }
 }
 
@@ -722,6 +725,8 @@ struct ReorderGrid<Item: Identifiable, Destination: View, Cell: View>: View {
     @ViewBuilder let cell: (Item) -> Cell
     @StateObject private var lift = OrderLift<Item.ID>()
     @GestureState private var pressing = false
+    /// La portada o carpeta abierta con un toque (DECISIONS 122).
+    @State private var abierta = Apertura<Item.ID>()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let columns = [GridItem(.flexible(), spacing: 16, alignment: .top), GridItem(.flexible(), spacing: 16, alignment: .top)]
     private let space = "order-grid"
@@ -737,14 +742,16 @@ struct ReorderGrid<Item: Identifiable, Destination: View, Cell: View>: View {
             } else {
                 LazyVGrid(columns: columns, spacing: 22) {
                     ForEach(list) { p in
-                        NavigationLink { destination(p) } label: { cell(p) }
-                            .buttonStyle(TactileButtonStyle())
+                        // Un toque abre; mantener pulsado sólo da el menú, aunque tarde (DECISIONS 122).
+                        BotonEnlace(id: p.id, apertura: $abierta) { cell(p) }
                             .contextMenu { if let menu { menu(p) } }
                             .id(p.id)
                     }
                 }
             }
         }
+        // Fuera del LazyVGrid: dentro, iOS no hace caso a `.navigationDestination`.
+        .destinoAbierto($abierta) { id in if let p = items.first(where: { $0.id == id }) { destination(p) } }
         .coordinateSpace(name: space)
         .background(OrderAnchorView(anchor: lift.anchor))
         .onPreferenceChange(OrderFrameKey<Item.ID>.self) { lift.frames = $0; tryAdopt() }

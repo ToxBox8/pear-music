@@ -385,13 +385,16 @@ private struct LibraryLinkRow<Destination: View>: View {
     /// «Ordenar» del menú que sale al mantener pulsada la fila.
     var onHold: (() -> Void)? = nil
     @ViewBuilder let destination: () -> Destination
+    @State private var abierta = Apertura<Bool>()
 
     var body: some View {
         if let editControls = controls(title) {
             content(trailing: editControls)
         } else {
-            NavigationLink { LazyDestination(build: destination) } label: { content(trailing: nil) }
-                .buttonStyle(RowHighlightStyle())
+            // Un toque abre; mantener pulsado sólo da el menú, aunque tarde (DECISIONS 122). La fila va en un VStack,
+            // no en una lista perezosa: aquí sí vale `.navigationDestination`.
+            BotonEnlace(id: true, apertura: $abierta, fila: true) { content(trailing: nil) }
+                .destinoAbierto($abierta) { _ in destination() }
                 // Mantener pulsado: el menú del sistema, con «Ordenar». Un gesto de pulsación larga propio no llega a
                 // dispararse sobre un NavigationLink dentro de una lista que se desplaza (ni aparte ni con el
                 // «pulsado» del botón: dos intentos, vistos en el simulador) y al soltar se abría el apartado.
@@ -428,12 +431,6 @@ private struct LibraryLinkRow<Destination: View>: View {
         }
         .foregroundStyle(.primary)
     }
-}
-
-/// Construye el destino sólo cuando se abre: `NavigationLink` crea su destino al dibujar la fila.
-private struct LazyDestination<V: View>: View {
-    let build: () -> V
-    var body: some View { build() }
 }
 
 /// Tarjeta de una playlist del usuario.
@@ -1162,6 +1159,8 @@ struct ReorderPlaylistsView: View {
 /// Los álbumes y playlists con la chincheta en Inicio, en el orden de Biblioteca; mantener pulsado suelta. Igual que
 /// `PinnedRow` en Android.
 struct PinnedRow: View {
+    /// La que se abre con un toque; la pantalla la pone Inicio fuera de su LazyVStack (DECISIONS 122).
+    @Binding var apertura: Apertura<UUID>
     @EnvironmentObject var library: Library
     @AppStorage("pinnedOrder") private var orderRaw = ""
 
@@ -1173,7 +1172,7 @@ struct PinnedRow: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
                         ForEach(pinned) { p in
-                            NavigationLink(value: p.id) {
+                            BotonEnlace(id: p.id, apertura: $apertura) {
                                 VStack(alignment: .leading, spacing: 6) {
                                     PlaylistCover(playlist: p, size: 132)
                                     Text(p.name).font(.subheadline.weight(.semibold)).lineLimit(1)
@@ -1183,7 +1182,6 @@ struct PinnedRow: View {
                                 .frame(width: 132, alignment: .leading)
                                 .foregroundStyle(.primary)
                             }
-                            .buttonStyle(TactileButtonStyle())
                             .contextMenu {
                                 Button { library.playlists.firstIndex(where: { $0.id == p.id }).map { library.playlists[$0].pinned = nil } } label: {
                                     Label(L("Soltar de arriba"), systemImage: "pin.slash")
@@ -1213,6 +1211,8 @@ struct PinnedCarousel: View {
     @AppStorage("pinnedOrder") private var orderRaw = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var lift = OrderLift<UUID>()
+    /// La portada abierta con un toque (DECISIONS 122).
+    @State private var abierta = Apertura<UUID>()
     @GestureState private var pressing = false
     private let inset: CGFloat = 20
     private let space = "order-pinned"
@@ -1282,6 +1282,7 @@ struct PinnedCarousel: View {
         // Salir de «Ordenar» (o irse la pantalla) con una portada cogida la suelta donde está y guarda el orden.
         .onChange(of: ordering) { on in if !on { finish() } }
         .onDisappear { finish() }
+        .destinoAbierto($abierta) { PlaylistV11View(playlistID: $0) }
     }
 
     private func setOrdering(_ on: Bool) {
@@ -1317,8 +1318,8 @@ struct PinnedCarousel: View {
                 Color.clear.preference(key: OrderFrameKey<UUID>.self, value: [p.id: g.frame(in: .named(space))])
             })
         } else {
-            NavigationLink { PlaylistV11View(playlistID: p.id) } label: { label(p) }
-                .buttonStyle(TactileButtonStyle())
+            // Un toque abre; mantener pulsado sólo da el menú, aunque tarde (DECISIONS 122).
+            BotonEnlace(id: p.id, apertura: $abierta) { label(p) }
                 .carouselFade()
                 .contextMenu {
                     Button { if let f = p.songs.first { player.play(f, in: p.songs) } } label: {

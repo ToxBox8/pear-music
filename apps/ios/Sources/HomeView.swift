@@ -34,6 +34,8 @@ struct HomeView: View {
     @State private var loading = false
     @State private var failed = false
     @State private var shelvesLanguage = ""
+    /// El fijado abierto con un toque (`PinnedRow`, DECISIONS 122).
+    @State private var fijado = Apertura<UUID>()
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: Date()) {
@@ -51,7 +53,7 @@ struct HomeView: View {
                     ServersBlockedBanner()
                     OldVersionBanner()
                     FirstStepsCard()
-                    PinnedRow()
+                    PinnedRow(apertura: $fijado)
                     if !library.recents.isEmpty {
                         section(L("Escuchado recientemente")) { SongCardsRow(songs: Array(library.recents.prefix(15))) }
                     }
@@ -112,6 +114,8 @@ struct HomeView: View {
             .navigationDestination(for: RemoteCollection.self) { CollectionView(collection: $0) }
             .navigationDestination(for: RemoteArtist.self) { ArtistView(artist: $0) }
             .navigationDestination(for: UUID.self) { PlaylistV11View(playlistID: $0) }
+            // Los Fijados de arriba (DECISIONS 122): fuera del LazyVStack.
+            .destinoAbierto($fijado) { PlaylistV11View(playlistID: $0) }
             .toolbar {
                 // 3-C (lo decidió Toxbox): a la izquierda, el Jam y la campana; a la derecha, tu círculo («Tu perfil») y ⋯
                 // con Ajustes, Cuenta y Pulsos. Ya no hay engranaje. Igual que la cabecera de `HomeScreen` en Android.

@@ -37,3 +37,23 @@ final class CajaPulsacion {
     func cambia(_ pulsado: Bool) { if pulsado { p.empieza() } else { p.acaba() } }
     func eraLarga() -> Bool { p.eraLarga() }
 }
+
+/// Qué pantalla ha abierto un enlace con menú (DECISIONS 122): las carpetas y portadas de Playlists y Tus álbumes, las
+/// filas de «Tu música», el carrusel de Fijados y los Fijados de Inicio. Eran `NavigationLink` con `.contextMenu` y
+/// tenían el mismo fallo que la fila de canción (121): si el menú tardaba, soltar abría la pantalla. Ahora son un botón
+/// que, al soltar, abre por estado (`.navigationDestination(isPresented:)`, fuera de las listas perezosas) sólo si no
+/// fue una pulsación larga; sin pulsación (VoiceOver) abre como siempre.
+struct Apertura<ID: Equatable> {
+    private(set) var abierta: ID?
+    var hayAbierta: Bool { abierta != nil }
+    /// La acción del botón de `id`: abre sólo con un toque corto. Olvida la pulsación.
+    mutating func suelta(_ id: ID, _ p: inout Pulsacion, _ ahora: Date = Date()) {
+        if !p.eraLarga(ahora) { abierta = id }
+    }
+    /// Se ha vuelto atrás.
+    mutating func cierra() { abierta = nil }
+}
+
+extension CajaPulsacion {
+    func suelta<ID: Equatable>(_ id: ID, en a: inout Apertura<ID>) { a.suelta(id, &p) }
+}

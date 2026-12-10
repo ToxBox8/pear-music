@@ -75,6 +75,38 @@ struct BotonConMenu<Contenido: View>: View {
     }
 }
 
+/// El botón de un enlace con menú (DECISIONS 122): al soltar abre `id` en `apertura` sólo con un toque corto, nunca tras
+/// mantenerlo pulsado (`Pulsacion`), salga o no el menú. La pantalla la pone `.destinoAbierto` fuera de las listas
+/// perezosas (dentro de un `LazyVGrid` o `LazyVStack` iOS no hace caso a `.navigationDestination`).
+struct BotonEnlace<ID: Equatable, Contenido: View>: View {
+    let id: ID
+    @Binding var apertura: Apertura<ID>
+    /// Con el fondo de fila de `RowHighlightStyle` (las filas de «Tu música») en vez del hundimiento táctil.
+    var fila = false
+    @ViewBuilder let contenido: () -> Contenido
+    @State private var pulsacion = CajaPulsacion()
+
+    var body: some View {
+        let boton = Button { pulsacion.suelta(id, en: &apertura) } label: { contenido() }
+        if fila {
+            boton.buttonStyle(RowHighlightStyle(alPulsar: pulsacion.cambia))
+        } else {
+            boton.buttonStyle(TactileButtonStyle(alPulsar: pulsacion.cambia))
+        }
+    }
+}
+
+extension View {
+    /// La pantalla que abre un `BotonEnlace` (DECISIONS 122); atrás la cierra.
+    func destinoAbierto<ID: Equatable, Destino: View>(_ apertura: Binding<Apertura<ID>>,
+                                                      @ViewBuilder destino: @escaping (ID) -> Destino) -> some View {
+        navigationDestination(isPresented: Binding(get: { apertura.wrappedValue.hayAbierta },
+                                                   set: { if !$0 { apertura.wrappedValue.cierra() } })) {
+            if let id = apertura.wrappedValue.abierta { destino(id) }
+        }
+    }
+}
+
 /// Como `.plain`, avisando al pulsar y al soltar.
 private struct PlanoPulsado: ButtonStyle {
     let alPulsar: (Bool) -> Void
