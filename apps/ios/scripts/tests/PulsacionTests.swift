@@ -110,9 +110,13 @@ cierto(lineas.count == 4 && lineas[0] == "pulsa" && lineas[1].hasPrefix("suelta 
 lineas = []
 CajaPulsacion.registrar = { lineas.append($0) }
 let cajaS = CajaPulsacion()
-cajaS.cambia(true, en(300)); _ = cajaS.eraLarga(en(308.22)); cajaS.cambia(false, en(308.23))
+cajaS.cambia(true, en: en(300)); _ = cajaS.eraLarga(en: en(308.22)); cajaS.cambia(false, en: en(308.23))
 CajaPulsacion.registrar = nil
 cierto(lineas == ["pulsa", "acción tras 8.22 s: larga, no se hace", "suelta tras 8.23 s"], "el registro con la acción antes del soltar: \(lineas)")
 
+// Como en Kitchen.swift: `cambia` se pasa tal cual donde se espera (Bool) -> Void (lo que rompió la compilación de 5fa16ce).
+let comoAlPulsar: (Bool) -> Void = cajaS.cambia
+comoAlPulsar(true); comoAlPulsar(false)
+cierto(true, "cambia encaja en (Bool) -> Void")
 print("Pulsación: \(total - fallos)/\(total)")
 exit(fallos == 0 ? 0 : 1)

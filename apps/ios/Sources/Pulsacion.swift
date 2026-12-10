@@ -48,7 +48,9 @@ final class CajaPulsacion {
     /// pulsación (antes el registro decía entonces «suelta -1.00 s»).
     private var pulsadaDesde: Date?
 
-    func cambia(_ pulsado: Bool, _ ahora: Date = Date()) {
+    /// `isPressed` ha cambiado (se pasa tal cual como `alPulsar` de los estilos de botón).
+    func cambia(_ pulsado: Bool) { cambia(pulsado, en: Date()) }
+    func cambia(_ pulsado: Bool, en ahora: Date) {
         if pulsado { p.empieza(ahora) } else { p.acaba(ahora) }
         guard let r = Self.registrar else { return }
         if pulsado {
@@ -59,7 +61,8 @@ final class CajaPulsacion {
             pulsadaDesde = nil
         }
     }
-    func eraLarga(_ ahora: Date = Date()) -> Bool {
+    func eraLarga() -> Bool { eraLarga(en: Date()) }
+    func eraLarga(en ahora: Date) -> Bool {
         let d = p.duracion(ahora)
         let larga = p.eraLarga(ahora)
         if let r = Self.registrar {
