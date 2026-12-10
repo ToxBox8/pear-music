@@ -63,6 +63,9 @@ struct LibreMusicApp: App {
                 .environmentObject(downloads)
                 .environmentObject(engine)
                 .environmentObject(jam)
+                // Sólo en el escenario de los tests: el registro de pulsar y soltar (DECISIONS 123).
+                .overlay(alignment: .topLeading) { RegistroPulsacionesLabel() }
+                .onAppear { RegistroPulsaciones.encender() }
         }
     }
 }

@@ -4,38 +4,61 @@ import Foundation
 /// el menú, nunca toca. En SwiftUI el `Button` de la fila y el `.contextMenu` de su padre compiten: si el menú no llega a
 /// empezar antes de soltar (el hilo principal ocupado, el simulador lento), soltar cuenta como un toque y la canción
 /// empezaba a sonar. Con esto, una pulsación de `larga` segundos o más no dispara la acción aunque el menú no salga, como
-/// `detectTapGestures` en Android (`Modifier.tactile`). Sin pulsación (VoiceOver, Control por botón) la acción sí va.
+/// `detectTapGestures` en Android (`Modifier.tactile`). Sin pulsación (VoiceOver, Control por botón) la acción sí va, y
+/// también si la pulsación larga acabó hace más de `caducidad` (DECISIONS 123).
 /// Sólo Foundation: lo prueba `scripts/tests/PulsacionTests.swift` en Linux.
 struct Pulsacion {
     /// Lo que tarda iOS en abrir el menú de una fila al mantenerla pulsada.
     static let larga: TimeInterval = 0.5
-    /// Si la acción llega más tarde que esto tras soltar, no viene de esa pulsación (p. ej. VoiceOver después de un
-    /// desplazamiento que dejó la pulsación a medias).
-    static let margen: TimeInterval = 0.5
+    /// La marca de «pulsación larga, no hagas la acción» caduca sola pasado este tiempo desde que acabó (DECISIONS 123):
+    /// una activación que llega después (VoiceOver tras una pulsación a medias) se hace. Antes (121) era 0,5 s, y si el
+    /// menú del sistema cancelaba el «pulsado» del botón hacia los 0,5 s y la acción llegaba al soltar a los 2 s, la
+    /// pulsación se tomaba por vieja y la canción sonaba (CI 48623432347).
+    static let caducidad: TimeInterval = 3
 
     private(set) var desde: Date?
     private(set) var hasta: Date?
 
-    /// El botón se ha pulsado (`isPressed` pasa a true).
+    /// El botón se ha pulsado (`isPressed` pasa a true). Borra siempre la marca de la pulsación anterior.
     mutating func empieza(_ t: Date = Date()) { desde = t; hasta = nil }
     /// El dedo se ha levantado o la pulsación se ha cancelado (`isPressed` pasa a false).
-    mutating func acaba(_ t: Date = Date()) { if desde != nil { hasta = t } }
+    mutating func acaba(_ t: Date = Date()) { if desde != nil && hasta == nil { hasta = t } }
 
-    /// Al llegar la acción del botón: true si viene de una pulsación larga (entonces no se hace nada). Olvida la pulsación.
+    /// Lo que duró la pulsación hasta `ahora` (o hasta que acabó); nil si no hay ninguna.
+    func duracion(_ ahora: Date = Date()) -> TimeInterval? { desde.map { (hasta ?? ahora).timeIntervalSince($0) } }
+
+    /// Al llegar la acción del botón: true si viene de una pulsación larga (entonces no se hace nada). La marca se usa
+    /// una vez: la siguiente acción sin pulsación nueva se hace.
     mutating func eraLarga(_ ahora: Date = Date()) -> Bool {
         defer { desde = nil; hasta = nil }
         guard let desde else { return false }
         let fin = hasta ?? ahora
-        if ahora.timeIntervalSince(fin) > Self.margen { return false }
+        if ahora.timeIntervalSince(fin) > Self.caducidad { return false }
         return fin.timeIntervalSince(desde) >= Self.larga
     }
 }
 
-/// La pulsación de una fila, en una referencia: cambiarla no vuelve a dibujar la vista.
+/// La pulsación de una fila, en una referencia: cambiarla no vuelve a dibujar la vista. Es el único sitio por el que
+/// pasan la canción (`SongRowV11`), `BotonConMenu` (Inicio, la cola, el Jam) y `BotonEnlace` (DECISIONS 122).
 final class CajaPulsacion {
+    /// Sólo en el escenario de los tests (`-screenshotScenario`, nunca en la app normal): cada pulsar, soltar y acción.
+    static var registrar: ((String) -> Void)?
     var p = Pulsacion()
-    func cambia(_ pulsado: Bool) { if pulsado { p.empieza() } else { p.acaba() } }
-    func eraLarga() -> Bool { p.eraLarga() }
+    func cambia(_ pulsado: Bool) {
+        if pulsado { p.empieza() } else { p.acaba() }
+        if let r = Self.registrar {
+            r(pulsado ? "pulsa" : String(format: "suelta %.2f s", p.duracion() ?? -1))
+        }
+    }
+    func eraLarga() -> Bool {
+        let d = p.duracion()
+        let larga = p.eraLarga()
+        if let r = Self.registrar {
+            r(d.map { String(format: larga ? "acción tras %.2f s: larga, no se hace" : "acción tras %.2f s: se hace", $0) }
+              ?? "acción sin pulsación: se hace")
+        }
+        return larga
+    }
 }
 
 /// Qué pantalla ha abierto un enlace con menú (DECISIONS 122): las carpetas y portadas de Playlists y Tus álbumes, las
@@ -52,8 +75,10 @@ struct Apertura<ID: Equatable> {
     }
     /// Se ha vuelto atrás.
     mutating func cierra() { abierta = nil }
+    /// Abre `id` (la pulsación ya se ha mirado en `CajaPulsacion.suelta`).
+    mutating func abre(_ id: ID) { abierta = id }
 }
 
 extension CajaPulsacion {
-    func suelta<ID: Equatable>(_ id: ID, en a: inout Apertura<ID>) { a.suelta(id, &p) }
+    func suelta<ID: Equatable>(_ id: ID, en a: inout Apertura<ID>) { if !eraLarga() { a.abre(id) } }
 }

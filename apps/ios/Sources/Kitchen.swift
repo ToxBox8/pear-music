@@ -107,6 +107,39 @@ extension View {
     }
 }
 
+/// El registro de pulsar, soltar y la acción de los botones con menú (DECISIONS 123), sólo en el escenario de los tests
+/// (`Demo.current`, que sólo existe con `-screenshotScenario` en el simulador): nunca en la app normal. Lo leen los tests
+/// de interfaz y lo dejan junto a la captura cuando un menú no sale.
+final class RegistroPulsaciones: ObservableObject {
+    static let shared = RegistroPulsaciones()
+    @Published private(set) var texto = ""
+    private var lineas: [String] = []
+    private var inicio: Date?
+
+    static func encender() {
+        guard Demo.current != nil, CajaPulsacion.registrar == nil else { return }
+        CajaPulsacion.registrar = { shared.anota($0) }
+    }
+
+    private func anota(_ linea: String) {
+        let ahora = Date()
+        let desde = inicio ?? ahora
+        inicio = desde
+        lineas = Array((lineas + [String(format: "%.2f ", ahora.timeIntervalSince(desde)) + linea]).suffix(16))
+        texto = lineas.joined(separator: " | ")
+    }
+}
+
+/// El registro, invisible (como `OrderDebugLabel`), para que lo lea el test.
+struct RegistroPulsacionesLabel: View {
+    @ObservedObject private var registro = RegistroPulsaciones.shared
+    var body: some View {
+        if Demo.current != nil {
+            OrderDebugLabel(text: registro.texto.isEmpty ? "sin-pulsaciones" : registro.texto, id: "registro-pulsaciones")
+        }
+    }
+}
+
 /// Como `.plain`, avisando al pulsar y al soltar.
 private struct PlanoPulsado: ButtonStyle {
     let alPulsar: (Bool) -> Void

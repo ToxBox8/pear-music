@@ -173,6 +173,14 @@ final class Bloque3UITests: XCTestCase {
         let suena = marcaSonando() || titulos() > antes
         if !sale || suena {
             try? app.debugDescription.write(to: Self.out.appendingPathComponent("paridad-\(nombre)-arbol.txt"), atomically: true, encoding: .utf8)
+            // Lo que vio la app al pulsar, soltar y en la acción (DECISIONS 123), junto a la captura.
+            let registro = app.descendants(matching: .any)["registro-pulsaciones"].firstMatch
+            let texto = registro.exists ? registro.label : "sin registro"
+            try? texto.write(to: Self.out.appendingPathComponent("paridad-\(nombre)-registro.txt"), atomically: true, encoding: .utf8)
+            let adjunto = XCTAttachment(string: texto)
+            adjunto.name = "registro-pulsaciones-\(nombre)"
+            adjunto.lifetime = .keepAlways
+            add(adjunto)
         }
         XCTAssertFalse(suena, "Mantener pulsada «\(titulo)» la pone a sonar")
         XCTAssertTrue(sale, "Mantener pulsada «\(titulo)» no abre su menú")

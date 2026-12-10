@@ -75,5 +75,37 @@ var b = Apertura<Int>()
 cajaE.cambia(true); cajaE.cambia(false); cajaE.suelta(7, en: &b)
 cierto(b.abierta == 7, "la caja: un toque abre")
 
+// DECISIONS 123: la marca de «pulsación larga» se borra al empezar otra pulsación y caduca sola a los 3 s.
+var r = Pulsacion()
+// (a) El menú cancela el «pulsado» a los 0,5 s y la acción llega al soltar, a los 2 s: no se hace (CI 48623432347).
+r.empieza(en(200)); r.acaba(en(200.5))
+cierto(r.eraLarga(en(202)), "(a) cancelada a los 0,5 s y la acción a los 2 s: no se hace")
+// (b) Un toque corto normal: se hace.
+r.empieza(en(210)); r.acaba(en(210.1))
+cierto(!r.eraLarga(en(210.11)), "(b) un toque corto se hace")
+// (c) Una pulsación larga (sin acción) y luego un toque corto: el toque se hace.
+r.empieza(en(220)); r.acaba(en(222))
+r.empieza(en(222.5)); r.acaba(en(222.6))
+cierto(!r.eraLarga(en(222.61)), "(c) tras una pulsación larga, el toque corto se hace")
+// (d) Una pulsación larga y, 4 s después, una activación sin pulsación (VoiceOver): se hace.
+r.empieza(en(230)); r.acaba(en(232))
+cierto(!r.eraLarga(en(236)), "(d) VoiceOver 4 s después de una pulsación larga: se hace")
+// Al límite: a los 3 s todavía no se hace; pasados, sí.
+r.empieza(en(240)); r.acaba(en(241))
+cierto(r.eraLarga(en(244)), "a los 3 s justos la marca sigue")
+r.empieza(en(250)); r.acaba(en(251))
+cierto(!r.eraLarga(en(254.01)), "pasados 3 s la marca ha caducado")
+
+// El registro de los tests: sólo si alguien lo pide (el escenario de los tests), con cada paso.
+var lineas: [String] = []
+let cajaR = CajaPulsacion()
+cajaR.cambia(true); cajaR.cambia(false); _ = cajaR.eraLarga()
+cierto(lineas.isEmpty, "sin registrar, no se anota nada")
+CajaPulsacion.registrar = { lineas.append($0) }
+cajaR.cambia(true); cajaR.cambia(false); _ = cajaR.eraLarga(); _ = cajaR.eraLarga()
+CajaPulsacion.registrar = nil
+cierto(lineas.count == 4 && lineas[0] == "pulsa" && lineas[1].hasPrefix("suelta ") && lineas[2].hasSuffix("se hace")
+       && lineas[3] == "acción sin pulsación: se hace", "el registro: \(lineas)")
+
 print("Pulsación: \(total - fallos)/\(total)")
 exit(fallos == 0 ? 0 : 1)

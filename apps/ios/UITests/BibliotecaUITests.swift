@@ -787,6 +787,14 @@ final class BibliotecaUITests: XCTestCase {
         pantalla.lifetime = .keepAlways
         add(pantalla)
         shot("0-tras-pulsar")
+        // Lo que vio la app al pulsar, soltar y en la acción (DECISIONS 123), junto a la captura.
+        let registro = app.descendants(matching: .any)["registro-pulsaciones"].firstMatch
+        let texto = registro.exists ? registro.label : "sin registro"
+        note("0-registro", texto)
+        let adjunto = XCTAttachment(string: texto)
+        adjunto.name = "registro-pulsaciones"
+        adjunto.lifetime = .keepAlways
+        add(adjunto)
         // Mantener pulsado sólo abre el menú: al soltar no se entra en la carpeta, salga o no el menú.
         XCTAssertFalse(app.navigationBars["Viajes"].exists, "Mantener pulsada la carpeta la abre")
         XCTAssertTrue(sale, "El menú de una carpeta no ofrece «Cambiar icono…»")
