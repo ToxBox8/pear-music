@@ -426,7 +426,13 @@ enum Demo {
                           message: L("Para añadir lo que has elegido hacen falta unos {0} libres y quedan {1}. Libera espacio y vuelve a intentarlo.",
                                      "1,6 GB", "820 MB")) // i18n: no
         }
-        if s.caratulaEnorme { AppAlert.show("Carátula enorme", message: LocalMusic.pruebaCaratulaEnorme()) } // i18n: no
+        if s.caratulaEnorme {
+            // Fuera del hilo principal, como al añadir de verdad (DECISIONS 124).
+            Task {
+                let r = await Task.detached(priority: .userInitiated) { LocalMusic.pruebaCaratulaEnorme() }.value
+                AppAlert.show("Carátula enorme", message: r) // i18n: no
+            }
+        }
         if s.futbol {
             let ahora = Date().timeIntervalSince1970 * 1000
             var v = VistaSync(ultimaOk: 0, pendiente: true, sinRed: true)

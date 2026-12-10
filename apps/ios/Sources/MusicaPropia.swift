@@ -187,7 +187,11 @@ final class LocalMusic: ObservableObject {
                     let destino = Self.dir.appendingPathComponent("\(id.dropFirst(Song.prefijoLocal.count)).\(fmt)")
                     try FileManager.default.moveItem(at: tmp, to: destino)
                     do { et = try await Self.leer(destino) } catch { try? FileManager.default.removeItem(at: destino); throw error }
-                    if let c = et.caratula { Self.guardarCaratula(c, en: Self.dir.appendingPathComponent("\(id.dropFirst(Song.prefijoLocal.count)).jpg")) }
+                    if let c = et.caratula {
+                        // Reducir y guardar la carátula, fuera del hilo principal (DECISIONS 124).
+                        let jpg = Self.dir.appendingPathComponent("\(id.dropFirst(Song.prefijoLocal.count)).jpg")
+                        await Task.detached(priority: .userInitiated) { Self.guardarCaratula(c, en: jpg) }.value
+                    }
                 }
                 vistas.insert(id)
                 let sinExt = (nombre as NSString).deletingPathExtension
@@ -234,7 +238,7 @@ final class LocalMusic: ObservableObject {
     }
 
     /// La carátula de las etiquetas, a JPEG de 700 px como mucho (como las portadas de las playlists).
-    static func guardarCaratula(_ datos: Data, en destino: URL, maximo: Int = 700) {
+    nonisolated static func guardarCaratula(_ datos: Data, en destino: URL, maximo: Int = 700) {
         guard let img = miniatura(datos, maximo: maximo) else { return }
         try? UIImage(cgImage: img).jpegData(compressionQuality: 0.85)?.write(to: destino, options: .atomic)
     }
@@ -242,7 +246,7 @@ final class LocalMusic: ObservableObject {
     /// La carátula reducida a `maximo` px SIN decodificar la imagen entera (F-10 de la revisión del bloque 3): ImageIO baja
     /// el tamaño al leer, así que una carátula incrustada de 8000×8000 (~256 MB de bitmap) no tumba la app por memoria.
     /// Respeta la orientación EXIF. nil si no se puede leer.
-    static func miniatura(_ datos: Data, maximo: Int) -> CGImage? {
+    nonisolated static func miniatura(_ datos: Data, maximo: Int) -> CGImage? {
         guard let fuente = CGImageSourceCreateWithData(datos as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
         return CGImageSourceCreateThumbnailAtIndex(fuente, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -254,7 +258,7 @@ final class LocalMusic: ObservableObject {
 
     /// Sólo el simulador de la CI (escenario `ui_caratula_enorme`, F-10): fabrica un PNG de 8000×8000 (gris, 64 MB en
     /// memoria un momento, pocos KB en el archivo), lo reduce con `miniatura` y dice qué ha salido («OK 700×700 from 8000×8000…»).
-    static func pruebaCaratulaEnorme() -> String {
+    nonisolated static func pruebaCaratulaEnorme() -> String {
         let lado = 8000
         let png: Data? = autoreleasepool {
             guard let ctx = CGContext(data: nil, width: lado, height: lado, bitsPerComponent: 8, bytesPerRow: lado,

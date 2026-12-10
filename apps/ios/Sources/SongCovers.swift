@@ -34,17 +34,20 @@ final class SongCovers: ObservableObject {
         return c?.url ?? f
     }
 
-    /// Guarda la foto como portada de `id`, a 700 px como mucho (JPEG 85). false si no se puede leer.
-    func poner(_ id: String, _ datos: Data) -> Bool {
-        guard let destino = Self.archivo(id), let img = UIImage(data: datos), img.size.width > 0 else { return false }
-        try? FileManager.default.createDirectory(at: Self.dir, withIntermediateDirectories: true)
-        let escala = min(1, Self.lado / max(img.size.width, img.size.height))
-        let tam = CGSize(width: max(1, (img.size.width * escala).rounded()), height: max(1, (img.size.height * escala).rounded()))
-        let f = UIGraphicsImageRendererFormat(); f.scale = 1
-        let out = UIGraphicsImageRenderer(size: tam, format: f).image { _ in img.draw(in: CGRect(origin: .zero, size: tam)) }
-        guard let jpeg = out.jpegData(compressionQuality: 0.85), (try? jpeg.write(to: destino, options: .atomic)) != nil else { return false }
-        version += 1
-        return true
+    /// Guarda la foto como portada de `id`, a 700 px como mucho (JPEG 85). false si no se puede leer. Reducirla y
+    /// guardarla va fuera del hilo principal y sin decodificar la foto entera (ImageIO, `LocalMusic.miniatura`; DECISIONS
+    /// 124): una foto de 12 MP ya no para la app.
+    func poner(_ id: String, _ datos: Data) async -> Bool {
+        guard let destino = Self.archivo(id) else { return false }
+        let dir = Self.dir, lado = Int(Self.lado)
+        let ok = await Task.detached(priority: .userInitiated) { () -> Bool in
+            guard let img = LocalMusic.miniatura(datos, maximo: lado), img.width > 0 else { return false }
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            guard let jpeg = UIImage(cgImage: img).jpegData(compressionQuality: 0.85) else { return false }
+            return (try? jpeg.write(to: destino, options: .atomic)) != nil
+        }.value
+        if ok { version += 1 }
+        return ok
     }
     func quitar(_ id: String) {
         if let f = Self.archivo(id) { try? FileManager.default.removeItem(at: f) }
@@ -77,7 +80,9 @@ struct ElegirPortadaCancion: ViewModifier {
                 item = nil
                 Task {
                     let datos = try? await nuevo.loadTransferable(type: Data.self)
-                    if datos.map({ SongCovers.shared.poner(s.id, $0) }) != true {
+                    let ok: Bool
+                    if let datos { ok = await SongCovers.shared.poner(s.id, datos) } else { ok = false }
+                    if !ok {
                         AppAlert.show(L("No se ha podido usar esa foto"), message: L("Prueba con otra imagen (JPEG, PNG o WebP)."))
                     }
                 }

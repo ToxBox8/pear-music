@@ -104,8 +104,15 @@ cierto(lineas.isEmpty, "sin registrar, no se anota nada")
 CajaPulsacion.registrar = { lineas.append($0) }
 cajaR.cambia(true); cajaR.cambia(false); _ = cajaR.eraLarga(); _ = cajaR.eraLarga()
 CajaPulsacion.registrar = nil
-cierto(lineas.count == 4 && lineas[0] == "pulsa" && lineas[1].hasPrefix("suelta ") && lineas[2].hasSuffix("se hace")
+cierto(lineas.count == 4 && lineas[0] == "pulsa" && lineas[1].hasPrefix("suelta tras ") && lineas[2].hasSuffix("se hace")
        && lineas[3] == "acción sin pulsación: se hace", "el registro: \(lineas)")
+// La acción llega antes que el soltar (lo que pasó en la CI 48642523396): el soltar dice lo que duró de verdad, no -1.
+lineas = []
+CajaPulsacion.registrar = { lineas.append($0) }
+let cajaS = CajaPulsacion()
+cajaS.cambia(true, en(300)); _ = cajaS.eraLarga(en(308.22)); cajaS.cambia(false, en(308.23))
+CajaPulsacion.registrar = nil
+cierto(lineas == ["pulsa", "acción tras 8.22 s: larga, no se hace", "suelta tras 8.23 s"], "el registro con la acción antes del soltar: \(lineas)")
 
 print("Pulsación: \(total - fallos)/\(total)")
 exit(fallos == 0 ? 0 : 1)

@@ -119,14 +119,47 @@ final class RegistroPulsaciones: ObservableObject {
     static func encender() {
         guard Demo.current != nil, CajaPulsacion.registrar == nil else { return }
         CajaPulsacion.registrar = { shared.anota($0) }
+        VigilantePrincipal.shared.empezar { shared.anota($0) }
     }
 
     private func anota(_ linea: String) {
         let ahora = Date()
         let desde = inicio ?? ahora
         inicio = desde
-        lineas = Array((lineas + [String(format: "%.2f ", ahora.timeIntervalSince(desde)) + linea]).suffix(16))
+        lineas = Array((lineas + [String(format: "%.2f ", ahora.timeIntervalSince(desde)) + linea]).suffix(24))
         texto = lineas.joined(separator: " | ")
+    }
+}
+
+/// Vigilante del hilo principal (DECISIONS 124), sólo en el escenario de los tests (lo enciende `RegistroPulsaciones`):
+/// cada 0,1 s una cola aparte manda un latido al hilo principal y, cuando llega, mira cuánto ha tardado; si pasa de
+/// 0,25 s anota «principal parado X s» en el registro. Así, si un menú no sale, el registro dice si la app estaba ocupada
+/// (un hueco grande entre «pulsa» y la acción) o si el toque se quedó retenido con la app libre (sin huecos).
+final class VigilantePrincipal {
+    static let shared = VigilantePrincipal()
+    static let umbral: TimeInterval = 0.25
+    private let cola = DispatchQueue(label: "vigilante-principal", qos: .userInteractive)
+    private var temporizador: DispatchSourceTimer?
+    private var esperando = false
+
+    func empezar(anotar: @escaping (String) -> Void) {
+        cola.async { [self] in
+            guard temporizador == nil else { return }
+            let t = DispatchSource.makeTimerSource(queue: cola)
+            t.schedule(deadline: .now(), repeating: .milliseconds(100))
+            t.setEventHandler { [self] in
+                guard !esperando else { return }
+                esperando = true
+                let enviado = Date()
+                DispatchQueue.main.async { [self] in
+                    let hueco = Date().timeIntervalSince(enviado)
+                    if hueco > Self.umbral { anotar(String(format: "principal parado %.2f s", hueco)) }
+                    cola.async { [self] in esperando = false }
+                }
+            }
+            temporizador = t
+            t.resume()
+        }
     }
 }
 

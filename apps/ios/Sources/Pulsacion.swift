@@ -44,15 +44,24 @@ final class CajaPulsacion {
     /// Sólo en el escenario de los tests (`-screenshotScenario`, nunca en la app normal): cada pulsar, soltar y acción.
     static var registrar: ((String) -> Void)?
     var p = Pulsacion()
-    func cambia(_ pulsado: Bool) {
-        if pulsado { p.empieza() } else { p.acaba() }
-        if let r = Self.registrar {
-            r(pulsado ? "pulsa" : String(format: "suelta %.2f s", p.duracion() ?? -1))
+    /// Cuándo empezó la última pulsación, sólo para el registro: la acción puede llegar antes que el soltar y gastar la
+    /// pulsación (antes el registro decía entonces «suelta -1.00 s»).
+    private var pulsadaDesde: Date?
+
+    func cambia(_ pulsado: Bool, _ ahora: Date = Date()) {
+        if pulsado { p.empieza(ahora) } else { p.acaba(ahora) }
+        guard let r = Self.registrar else { return }
+        if pulsado {
+            pulsadaDesde = ahora
+            r("pulsa")
+        } else {
+            r(pulsadaDesde.map { String(format: "suelta tras %.2f s", ahora.timeIntervalSince($0)) } ?? "suelta sin pulsación")
+            pulsadaDesde = nil
         }
     }
-    func eraLarga() -> Bool {
-        let d = p.duracion()
-        let larga = p.eraLarga()
+    func eraLarga(_ ahora: Date = Date()) -> Bool {
+        let d = p.duracion(ahora)
+        let larga = p.eraLarga(ahora)
         if let r = Self.registrar {
             r(d.map { String(format: larga ? "acción tras %.2f s: larga, no se hace" : "acción tras %.2f s: se hace", $0) }
               ?? "acción sin pulsación: se hace")
