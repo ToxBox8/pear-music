@@ -104,10 +104,24 @@ enum Tokens {
         static let edge = Color(hex: 0xFFFFFF, opacity: 0.078)
         static let well = Color(hex: 0xFFFFFF, opacity: 0.078)
     }
+    /// Tejas de los iconos de Ajustes (docs/COLOR.md): nunca para texto ni botones.
+    struct IconTile { let light: Color; let dark: Color }
+    enum IconTiles {
+        static let ai = IconTile(light: Color(hex: 0x2E4A8B), dark: Color(hex: 0x4A68B0))
+        static let ruri = IconTile(light: Color(hex: 0x1F5FAE), dark: Color(hex: 0x3175CE))
+        static let asagi = IconTile(light: Color(hex: 0x0B6F7A), dark: Color(hex: 0x12818C))
+        static let wakatake = IconTile(light: Color(hex: 0x2D7449), dark: Color(hex: 0x358454))
+        static let matcha = IconTile(light: Color(hex: 0x56702A), dark: Color(hex: 0x617E31))
+        static let fuji = IconTile(light: Color(hex: 0x6A4C9C), dark: Color(hex: 0x8465BD))
+        static let nezumi = IconTile(light: Color(hex: 0x5C626D), dark: Color(hex: 0x707581))
+    }
+    static let iconDefaultStyle: [String: String] = ["glass": "color", "air": "mono", "neon": "color", "plain": "color"]
     enum Motion {
         static let easeOut: (Double, Double, Double, Double) = (0.23, 1, 0.32, 1)
+        static let easeGrow: (Double, Double, Double, Double) = (0.3, 0.2, 0.1, 1)
         static let fast: Double = 0.15
         static let normal: Double = 0.25
+        static let back: Double = 0.32
         static let slow: Double = 0.42
     }
 }

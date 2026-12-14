@@ -57,7 +57,7 @@ final class CajaPulsacion {
             pulsadaDesde = ahora
             r("pulsa")
         } else {
-            r(pulsadaDesde.map { String(format: "suelta tras %.2f s", ahora.timeIntervalSince($0)) } ?? "suelta sin pulsación")
+            r(pulsadaDesde.map { String(format: "suelta tras %.2f s", ahora.timeIntervalSince($0)) } ?? "suelta sin pulsación") // i18n: no
             pulsadaDesde = nil
         }
     }
@@ -66,8 +66,8 @@ final class CajaPulsacion {
         let d = p.duracion(ahora)
         let larga = p.eraLarga(ahora)
         if let r = Self.registrar {
-            r(d.map { String(format: larga ? "acción tras %.2f s: larga, no se hace" : "acción tras %.2f s: se hace", $0) }
-              ?? "acción sin pulsación: se hace")
+            r(d.map { String(format: larga ? "acción tras %.2f s: larga, no se hace" : "acción tras %.2f s: se hace", $0) } // i18n: no
+              ?? "acción sin pulsación: se hace") // i18n: no
         }
         return larga
     }

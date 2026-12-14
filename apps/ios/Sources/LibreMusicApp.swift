@@ -56,7 +56,7 @@ struct LibreMusicApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            Group { if UserDefaults.standard.bool(forKey: "sondaBN") { SondaBN() } else { RootView() } }
                 .id(language)
                 .environmentObject(player)
                 .environmentObject(library)

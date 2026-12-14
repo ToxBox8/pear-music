@@ -153,7 +153,7 @@ final class VigilantePrincipal {
                 let enviado = Date()
                 DispatchQueue.main.async { [self] in
                     let hueco = Date().timeIntervalSince(enviado)
-                    if hueco > Self.umbral { anotar(String(format: "principal parado %.2f s", hueco)) }
+                    if hueco > Self.umbral { anotar(String(format: "principal parado %.2f s", hueco)) } // i18n: no
                     cola.async { [self] in esperando = false }
                 }
             }
