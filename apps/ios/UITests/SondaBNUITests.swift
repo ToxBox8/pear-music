@@ -10,7 +10,7 @@ final class SondaBNUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-sondaBN", "YES", "-language", "es", "-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
         app.launch()
-        XCTAssertTrue(app.otherElements["fila-E1"].waitForExistence(timeout: 20) || app.buttons["fila-E1"].exists)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "fila-E1").firstMatch.waitForExistence(timeout: 20))
         return app
     }
     private func foto(_ n: String) {
@@ -30,7 +30,8 @@ final class SondaBNUITests: XCTestCase {
         fila(app, "fila-E1").press(forDuration: 0.8)
         sleep(1); foto("3-E-menu")
         nota("3-E-menu", "menu=\(fila(app, "menu-propio").exists) registro=\(fila(app, "registro").label)")
-        if fila(app, "menu-propio").exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap(); sleep(1) }
+        if fila(app, "menu-propio").exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap(); sleep(1) }
+        nota("3-E-cerrado", "menu=\(fila(app, "menu-propio").exists) registro=\(fila(app, "registro").label)")
         fila(app, "fila-E1").press(forDuration: 0.8, thenDragTo: fila(app, "fila-E3"), withVelocity: .slow, thenHoldForDuration: 0.6)
         sleep(2); foto("3-E-tras-arrastrar")
         nota("3-E", "registro=\(fila(app, "registro").label)")
