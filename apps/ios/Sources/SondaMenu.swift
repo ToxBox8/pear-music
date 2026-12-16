@@ -44,7 +44,7 @@ struct SondaMenu: View {
         }
     }
 
-    private var grupos: [[MenuJiyu.Opcion]] {
+    private var grupos: [[OpcionMenu]] {
         [[.init("Reproducir a continuación", "text.line.first.and.arrowtriangle.forward"),
           .init("Añadir a la cola", "text.line.last.and.arrowtriangle.forward"),
           .init("Quitar de favoritos", "heart.slash"),
@@ -95,20 +95,23 @@ struct FilaCancionSonda: View {
     }
 }
 
+/// Una opción del menú propio.
+struct OpcionMenu: Identifiable {
+    let id = UUID()
+    let texto: String
+    let icono: String
+    var sub = false
+    var destructiva = false
+    init(_ texto: String, _ icono: String, sub: Bool = false, destructiva: Bool = false) {
+        self.texto = texto; self.icono = icono; self.sub = sub; self.destructiva = destructiva
+    }
+}
+
 /// El menú propio (opción E). Sale de la fila: el fondo se desenfoca y oscurece, la fila sube nítida y el menú crece
 /// desde su borde (debajo si cabe; si no, encima). Sin rayas entre opciones, sólo una suave entre grupos; «Ver más»
 /// despliega el resto en el sitio. Esquinas concéntricas: el resalte de una opción = radio del menú − su margen.
 struct MenuJiyu<Vista: View>: View {
-    struct Opcion: Identifiable {
-        let id = UUID()
-        let texto: String
-        let icono: String
-        var sub = false
-        var destructiva = false
-        init(_ texto: String, _ icono: String, sub: Bool = false, destructiva: Bool = false) {
-            self.texto = texto; self.icono = icono; self.sub = sub; self.destructiva = destructiva
-        }
-    }
+    typealias Opcion = OpcionMenu
     static var radio: CGFloat { 22 }
     static var margen: CGFloat { 6 }
 
@@ -226,14 +229,18 @@ struct MenuJiyu<Vista: View>: View {
         let forma = RoundedRectangle(cornerRadius: Self.radio, style: .continuous)
         if themeID == AppTheme.neon.rawValue {
             ThemeSurface(radius: Self.radio)
-        } else if !forzarMaterial, #available(iOS 26.0, *) {
+        } else if forzarMaterial {
+            materialAntiguo(forma)
+        } else {
             #if compiler(>=6.2)
-            Color.clear.glassEffect(.regular, in: forma)
+            if #available(iOS 26.0, *) {
+                Color.clear.glassEffect(.regular, in: forma)
+            } else {
+                materialAntiguo(forma)
+            }
             #else
             materialAntiguo(forma)
             #endif
-        } else {
-            materialAntiguo(forma)
         }
     }
 
