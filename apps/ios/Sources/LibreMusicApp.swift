@@ -57,7 +57,7 @@ struct LibreMusicApp: App {
     var body: some Scene {
         WindowGroup {
             // SONDA (sólo en ios-compila): sin argumentos, como en el iPhone, abre la sonda; las capturas siguen igual.
-            Group { if UserDefaults.standard.string(forKey: "screenshotScenario") == nil || UserDefaults.standard.bool(forKey: "sondaBN") { SondaBN() } else { RootView() } }
+            Group { if UserDefaults.standard.bool(forKey: "sondaMenu") { SondaMenu() } else if UserDefaults.standard.string(forKey: "screenshotScenario") == nil || UserDefaults.standard.bool(forKey: "sondaBN") { SondaBN() } else { RootView() } }
                 .id(language)
                 .environmentObject(player)
                 .environmentObject(library)
