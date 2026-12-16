@@ -1367,6 +1367,10 @@ struct Fijado: Identifiable, Hashable {
 
     var nombre: String { playlist?.name ?? folder?.name ?? "" }
 
+    // Iguales si son el mismo fijado (`id`): Playlist y PlaylistFolder no son Hashable.
+    static func == (a: Fijado, b: Fijado) -> Bool { a.id == b.id && a.nombre == b.nombre }
+    func hash(into h: inout Hasher) { h.combine(id) }
+
     /// El menú de un fijado (Reproducir, Aleatorio, Soltar de arriba), como en Android.
     @MainActor func menu(_ library: Library, player: Player) -> [EntradaMenu] {
         let canciones = { playlist?.songs ?? folder.map { library.songsInFolder($0.id) } ?? [] }
