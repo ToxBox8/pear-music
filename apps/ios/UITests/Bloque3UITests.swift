@@ -47,7 +47,7 @@ final class Bloque3UITests: XCTestCase {
             XCTAssertTrue(app.buttons[t].waitForExistence(timeout: 5), "El menú ⋯ tiene «\(t)»")
         }
         XCTAssertFalse(app.buttons["Pulsos"].exists, "Pulsos ya no está en el ⋯ de Inicio: sólo desde «Tu perfil»")
-        XCTAssertLess(app.buttons["Ajustes"].frame.minY, app.buttons["Cuenta"].frame.minY, "Ajustes, encima de Cuenta")
+        XCTAssertLessThan(app.buttons["Ajustes"].frame.minY, app.buttons["Cuenta"].frame.minY, "Ajustes, encima de Cuenta")
         captura("74_inicio_menu")
     }
 
@@ -65,7 +65,7 @@ final class Bloque3UITests: XCTestCase {
         id("botonPerfil").tap()
         XCTAssertTrue(id("perfilConCuenta").waitForExistence(timeout: 10), "Tu perfil con cuenta")
         XCTAssertTrue(id("perfilSaldo").exists, "con el saldo")
-        XCTAssertLess(id("perfilCuenta").frame.minY, id("perfilSaldo").frame.minY, "Cuenta, encima de Pulsos (DECISIONS 126)")
+        XCTAssertLessThan(id("perfilCuenta").frame.minY, id("perfilSaldo").frame.minY, "Cuenta, encima de Pulsos (DECISIONS 126)")
         XCTAssertTrue(id("estadisticasPerfil").exists, "y Estadísticas (3-E bis)")
         id("perfilSaldo").tap()
         XCTAssertTrue(any("Pulsos").waitForExistence(timeout: 10), "El saldo abre Pulsos")
