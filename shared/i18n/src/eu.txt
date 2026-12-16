@@ -1795,3 +1795,73 @@
 1795	Batzuk aukeratzeko, sakatu «Hautatu» eta gero sakatu nahi dituzunak.
 1796	Zure audio-fitxategiak. Sakatu «Hautatu» batzuk aukeratzeko.
 1797	«2026ko uda» inportatuta
+1798	Ezabatu aurretik: liburutegia, estatistikak, letrak, ezarpenak eta pultsuak
+1799	Deskargatu zure datuak
+1800	Idatzi zure berreskuratze-gakoa kontua ezabatzeko.
+1801	Zure gailuetan duzuna bertan geratzen da.
+1802	Zure gailu guztietan ikusiko duzu, eta epea bete aurretik bertan behera utz dezakezu, zu izan ez bazara ere.
+1803	Eutsi sakatuta nire kontua orain ezabatzeko
+1804	Zure datuak prestatzen…
+1805	Dena galtzen da
+1806	14 egunak itxaron gabe
+1807	Face ID eskatuko dizugu (edo zure berreskuratze-gakoa)
+1808	Zure hatz-marka eskatuko dizugu (edo zure berreskuratze-gakoa)
+1809	14 egun dituzu bertan behera uzteko.
+1810	Zure kontua oraintxe ezabatzen da. Ezin da desegin.
+1811	Zure kontua eta hodeian dagoena, baita zure pultsuak eta Fundatzaile markoa ere.
+1812	Zure fundatzaile-kodea ezin da berriro erabili.
+1813	Hemen, «Aukera gehiago» atalean, sakatu «Exportify-ren CSV fitxategia» eta aukeratu fitxategi hori. Abesti guztiak datoz.
+1814	Hemen, «Aukera gehiago» atalean, sakatu «SimpMusic-etik» eta aukeratu fitxategi hori.
+1815	Hemen, «Aukera gehiago» atalean, sakatu «Inportatu liburutegiaren kopia» eta aukeratu fitxategi hori. Ez duzuna gehitzen da eta ez da ezer ezabatzen.
+1816	Exportify-ren CSV fitxategia
+1817	Itxi erreproduzigailua
+1818	Koloretakoak
+1819	Baztertu aldaketak
+1820	SimpMusic-etik
+1821	Gailu honetatik
+1822	Nabigatzailean, sartu exportify.app-en eta sakatu «Get started» zure Spotify kontuarekin sartzeko.
+1823	Beste mugikorrean, ireki Hasiera › ⋯ › Ezarpenak › Laguntza eta euskarria › Zure datuak › «Esportatu kopia». library.json fitxategi bat gordetzen da.
+1824	Ikonoak
+1825	Inportatu liburutegiaren kopia
+1826	Spotify-ko zerrenda luzeak
+1827	Kolore bakarrekoak
+1828	Kolore bakarrekoak aukeratuta, ikono guztiak kolore berekoak dira, Ezarpenetakoak ere bai.
+1829	Jarraitu editatzen
+1830	SimpMusic, CSV fitxategia eta liburutegiaren kopia
+1831	Data horren zain egon gabe
+1832	Bere .backup kopia
+1833	Sakatu «Gailu honetatik». Mugikorreko fitxategi-hautatzailea irekitzen da.
+1834	Zure kontua {0}(e)an ezabatuko da (egun 1 barru)
+1835	Zure kontua {0}(e)an ezabatuko da ({1} egun barru)
+1836	Zure kontua gaur ezabatuko da, {0}
+1837	Kristala gaia, erreproduzigailu Normala, azalaren koloreak itzalita, gai bakoitzaren ikonoak eta fabrikako fitxen ordena itzultzen dira.
+1838	ezabatu kendu kontua ezabatzea utzi
+1839	ikonoak koloreak kolore bakarra zuri-beltza
+1840	Aldaketak baztertu nahi dituzu?
+1841	Hatzarekin biratzen dituzun bobinadun kasetea, «scratch» egin daitekeen biniloa edo Air zilarkara. Ukitu mini erreproduzigailua irekitzeko, irristatu behera irteteko eta luze sakatu aldatzeko.
+1842	⋯ atalean daude Ezarpenak (gaia, erreproduzitzailea, widgetak, zure datuak eta laguntza) eta zure aukerako kontua. Alboko zure zirkuluan, zure profila eta zure pultsuak.
+1843	Finkatu playlist bat, album bat edo karpeta bat («Finkatu goian» bere menuan) eta hemen izango duzu, nahi duzun ordenan.
+1844	Normala, Kasetea, Biniloa edo Air. Mini erreproduzigailua sakatuta edukita ere aldatzen da. Erreproduzigailutik irteteko, irristatu behera.
+1845	Konturik baduzu, ez du ezabatzen: hori Kontua › Segurtasuna eta kontua atalean dago.
+1846	Konturik gabe, dena mugikor honetan bakarrik dago. Kontuarekin, zure liburutegia eta zure estatistikak zerbitzarian ere gordetzen dira, zifratuta: zure gailuek bakarrik irakur ditzakete. Zerbitzariak kontuak funtzionatzeko behar den gutxienekoa ikusten du: zure gailuen izena eta mota, noiz sartzen diren eta zein herrialdetatik, eta zure pultsuak. Zure ezarpenak, deskargak, letrak eta zure musikaren fitxategiak ez dira mugikor honetatik ateratzen.
+1847	Itzuli jatorrizkora
+1848	1 gehituta hemen: «{0}»
+1849	Gehituta. Ukitu kentzeko.
+1850	Gehitu abestiak
+1851	Bilatu YouTube Music osoan edo aukeratu lehendik entzuten duzunaren artean.
+1852	Abestirik ez
+1853	Ukitu gehitzeko.
+1854	Ukitu abesti bat «{0}» playlistera gehitzeko.
+1855	{0} gehituta hemen: «{1}»
+1856	Arrastatu abesti bat ordena aldatzeko.
+1857	Arrastatu azal bat lekuz aldatzeko.
+1858	Arrastatu azal bat mugitzeko. Karpeta baten gainean uzten baduzu, barrura sartzen da.
+1859	Utzi gutxienez atal bat ikusgai.
+1860	Editatu kategoriak
+1861	Editatu finkatuak
+1862	Aukeratu zer ikusi nahi duzun eta arrastatu ≡ ordena aldatzeko.
+1863	Abesti hau ez dago inongo albumetan
+1864	Joan artistarengana
+1865	Joan albumera
+1866	Ezin izan da albuma ireki. Egiaztatu konexioa.
+1867	Eduki sakatuta abesti bat eta arrastatu ordena aldatzeko

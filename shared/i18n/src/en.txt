@@ -1795,3 +1795,73 @@
 1795	To choose several, tap “Select” and then tap the ones you want.
 1796	Your audio files. Tap “Select” to choose several.
 1797	“Summer 2026” imported
+1798	Before deleting: library, stats, lyrics, settings and pulses
+1799	Download your data
+1800	Type your recovery key to delete the account.
+1801	What you have on your devices stays.
+1802	You'll see it on all your devices and can cancel before then, in case it wasn't you.
+1803	Hold to delete my account now
+1804	Preparing your data…
+1805	You lose everything
+1806	Without waiting 14 days
+1807	We'll ask for Face ID (or your recovery key)
+1808	We'll ask for your fingerprint (or your recovery key)
+1809	You have 14 days to cancel it.
+1810	Your account is deleted right now. This can't be undone.
+1811	Your account and what's in the cloud, including your pulses and the Founder frame.
+1812	Your founder code can't be used again.
+1813	Here, under «More options», tap «Exportify CSV file» and pick that file. It brings every song.
+1814	Here, under «More options», tap «From SimpMusic» and pick that file.
+1815	Here, under «More options», tap «Import library backup» and pick that file. Whatever you don't have is added and nothing is deleted.
+1816	Exportify CSV file
+1817	Close the player
+1818	Coloured
+1819	Discard changes
+1820	From SimpMusic
+1821	From this device
+1822	In the browser, go to exportify.app and tap «Get started» to sign in with your Spotify account.
+1823	On the other phone, open Home › ⋯ › Settings › Help and support › Your data › «Export backup». A library.json file is saved.
+1824	Icons
+1825	Import library backup
+1826	Long Spotify playlists
+1827	Monochrome
+1828	Monochrome makes every icon a single colour, including the ones in Settings.
+1829	Keep editing
+1830	SimpMusic, CSV file and library backup
+1831	Without waiting for that date
+1832	Its .backup file
+1833	Tap «From this device». Your phone's file picker opens.
+1834	Your account will be deleted on {0} (in 1 day)
+1835	Your account will be deleted on {0} (in {1} days)
+1836	Your account will be deleted today, {0}
+1837	Back to the Glass theme, the Normal player, cover colours off, each theme's own icons and the default tab order.
+1838	delete remove account cancel deletion
+1839	icons colours monochrome black and white
+1840	Discard changes?
+1841	A cassette with reels you turn with your finger, a vinyl you can scratch or the silver Air. Tap the mini player to open it, swipe down to leave and long-press it to switch.
+1842	In ⋯ you'll find Settings (theme, player, widgets, your data and help) and your optional account. In your circle, next to it, your profile and your pulses.
+1843	Pin a playlist, an album or a folder (“Pin to top” in its menu) and you'll have it here, in whatever order you like.
+1844	Normal, Cassette, Vinyl or Air. You can also change it by holding the mini player. To leave the player, swipe down.
+1845	If you have an account, this doesn't delete it: that's in Account › Security and account.
+1846	Without an account, everything stays on this phone. With an account, your library and your stats are also stored on the server, encrypted: only your devices can read them. The server does see the minimum the account needs to work: the name and type of your devices, when they sign in and from which country, and your pulses. Your settings, downloads, lyrics and own music files never leave this phone.
+1847	Back to the original
+1848	1 added to “{0}”
+1849	Added. Tap to remove it.
+1850	Add songs
+1851	Search all of YouTube Music or pick from what you already listen to.
+1852	No songs
+1853	Tap to add it.
+1854	Tap a song to add it to “{0}”.
+1855	{0} added to “{1}”
+1856	Drag a song to change the order.
+1857	Drag a cover to change its place.
+1858	Drag a cover to move it. Drop it on a folder and it goes inside.
+1859	Keep at least one section visible.
+1860	Edit categories
+1861	Edit pinned
+1862	Choose what you want to see and drag ≡ to change the order.
+1863	This song isn’t on any album
+1864	Go to artist
+1865	Go to album
+1866	Couldn’t open the album. Check your connection.
+1867	Touch and hold a song, then drag it to change the order

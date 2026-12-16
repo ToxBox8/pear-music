@@ -1795,3 +1795,73 @@
 1795	Por elekti plurajn, tuŝu «Elekti» kaj poste tuŝu tiujn, kiujn vi volas.
 1796	Viaj sondosieroj. Tuŝu «Elekti» por elekti plurajn.
 1797	«Somero 2026» importita
+1798	Antaŭ forigo: biblioteko, statistikoj, kantotekstoj, agordoj kaj pulsoj
+1799	Elŝuti viajn datumojn
+1800	Tajpu vian restarigan ŝlosilon por forigi la konton.
+1801	Tio, kion vi havas en viaj aparatoj, restas.
+1802	Vi vidos ĝin en ĉiuj viaj aparatoj kaj povas nuligi antaŭ tiam, se ne estis vi.
+1803	Tenu premata por forigi mian konton nun
+1804	Preparado de viaj datumoj…
+1805	Ĉio perdiĝas
+1806	Sen atendi la 14 tagojn
+1807	Ni petos Face ID (aŭ vian restarigan ŝlosilon)
+1808	Ni petos vian fingrospuron (aŭ vian restarigan ŝlosilon)
+1809	Vi havas 14 tagojn por nuligi ĝin.
+1810	Via konto estas forigata ĉi-momente. Ne eblas malfari tion.
+1811	Via konto kaj tio, kio estas en la nubo, ankaŭ viaj pulsoj kaj la Fondinta kadro.
+1812	Via kodo de fondinto ne povas esti uzata denove.
+1813	Ĉi tie, en «Pli da opcioj», tuŝu «CSV-dosiero de Exportify» kaj elektu tiun dosieron. Venas ĉiuj kantoj.
+1814	Ĉi tie, en «Pli da opcioj», tuŝu «El SimpMusic» kaj elektu tiun dosieron.
+1815	Ĉi tie, en «Pli da opcioj», tuŝu «Importi kopion de la biblioteko» kaj elektu tiun dosieron. Aldoniĝas tio, kion vi ne havas, kaj nenio estas forigita.
+1816	CSV-dosiero de Exportify
+1817	Fermi la ludilon
+1818	Koloraj
+1819	Forĵeti la ŝanĝojn
+1820	El SimpMusic
+1821	El ĉi tiu aparato
+1822	En la retumilo, iru al exportify.app kaj tuŝu «Get started» por ensaluti per via Spotify-konto.
+1823	En la alia telefono, malfermu Hejmo › ⋯ › Agordoj › Helpo kaj subteno › Viaj datumoj › «Eksporti kopion». library.json-dosiero konserviĝas.
+1824	Ikonoj
+1825	Importi kopion de la biblioteko
+1826	Longaj ludlistoj de Spotify
+1827	Unukoloraj
+1828	Unukoloraj donas al ĉiuj ikonoj unu solan koloron, ankaŭ al tiuj en Agordoj.
+1829	Daŭrigi la redaktadon
+1830	SimpMusic, CSV-dosiero kaj kopio de la biblioteko
+1831	Sen atendi tiun daton
+1832	Ĝia .backup-kopio
+1833	Tuŝu «El ĉi tiu aparato». Malfermiĝas la dosierelektilo de via telefono.
+1834	Via konto foriĝos je {0} (post 1 tago)
+1835	Via konto foriĝos je {0} (post {1} tagoj)
+1836	Via konto foriĝos hodiaŭ, {0}
+1837	Revenas la etoso Vitro, la ludilo Normala, la koloroj de la kovrilo malŝaltitaj, la ikonoj de ĉiu etoso kaj la defaŭlta ordo de langetoj.
+1838	forigi konton nuligi la forigon
+1839	ikonoj koloroj unukolora blanka kaj nigra
+1840	Ĉu forĵeti la ŝanĝojn?
+1841	Kasedo kun bobenoj, kiujn vi turnas per fingro, vinilo, sur kiu oni povas «scratch»-i, aŭ la arĝenta Air. Tuŝu la etan ludilon por malfermi ĝin, glitu malsupren por eliri kaj longe premu ĝin por ŝanĝi.
+1842	En ⋯ estas Agordoj (etoso, ludilo, fenestraĵoj, viaj datumoj kaj helpo) kaj via nedeviga konto. En via cirklo, apude, via profilo kaj viaj pulsoj.
+1843	Fiksu ludliston, albumon aŭ dosierujon («Fiksi supre» en ĝia menuo) kaj vi havos ĝin ĉi tie, en la ordo kiun vi volas.
+1844	Normala, Kasedo, Vinilo aŭ Air. Oni ankaŭ ŝanĝas ĝin tenante premita la miniludilon. Por eliri el la ludilo, glitu malsupren.
+1845	Se vi havas konton, ĝi ne estas forigata: tio estas en Konto › Sekureco kaj konto.
+1846	Sen konto, ĉio estas nur en ĉi tiu telefono. Kun konto, via biblioteko kaj viaj statistikoj konserviĝas ankaŭ en la servilo, ĉifritaj: nur viaj aparatoj povas legi ilin. La servilo ja vidas la minimumon por ke la konto funkciu: la nomon kaj tipon de viaj aparatoj, kiam ili eniras kaj el kiu lando, kaj viajn pulsojn. Viaj agordoj, elŝutoj, kantotekstoj kaj dosieroj de propra muziko ne eliras el ĉi tiu telefono.
+1847	Reveni al la originala
+1848	1 aldonita al «{0}»
+1849	Aldonita. Tuŝu por forigi ĝin.
+1850	Aldoni kantojn
+1851	Serĉu en la tuta YouTube Music aŭ elektu el tio, kion vi jam aŭskultas.
+1852	Sen kantoj
+1853	Tuŝu por aldoni ĝin.
+1854	Tuŝu kanton por aldoni ĝin al «{0}».
+1855	{0} aldonitaj al «{1}»
+1856	Trenu kanton por ŝanĝi la ordon.
+1857	Trenu kovrilon por ŝanĝi ĝian lokon.
+1858	Trenu kovrilon por movi ĝin. Se vi lasas ĝin sur dosierujo, ĝi eniras.
+1859	Lasu almenaŭ unu sekcion videbla.
+1860	Redakti kategoriojn
+1861	Redakti fiksitajn
+1862	Elektu, kion vi volas vidi, kaj trenu ≡ por ŝanĝi la ordon.
+1863	Ĉi tiu kanto estas en neniu albumo
+1864	Iri al la artisto
+1865	Iri al la albumo
+1866	Ne eblis malfermi la albumon. Kontrolu vian konekton.
+1867	Tenu kanton premita kaj trenu ĝin por ŝanĝi la ordon

@@ -45,6 +45,10 @@ def num(v) -> str:
     return str(int(v)) if float(v).is_integer() else repr(float(v))
 
 
+def icon_tiles(t: dict) -> dict:
+    return {k: v for k, v in t["icon"].items() if not k.startswith("$") and k != "defaultStyle"}
+
+
 def gen_swift(t: dict) -> str:
     L = [f"// {HEADER}", "import SwiftUI", "", "enum Tokens {"]
     L.append("    enum Brand {")
@@ -112,10 +116,19 @@ def gen_swift(t: dict) -> str:
         for k, v in t["folder"][mode].items():
             L.append(f"        static let {k} = {swift_color(v)}")
         L.append("    }")
+    L.append("    /// Tejas de los iconos de Ajustes (docs/COLOR.md): nunca para texto ni botones.")
+    L.append("    struct IconTile { let light: Color; let dark: Color }")
+    L.append("    enum IconTiles {")
+    for k, v in icon_tiles(t).items():
+        L.append(f"        static let {k} = IconTile(light: {swift_color(v['light'])}, dark: {swift_color(v['dark'])})")
+    L.append("    }")
+    pares = ", ".join(f'"{k}": "{v}"' for k, v in t["icon"]["defaultStyle"].items())
+    L.append(f"    static let iconDefaultStyle: [String: String] = [{pares}]")
     e = t["motion"]["easeOut"]
     L.append("    enum Motion {")
     L.append(f"        static let easeOut: (Double, Double, Double, Double) = ({', '.join(num(x) for x in e)})")
-    for k in ("fast", "normal", "slow"):
+    L.append(f"        static let easeGrow: (Double, Double, Double, Double) = ({', '.join(num(x) for x in t['motion']['easeGrow'])})")
+    for k in ("fast", "normal", "back", "slow"):
         L.append(f"        static let {k}: Double = {num(t['motion'][k])}")
     L.append("    }")
     L.append("}")
@@ -191,10 +204,19 @@ def gen_kotlin(t: dict) -> str:
         for k, v in t["folder"][mode].items():
             L.append(f"        val {camel(k)} = {kotlin_color(v)}")
         L.append("    }")
+    L.append("    /** Tejas de los iconos de Ajustes (docs/COLOR.md): nunca para texto ni botones. */")
+    L.append("    data class IconTile(val light: Color, val dark: Color)")
+    L.append("    object IconTiles {")
+    for k, v in icon_tiles(t).items():
+        L.append(f"        val {camel(k)} = IconTile({kotlin_color(v['light'])}, {kotlin_color(v['dark'])})")
+    L.append("    }")
+    pares = ", ".join(f'"{k}" to "{v}"' for k, v in t["icon"]["defaultStyle"].items())
+    L.append(f"    val IconDefaultStyle: Map<String, String> = mapOf({pares})")
     e = t["motion"]["easeOut"]
     L.append("    object Motion {")
     L.append(f"        val EaseOut = floatArrayOf({', '.join(num(x) + 'f' for x in e)})")
-    for k in ("fast", "normal", "slow"):
+    L.append(f"        val EaseGrow = floatArrayOf({', '.join(num(x) + 'f' for x in t['motion']['easeGrow'])})")
+    for k in ("fast", "normal", "back", "slow"):
         L.append(f"        const val {camel(k)}Ms = {int(t['motion'][k] * 1000)}")
     L.append("    }")
     L.append("}")

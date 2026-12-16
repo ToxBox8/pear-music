@@ -127,10 +127,24 @@ object Tokens {
         val Edge = Color(0x14FFFFFF)
         val Well = Color(0x14FFFFFF)
     }
+    /** Tejas de los iconos de Ajustes (docs/COLOR.md): nunca para texto ni botones. */
+    data class IconTile(val light: Color, val dark: Color)
+    object IconTiles {
+        val Ai = IconTile(Color(0xFF2E4A8B), Color(0xFF4A68B0))
+        val Ruri = IconTile(Color(0xFF1F5FAE), Color(0xFF3175CE))
+        val Asagi = IconTile(Color(0xFF0B6F7A), Color(0xFF12818C))
+        val Wakatake = IconTile(Color(0xFF2D7449), Color(0xFF358454))
+        val Matcha = IconTile(Color(0xFF56702A), Color(0xFF617E31))
+        val Fuji = IconTile(Color(0xFF6A4C9C), Color(0xFF8465BD))
+        val Nezumi = IconTile(Color(0xFF5C626D), Color(0xFF707581))
+    }
+    val IconDefaultStyle: Map<String, String> = mapOf("glass" to "color", "air" to "mono", "neon" to "color", "plain" to "color")
     object Motion {
         val EaseOut = floatArrayOf(0.23f, 1f, 0.32f, 1f)
+        val EaseGrow = floatArrayOf(0.3f, 0.2f, 0.1f, 1f)
         const val FastMs = 150
         const val NormalMs = 250
+        const val BackMs = 320
         const val SlowMs = 420
     }
 }

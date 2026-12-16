@@ -1795,3 +1795,73 @@ No se puede escuchar en iPhone
 Para elegir varias, toca «Seleccionar» y después toca las que quieras.
 Tus archivos de audio. Toca «Seleccionar» para elegir varias.
 «Verano 2026» importada
+Antes de borrar: biblioteca, estadísticas, letras, ajustes y pulsos
+Descargar tus datos
+Escribe tu clave de recuperación para borrar la cuenta.
+Lo que tienes en tus dispositivos se queda.
+Lo verás en todos tus dispositivos y puedes cancelarlo antes de que pasen, por si no has sido tú.
+Mantén para borrar mi cuenta ahora
+Preparando tus datos…
+Se pierde todo
+Sin esperar los 14 días
+Te pediremos Face ID (o tu clave de recuperación)
+Te pediremos tu huella (o tu clave de recuperación)
+Tienes 14 días para cancelarlo.
+Tu cuenta se borra en este momento. No se puede deshacer.
+Tu cuenta y lo que hay en la nube, también tus pulsos y el marco Fundador.
+Tu código de fundador no se puede volver a usar.
+Aquí, en «Más opciones», toca «Archivo CSV de Exportify» y elige ese archivo. Vienen todas las canciones.
+Aquí, en «Más opciones», toca «Desde SimpMusic» y elige ese archivo.
+Aquí, en «Más opciones», toca «Importar copia de la biblioteca» y elige ese archivo. Se añade lo que no tengas y no se borra nada.
+Archivo CSV de Exportify
+Cerrar el reproductor
+De colores
+Descartar los cambios
+Desde SimpMusic
+Desde este dispositivo
+En el navegador, entra en exportify.app y toca «Get started» para entrar con tu cuenta de Spotify.
+En el otro móvil, abre Inicio › ⋯ › Ajustes › Ayuda y soporte › Tus datos › «Exportar copia». Se guarda un archivo library.json.
+Iconos
+Importar copia de la biblioteca
+Listas largas de Spotify
+Monocromo
+Monocromo pone todos los iconos de un solo color, también los de Ajustes.
+Seguir editando
+SimpMusic, archivo CSV y copia de la biblioteca
+Sin esperar a esa fecha
+Su copia .backup
+Toca «Desde este dispositivo». Se abre el selector de archivos de tu móvil.
+Tu cuenta se borrará el {0} (dentro de 1 día)
+Tu cuenta se borrará el {0} (dentro de {1} días)
+Tu cuenta se borrará hoy, {0}
+Vuelven el tema Cristal, el reproductor Normal, los colores de la portada apagados, los iconos de cada tema y el orden de pestañas de fábrica.
+borrar eliminar cuenta cancelar el borrado
+iconos colores monocromo blanco y negro tejas
+¿Descartar los cambios?
+Casete con bobinas que giras con el dedo, vinilo que se puede «scratchear» o el Air plateado. Toca el mini reproductor para abrirlo, desliza hacia abajo para salir y mantenlo pulsado para cambiar.
+En ⋯ están Ajustes (tema, reproductor, widgets, tus datos y ayuda) y tu cuenta opcional. En tu círculo, al lado, tu perfil y tus pulsos.
+Fija una playlist, un álbum o una carpeta («Fijar arriba» en su menú) y lo tendrás aquí, en el orden que quieras.
+Normal, Casete, Vinilo o Air. También se cambia manteniendo pulsado el mini reproductor. Para salir del reproductor, desliza hacia abajo.
+Si tienes cuenta, no la borra: eso está en Cuenta › Seguridad y cuenta.
+Sin cuenta, todo está sólo en este móvil. Con cuenta, tu biblioteca y tus estadísticas se guardan también en el servidor, cifradas: sólo tus dispositivos pueden leerlas. El servidor sí ve lo justo para que la cuenta funcione: el nombre y el tipo de tus dispositivos, cuándo entran y desde qué país, y tus pulsos. Tus ajustes, descargas, letras y archivos de música propia no salen de este móvil.
+Volver a la original
+1 añadida a «{0}»
+Añadida. Toca para quitarla.
+Añadir canciones
+Busca en todo YouTube Music o elige entre lo que ya escuchas.
+Sin canciones
+Toca para añadirla.
+Toca una canción para añadirla a «{0}».
+{0} añadidas a «{1}»
+Arrastra una canción para cambiar el orden.
+Arrastra una portada para cambiarla de sitio.
+Arrastra una portada para moverla. Si la dejas encima de una carpeta, entra dentro.
+Deja al menos una sección a la vista.
+Editar categorías
+Editar fijados
+Elige qué quieres ver y arrastra ≡ para cambiar el orden.
+Esta canción no está en ningún álbum
+Ir al artista
+Ir al álbum
+No se ha podido abrir el álbum. Comprueba tu conexión.
+Mantén pulsada una canción y arrástrala para cambiar el orden

@@ -1795,3 +1795,73 @@
 1795	Para escolher várias, toca em «Selecionar» e depois toca nas que quiseres.
 1796	Os teus ficheiros de áudio. Toca em «Selecionar» para escolher vários.
 1797	«Verão 2026» importada
+1798	Antes de apagar: biblioteca, estatísticas, letras, definições e pulsos
+1799	Transferir os teus dados
+1800	Escreve a tua chave de recuperação para apagar a conta.
+1801	O que tens nos teus dispositivos fica.
+1802	Vais vê-lo em todos os teus dispositivos e podes cancelar antes disso, caso não tenhas sido tu.
+1803	Mantém premido para apagar a minha conta agora
+1804	A preparar os teus dados…
+1805	Perdes tudo
+1806	Sem esperar os 14 dias
+1807	Vamos pedir-te o Face ID (ou a tua chave de recuperação)
+1808	Vamos pedir-te a impressão digital (ou a tua chave de recuperação)
+1809	Tens 14 dias para cancelar.
+1810	A tua conta é apagada neste momento. Não é possível anular.
+1811	A tua conta e o que está na nuvem, incluindo os teus pulsos e a moldura Fundador.
+1812	O teu código de fundador não pode voltar a ser usado.
+1813	Aqui, em «Mais opções», toca em «Ficheiro CSV do Exportify» e escolhe esse ficheiro. Vêm todas as canções.
+1814	Aqui, em «Mais opções», toca em «Do SimpMusic» e escolhe esse ficheiro.
+1815	Aqui, em «Mais opções», toca em «Importar cópia da biblioteca» e escolhe esse ficheiro. Junta-se o que não tiveres e não se apaga nada.
+1816	Ficheiro CSV do Exportify
+1817	Fechar o leitor
+1818	Às cores
+1819	Descartar as alterações
+1820	Do SimpMusic
+1821	Deste dispositivo
+1822	No navegador, entra em exportify.app e toca em «Get started» para entrar com a tua conta do Spotify.
+1823	No outro telemóvel, abre Início › ⋯ › Definições › Ajuda e suporte › Os teus dados › «Exportar cópia». É guardado um ficheiro library.json.
+1824	Ícones
+1825	Importar cópia da biblioteca
+1826	Listas longas do Spotify
+1827	Monocromático
+1828	Monocromático põe todos os ícones de uma só cor, também os das Definições.
+1829	Continuar a editar
+1830	SimpMusic, ficheiro CSV e cópia da biblioteca
+1831	Sem esperar por essa data
+1832	A sua cópia .backup
+1833	Toca em «Deste dispositivo». Abre-se o seletor de ficheiros do telemóvel.
+1834	A tua conta será apagada a {0} (daqui a 1 dia)
+1835	A tua conta será apagada a {0} (daqui a {1} dias)
+1836	A tua conta será apagada hoje, {0}
+1837	Voltam o tema Vidro, o leitor Normal, as cores da capa desligadas, os ícones de cada tema e a ordem de separadores de fábrica.
+1838	apagar eliminar conta cancelar a eliminação
+1839	ícones cores monocromático preto e branco
+1840	Descartar as alterações?
+1841	Cassete com bobinas que rodas com o dedo, vinil que se pode «scratchar» ou o Air prateado. Toca no minileitor para o abrir, desliza para baixo para sair e mantém-no premido para mudar.
+1842	Em ⋯ estão as Definições (tema, leitor, widgets, os teus dados e ajuda) e a tua conta opcional. No teu círculo, ao lado, o teu perfil e os teus pulsos.
+1843	Fixa uma playlist, um álbum ou uma pasta («Fixar em cima» no seu menu) e tê-lo-ás aqui, pela ordem que quiseres.
+1844	Normal, Cassete, Vinil ou Air. Também se muda mantendo premido o minileitor. Para sair do leitor, desliza para baixo.
+1845	Se tens conta, não a apaga: isso está em Conta › Segurança e conta.
+1846	Sem conta, tudo está só neste telemóvel. Com conta, a tua biblioteca e as tuas estatísticas guardam-se também no servidor, cifradas: só os teus dispositivos as podem ler. O servidor vê, isso sim, o mínimo para a conta funcionar: o nome e o tipo dos teus dispositivos, quando entram e de que país, e os teus pulsos. As tuas definições, transferências, letras e ficheiros de música própria não saem deste telemóvel.
+1847	Voltar à original
+1848	1 adicionada a «{0}»
+1849	Adicionada. Toca para a retirar.
+1850	Adicionar músicas
+1851	Procura em todo o YouTube Music ou escolhe entre o que já ouves.
+1852	Sem músicas
+1853	Toca para a adicionar.
+1854	Toca numa música para a adicionar a «{0}».
+1855	{0} adicionadas a «{1}»
+1856	Arrasta uma música para mudar a ordem.
+1857	Arrasta uma capa para a mudar de sítio.
+1858	Arrasta uma capa para a mover. Se a largares em cima de uma pasta, entra lá dentro.
+1859	Deixa pelo menos uma secção à vista.
+1860	Editar categorias
+1861	Editar fixados
+1862	Escolhe o que queres ver e arrasta ≡ para mudar a ordem.
+1863	Esta música não está em nenhum álbum
+1864	Ir para o artista
+1865	Ir para o álbum
+1866	Não foi possível abrir o álbum. Verifica a tua ligação.
+1867	Mantém premida uma música e arrasta-a para mudar a ordem

@@ -1795,3 +1795,73 @@
 1795	Per a triar-ne diverses, toca «Selecciona» i després toca les que vulgues.
 1796	Els teus arxius d'àudio. Toca «Selecciona» per a triar-ne diversos.
 1797	«Estiu 2026» importada
+1798	Abans d'esborrar: biblioteca, estadístiques, lletres, configuració i polsos
+1799	Baixa les teues dades
+1800	Escriu la teua clau de recuperació per a esborrar el compte.
+1801	El que tens als teus dispositius es queda.
+1802	Ho veuràs en tots els teus dispositius i ho pots cancel·lar abans que passen, per si no has sigut tu.
+1803	Mantín per a esborrar el meu compte ara
+1804	S'estan preparant les teues dades…
+1805	Es perd tot
+1806	Sense esperar els 14 dies
+1807	Et demanarem Face ID (o la teua clau de recuperació)
+1808	Et demanarem l'empremta (o la teua clau de recuperació)
+1809	Tens 14 dies per a cancel·lar-ho.
+1810	El teu compte s'esborra en este moment. No es pot desfer.
+1811	El teu compte i el que hi ha al núvol, també els teus polsos i el marc Fundador.
+1812	El teu codi de fundador no es pot tornar a fer servir.
+1813	Aquí, a «Més opcions», toca «Fitxer CSV d'Exportify» i tria este fitxer. Hi venen totes les cançons.
+1814	Aquí, a «Més opcions», toca «Des de SimpMusic» i tria este fitxer.
+1815	Aquí, a «Més opcions», toca «Importa una còpia de la biblioteca» i tria este fitxer. S'afegeix el que no tingues i no s'esborra res.
+1816	Fitxer CSV d'Exportify
+1817	Tanca el reproductor
+1818	De colors
+1819	Descarta els canvis
+1820	Des de SimpMusic
+1821	Des d'este dispositiu
+1822	Al navegador, entra a exportify.app i toca «Get started» per entrar amb el teu compte de Spotify.
+1823	A l'altre mòbil, obre Inici › ⋯ › Configuració › Ajuda i suport › Les teues dades › «Exporta una còpia». Es desa un fitxer library.json.
+1824	Icones
+1825	Importa una còpia de la biblioteca
+1826	Llistes llargues de Spotify
+1827	Monocrom
+1828	Monocrom posa totes les icones d'un sol color, també les de Configuració.
+1829	Continua editant
+1830	SimpMusic, fitxer CSV i còpia de la biblioteca
+1831	Sense esperar esta data
+1832	La seua còpia .backup
+1833	Toca «Des d'este dispositiu». S'obre el selector de fitxers del mòbil.
+1834	El teu compte s'esborrarà el {0} (d'aquí a 1 dia)
+1835	El teu compte s'esborrarà el {0} (d'aquí a {1} dies)
+1836	El teu compte s'esborrarà avui, {0}
+1837	Tornen el tema Vidre, el reproductor Normal, els colors de la portada apagats, les icones de cada tema i l'ordre de pestanyes de fàbrica.
+1838	esborrar eliminar compte cancel·lar l'esborrament
+1839	icones colors monocrom blanc i negre
+1840	Vols descartar els canvis?
+1841	Casset amb bobines que gires amb el dit, vinil que es pot «scratchejar» o l'Air platejat. Toca el minireproductor per obrir-lo, llisca cap avall per eixir-ne i mantín-lo premut per canviar.
+1842	En ⋯ estan els Ajustos (tema, reproductor, ginys, les teues dades i ajuda) i el teu compte opcional. Al teu cercle, al costat, el teu perfil i els teus polsos.
+1843	Fixa una playlist, un àlbum o una carpeta («Fixa a dalt» al seu menú) i el tindràs ací, en l'orde que vulgues.
+1844	Normal, Casset, Vinil o Air. També es canvia mantenint premut el minireproductor. Per eixir del reproductor, llisca cap avall.
+1845	Si tens compte, no l'esborra: això està en Compte › Seguretat i compte.
+1846	Sense compte, tot està només en este mòbil. Amb compte, la teua biblioteca i les teues estadístiques es guarden també en el servidor, xifrades: només els teus dispositius les poden llegir. El servidor sí que veu el mínim perquè el compte funcione: el nom i el tipus dels teus dispositius, quan entren i des de quin país, i els teus polsos. Els teus ajustos, les descàrregues, les lletres i els arxius de música pròpia no ixen d'este mòbil.
+1847	Torna a l'original
+1848	1 afegida a «{0}»
+1849	Afegida. Toca per a llevar-la.
+1850	Afig cançons
+1851	Busca en tot YouTube Music o tria entre el que ja escoltes.
+1852	Sense cançons
+1853	Toca per a afegir-la.
+1854	Toca una cançó per a afegir-la a «{0}».
+1855	{0} afegides a «{1}»
+1856	Arrossega una cançó per canviar l'ordre.
+1857	Arrossega una portada per canviar-la de lloc.
+1858	Arrossega una portada per moure-la. Si la deixes damunt d'una carpeta, entra dins.
+1859	Deixa almenys una secció a la vista.
+1860	Editar categories
+1861	Editar fixats
+1862	Tria què vols veure i arrossega ≡ per canviar l'ordre.
+1863	Esta cançó no està en cap àlbum
+1864	Anar a l'artista
+1865	Anar a l'àlbum
+1866	No s'ha pogut obrir l'àlbum. Comprova la connexió.
+1867	Mantín premuda una cançó i arrossega-la per a canviar l'orde
