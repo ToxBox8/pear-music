@@ -1865,3 +1865,10 @@
 1865	Go to album
 1866	Couldn’t open the album. Check your connection.
 1867	Touch and hold a song, then drag it to change the order
+1868	Opens their profile
+1869	Move down
+1870	Choose which artist to go to
+1871	Hidden
+1872	Position {0} of {1}
+1873	Shown
+1874	Move up

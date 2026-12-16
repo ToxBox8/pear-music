@@ -594,8 +594,8 @@ struct Fila: View {
     let titulo: String
     var subtitulo: String? = nil
     var icono: String? = nil
-    /// El icono en una baldosa de color (`iconPalette` en Android).
-    var paleta: Int? = nil
+    /// El icono en una teja de color (`teja` en Android).
+    var paleta: Tokens.IconTile? = nil
     /// Lo que ya no se puede tocar (una encuesta hecha): el título apagado. Los colores van explícitos, así que
     /// `.disabled` solo no lo apagaría.
     var apagada = false
@@ -608,7 +608,7 @@ struct Fila: View {
     var body: some View {
         HStack(spacing: 12) {
             if let icono, let paleta {
-                GradientIcon(systemName: icono, palette: paleta, size: 30).accessibilityHidden(true)
+                TejaIcono(systemName: icono, teja: paleta, size: 30)
             } else if let icono {
                 Image(systemName: icono).font(.body).frame(width: 28)
                     .foregroundStyle(rojo ? Color.red : Color(uiColor: .label)).accessibilityHidden(true)
@@ -683,11 +683,7 @@ private struct CuentaSinCrear: View {
                 }
                 .accessibilityIdentifier("entrarConClave")
             } header: { Text(L("¿Ya tienes cuenta en otro dispositivo?")) }
-            // Pulsos (3-A): qué son, aunque aún no haya cuenta (la pantalla ofrece crearla).
-            Section {
-                Button { nav.ir(.pulsos) } label: { Fila(titulo: L("Pulsos"), subtitulo: L("Qué son y cómo se ganan"), pulsos: true, flecha: true) }
-                    .accessibilityIdentifier("filaPulsos")
-            }
+            // Pulsos ya no está aquí: sólo se abre desde «Tu perfil» (DECISIONS 128, bloque N).
             // Plegado: por qué crearla (los mismos puntos que AccountPitch de la guía inicial). El `DisclosureGroup` dice
             // a VoiceOver si está abierto, como `FoldRow` en Android.
             Section {
@@ -999,14 +995,7 @@ private struct CuentaConectada: View {
                     .accessibilityIdentifier("loQueSeSincroniza")
             } footer: { Text(L("Tu biblioteca viaja cifrada: el servidor no puede leerla.")) }
 
-            // 3b. Pulsos (3-A): la fila dice el saldo en cuanto se sabe (se pide al abrir Cuenta; si falla, sin valor).
-            Section {
-                Button { nav.ir(.pulsos) } label: {
-                    Fila(titulo: L("Pulsos"), pulsos: true, valor: pulsos.vista.saldo.map(PulsosEstado.cifra), flecha: true)
-                }
-                .accessibilityIdentifier("filaPulsos")
-            }
-            .task { await pulsos.cargar() }
+            // 3b. Pulsos ya no está aquí: sólo desde «Tu perfil» (DECISIONS 128, bloque N), con el saldo.
 
             // 4. Plegado: la clave, el nombre, los términos, quitar los demás, cerrar sesión y borrar. Como «Avanzado».
             Section {
@@ -1417,16 +1406,16 @@ struct AccountPitch: View {
 struct PuntosCuenta: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            point("lock.fill", 5, L("Tu biblioteca, cifrada en la nube"), L("Sólo tú tienes la clave. Ni siquiera nosotros podemos leerla."))
-            point("iphone.gen3", 2, L("Pásala a otro dispositivo"), L("Playlists y favoritos en un minuto, también entre iPhone y Android."))
-            point("heart.fill", 0, L("Ayudas a mejorar Jiyu Pulse"), L("Saber cuántos sois nos dice dónde poner el esfuerzo."))
-            point("sparkles", 4, L("Muy pronto, ventajas"), L("Estamos preparando cosas solo para quien tenga cuenta. Te avisaremos en Avisos."))
+            point("lock.fill", Tokens.IconTiles.ruri, L("Tu biblioteca, cifrada en la nube"), L("Sólo tú tienes la clave. Ni siquiera nosotros podemos leerla."))
+            point("iphone.gen3", Tokens.IconTiles.asagi, L("Pásala a otro dispositivo"), L("Playlists y favoritos en un minuto, también entre iPhone y Android."))
+            point("heart.fill", Tokens.IconTiles.wakatake, L("Ayudas a mejorar Jiyu Pulse"), L("Saber cuántos sois nos dice dónde poner el esfuerzo."))
+            point("sparkles", Tokens.IconTiles.fuji, L("Muy pronto, ventajas"), L("Estamos preparando cosas solo para quien tenga cuenta. Te avisaremos en Avisos."))
         }
     }
 
-    private func point(_ icon: String, _ palette: Int, _ title: String, _ text: String) -> some View {
+    private func point(_ icon: String, _ teja: Tokens.IconTile, _ title: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            GradientIcon(systemName: icon, palette: palette, size: 30)
+            TejaIcono(systemName: icon, teja: teja, size: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

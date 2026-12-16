@@ -75,16 +75,17 @@ struct TarjetaAviso: View {
 
 /// De dónde se importa.
 enum Origen: String, CaseIterable, Hashable {
-    case dispositivo, appleMusic, spotify, youTube, simpMusic, copia
+    case dispositivo, appleMusic, spotify, youTube, simpMusic, csv, copia
 
     var titulo: String {
         switch self {
-        case .dispositivo: return L("Música de este dispositivo")
+        case .dispositivo: return L("Desde este dispositivo")
         case .appleMusic: return L("Desde Apple Music")
         case .spotify: return L("Desde Spotify")
         case .youTube: return L("Desde YouTube Music")
-        case .simpMusic: return L("Copia de SimpMusic")
-        case .copia: return L("Importar copia")
+        case .simpMusic: return L("Desde SimpMusic")
+        case .csv: return L("Archivo CSV de Exportify")
+        case .copia: return L("Importar copia de la biblioteca")
         }
     }
     var subtitulo: String {
@@ -94,7 +95,8 @@ enum Origen: String, CaseIterable, Hashable {
         case .appleMusic: return L("Con el enlace de una playlist")
         case .spotify: return L("Con el enlace o con un archivo de Exportify")
         case .youTube: return L("Con el enlace de una playlist o un álbum. Llegan exactas.")
-        case .simpMusic: return L("Sus playlists, exactas")
+        case .simpMusic: return L("Su copia .backup")
+        case .csv: return L("Listas largas de Spotify")
         case .copia: return L("Un library.json de Jiyu Pulse, sin borrar nada")
         }
     }
@@ -103,15 +105,18 @@ enum Origen: String, CaseIterable, Hashable {
         case .dispositivo: return "iphone"
         case .appleMusic, .spotify, .youTube: return "link"
         case .simpMusic: return "clock.arrow.circlepath"
+        case .csv: return "doc.text"
         case .copia: return "square.and.arrow.down"
         }
     }
-    /// El logo oficial de un color (docs/legal/marcas-terceros.md, DECISIONS 114): negro en claro y blanco en oscuro,
-    /// tal cual (sin teñir). YouTube Music no ofrece su icono a terceros: sólo el nombre, con el icono de enlace.
-    func logo(oscuro: Bool) -> String? {
+    /// El logo oficial (docs/legal/marcas-terceros.md, DECISIONS 114 y bloque N), tal cual y sin teñir: con los iconos
+    /// «De colores», Apple Music el suyo de color y Spotify el verde sólo si la fila es blanca o negra pura y opaca (lo
+    /// dice su guía: tema Sistema en claro); si no, negro en claro y blanco en oscuro. YouTube Music no ofrece su icono a
+    /// terceros: sólo el nombre, con el icono de enlace. Como `Origen.logo()` de Android.
+    func logo(oscuro: Bool, color: Bool, filaPura: Bool) -> String? {
         switch self {
-        case .appleMusic: return oscuro ? "marca-apple-music-blanco" : "marca-apple-music-negro"
-        case .spotify: return oscuro ? "marca-spotify-blanco" : "marca-spotify-negro"
+        case .appleMusic: return color ? "marca-apple-music-color" : (oscuro ? "marca-apple-music-blanco" : "marca-apple-music-negro")
+        case .spotify: return color && filaPura ? "marca-spotify-verde" : (oscuro ? "marca-spotify-blanco" : "marca-spotify-negro")
         default: return nil
         }
     }
@@ -120,7 +125,7 @@ enum Origen: String, CaseIterable, Hashable {
     var pasos: [String] {
         switch self {
         case .dispositivo: return [
-            L("Toca «Música de este dispositivo». Se abre el selector de archivos de tu móvil."),
+            L("Toca «Desde este dispositivo». Se abre el selector de archivos de tu móvil."),
             L("Busca tus canciones. Suelen estar en «Audio», «Música» o «Descargas»."),
             L("Para elegir varias, toca «Seleccionar» y después toca las que quieras."),
             L("Toca «Seleccionar» o «Abrir». Jiyu Pulse hace una copia de cada una."),
@@ -147,13 +152,18 @@ enum Origen: String, CaseIterable, Hashable {
         ]
         case .simpMusic: return [
             L("En SimpMusic, ve a Ajustes › Copia de seguridad y haz una copia. Se guarda un archivo .backup."),
-            L("Aquí, toca «Copia de SimpMusic» y elige ese archivo."),
+            L("Aquí, en «Más opciones», toca «Desde SimpMusic» y elige ese archivo."),
             L("Marca las playlists que quieras traer y toca «Importar»."),
         ]
+        case .csv: return [
+            L("En el navegador, entra en exportify.app y toca «Get started» para entrar con tu cuenta de Spotify."),
+            L("Busca la playlist y toca «Export»: se guarda un archivo .csv en Descargas."),
+            L("Aquí, en «Más opciones», toca «Archivo CSV de Exportify» y elige ese archivo. Vienen todas las canciones."),
+        ]
         case .copia: return [
-            L("En el otro móvil, abre Biblioteca › + › Importar música › «Exportar copia». Se guarda un archivo library.json."),
+            L("En el otro móvil, abre Inicio › ⋯ › Ajustes › Ayuda y soporte › Tus datos › «Exportar copia». Se guarda un archivo library.json."),
             L("Pásalo a este móvil (por ejemplo, por correo o con tu nube)."),
-            L("Aquí, toca «Importar copia» y elige ese archivo. Se añade lo que no tengas y no se borra nada."),
+            L("Aquí, en «Más opciones», toca «Importar copia de la biblioteca» y elige ese archivo. Se añade lo que no tengas y no se borra nada."),
         ]
         }
     }
@@ -162,26 +172,43 @@ enum Origen: String, CaseIterable, Hashable {
 /// Lo que se apila en la hoja: el enlace de un servicio o la guía de una opción.
 enum PasoImportar: Hashable { case enlace(Origen), guia(Origen) }
 
-/// La lista de la hoja. `elegir` abre una opción; `guia`, su ⓘ.
+/// La lista de la hoja (bloque N): arriba Spotify, Apple Music, YouTube Music y este dispositivo; plegado en «Más
+/// opciones» (`importMore`, como Android), SimpMusic, el CSV de Exportify y la copia de la biblioteca. «Exportar copia»
+/// está en Ajustes › Ayuda y soporte › Tus datos. `elegir` abre una opción; `guia`, su ⓘ.
 struct ListaImportar: View {
     let elegir: (Origen) -> Void
     let guia: (Origen) -> Void
-    let exportar: () -> Void
     let activa: Bool
+    @AppStorage("importMore") private var abierto = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         Section {
-            ForEach([Origen.dispositivo, .appleMusic, .spotify, .youTube], id: \.self) { FilaOrigen(o: $0, elegir: elegir, guia: guia) }
+            ForEach([Origen.spotify, .appleMusic, .youTube, .dispositivo], id: \.self) { FilaOrigen(o: $0, elegir: elegir, guia: guia) }
         }
         .filaDeHoja()
         .disabled(!activa)
         Section {
-            FilaOrigen(o: .simpMusic, elegir: elegir, guia: guia)
-            FilaOrigen(o: .copia, elegir: elegir, guia: guia)
-            Button(action: exportar) {
-                Fila(titulo: L("Exportar copia"), subtitulo: L("Guarda tu biblioteca en un library.json"), icono: "square.and.arrow.up")
+            Button {
+                withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) { abierto.toggle() }
+            } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Más opciones")).foregroundStyle(Color(uiColor: .label))
+                        Text(L("SimpMusic, archivo CSV y copia de la biblioteca")).font(.footnote).foregroundStyle(Color(uiColor: .secondaryLabel))
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Color(uiColor: .tertiaryLabel))
+                        .rotationEffect(.degrees(abierto ? 180 : 0))
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
             }
-            .accessibilityIdentifier("exportarCopia")
-        } header: { Text(L("Otras")) }
+            .buttonStyle(.plain)
+            .accessibilityValue(abierto ? L("Abierto") : L("Cerrado"))
+            .accessibilityIdentifier("masOpcionesImportar")
+            if abierto {
+                ForEach([Origen.simpMusic, .csv, .copia], id: \.self) { FilaOrigen(o: $0, elegir: elegir, guia: guia) }
+            }
+        }
         .filaDeHoja()
         .disabled(!activa)
     }
@@ -192,11 +219,15 @@ private struct FilaOrigen: View {
     let elegir: (Origen) -> Void
     let guia: (Origen) -> Void
     @Environment(\.colorScheme) private var scheme
+    @AppStorage("iconStyle") private var estilo = ""
+    @AppStorage("theme") private var tema = AppTheme.glass.rawValue
     var body: some View {
         HStack(spacing: 0) {
             Button { elegir(o) } label: {
                 HStack(spacing: 12) {
-                    if let logo = o.logo(oscuro: scheme == .dark) {
+                    // Fila blanca pura: sólo en el tema Sistema en claro (en oscuro, el gris de las filas no es negro puro).
+                    let pura = tema == AppTheme.plain.rawValue && scheme == .light
+                    if let logo = o.logo(oscuro: scheme == .dark, color: !EstiloIconos.monocromo(elegido: estilo, tema: tema), filaPura: pura) {
                         // El logo tal cual, a 26 pt (por encima del mínimo de Spotify, con su zona libre).
                         Image(logo).resizable().renderingMode(.original).scaledToFit().frame(width: 26, height: 26).frame(width: 28)
                             .accessibilityHidden(true)

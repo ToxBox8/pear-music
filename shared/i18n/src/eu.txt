@@ -1865,3 +1865,10 @@
 1865	Joan albumera
 1866	Ezin izan da albuma ireki. Egiaztatu konexioa.
 1867	Eduki sakatuta abesti bat eta arrastatu ordena aldatzeko
+1868	Haren profila irekitzen du
+1869	Jaitsi
+1870	Aukeratu zein artistarengana joan
+1871	Ez da ikusten
+1872	{0}. postua, {1}etik
+1873	Ikusten da
+1874	Igo

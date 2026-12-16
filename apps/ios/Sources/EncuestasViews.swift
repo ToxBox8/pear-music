@@ -102,7 +102,7 @@ struct SeccionEncuestas: View {
                         Button { abrir(e) } label: {
                             Fila(titulo: e.titulo,
                                  subtitulo: e.hecha ? L("Hecha. ¡Gracias!") : L("+{0} pulsos · hasta el {1}", e.pulsos, fechaEncuesta(e.hasta - 1)),
-                                 icono: "checklist", paleta: 5, apagada: e.hecha, flecha: !e.hecha)
+                                 icono: "checklist", paleta: Tokens.IconTiles.ruri, apagada: e.hecha, flecha: !e.hecha)
                         }
                         .filaBaja(6)
                         .disabled(e.hecha)
@@ -133,7 +133,7 @@ struct SeccionEncuestasSinCuenta: View {
     var body: some View {
         Section {
             Button(action: crearCuenta) {
-                Fila(titulo: L("Crea tu cuenta para responderlas"), icono: "checklist", paleta: 5, flecha: true)
+                Fila(titulo: L("Crea tu cuenta para responderlas"), icono: "checklist", paleta: Tokens.IconTiles.ruri, flecha: true)
             }
             .filaBaja(6)
             .accessibilityIdentifier("encuestasSinCuenta")

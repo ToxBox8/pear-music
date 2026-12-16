@@ -308,7 +308,7 @@ struct AvisosView: View {
         Form {
             Section {
                 Toggle(isOn: $notificar) {
-                    SettingsRow(icon: "bell.badge.fill", palette: 4, title: L("Notificar en el móvil"), value: nil)
+                    SettingsRow(icon: "bell.badge.fill", teja: Tokens.IconTiles.ai, title: L("Notificar en el móvil"), value: nil)
                 }
                 .onChange(of: notificar) { nuevo in
                     store.notificar = nuevo

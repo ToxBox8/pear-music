@@ -282,14 +282,14 @@ enum WhatsNew {
     /// Versión «mayor.menor»: los arreglos (2.1.1) no vuelven a enseñar el panel.
     static var current: String { AboutView.version.split(separator: ".").prefix(2).joined(separator: ".") }
 
-    struct Item: Identifiable { let id = UUID(); let icon: String; let palette: Int; let title: String; let text: String }
+    struct Item: Identifiable { let id = UUID(); let icon: String; let teja: Tokens.IconTile; let title: String; let text: String }
 
     static var items: [Item] { [
         // 2.3 (cambio de nombre y marca Shu). Texto público: lo aprueba Toxbox antes de publicar.
-        Item(icon: "power", palette: 0, title: L("Ahora se llama Jiyu Pulse"), text: L("«Jiyu» es «libertad» en japonés. Es la misma app: conservas tu biblioteca, tus descargas y tus ajustes.")),
-        Item(icon: "paintpalette.fill", palette: 4, title: L("Un color nuevo: shu"), text: L("El bermellón de los sellos japoneses, en botones, progreso y favoritos. Los textos en color se leen mejor, en claro y en oscuro.")),
-        Item(icon: "app.fill", palette: 5, title: L("Icono nuevo"), text: L("El botón de encendido de siempre, simétrico, más grande y en shu sobre negro.")),
-        Item(icon: "circle.lefthalf.filled", palette: 7, title: L("Colores de la portada, más legibles"), text: L("Con los colores de la canción, el texto de los botones elige solo si va claro u oscuro.")),
+        Item(icon: "power", teja: Tokens.IconTiles.nezumi, title: L("Ahora se llama Jiyu Pulse"), text: L("«Jiyu» es «libertad» en japonés. Es la misma app: conservas tu biblioteca, tus descargas y tus ajustes.")),
+        Item(icon: "paintpalette.fill", teja: Tokens.IconTiles.fuji, title: L("Un color nuevo: shu"), text: L("El bermellón de los sellos japoneses, en botones, progreso y favoritos. Los textos en color se leen mejor, en claro y en oscuro.")),
+        Item(icon: "app.fill", teja: Tokens.IconTiles.ruri, title: L("Icono nuevo"), text: L("El botón de encendido de siempre, simétrico, más grande y en shu sobre negro.")),
+        Item(icon: "circle.lefthalf.filled", teja: Tokens.IconTiles.asagi, title: L("Colores de la portada, más legibles"), text: L("Con los colores de la canción, el texto de los botones elige solo si va claro u oscuro.")),
     ] }
 }
 
@@ -306,7 +306,7 @@ struct WhatsNewView: View {
                     VStack(alignment: .leading, spacing: 22) {
                         ForEach(WhatsNew.items) { item in
                             HStack(alignment: .top, spacing: 16) {
-                                GradientIcon(systemName: item.icon, palette: item.palette, size: 40)
+                                TejaIcono(systemName: item.icon, teja: item.teja, size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.title).font(.headline)
                                     Text(item.text).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

@@ -35,7 +35,7 @@ struct HomeView: View {
     @State private var failed = false
     @State private var shelvesLanguage = ""
     /// El fijado abierto con un toque (`PinnedRow`, DECISIONS 122).
-    @State private var fijado = Apertura<UUID>()
+    @State private var fijado = Apertura<String>()
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: Date()) {
@@ -115,26 +115,28 @@ struct HomeView: View {
             .navigationDestination(for: RemoteArtist.self) { ArtistView(artist: $0) }
             .navigationDestination(for: UUID.self) { PlaylistV11View(playlistID: $0) }
             // Los Fijados de arriba (DECISIONS 122): fuera del LazyVStack.
-            .destinoAbierto($fijado) { PlaylistV11View(playlistID: $0) }
+            .destinoAbierto($fijado) { id in Fijado.todos(library, order: UserDefaults.standard.string(forKey: "pinnedOrder") ?? "").first { $0.id == id }?.destino() }
             .toolbar {
                 // 3-C (lo decidió Toxbox): a la izquierda, el Jam y la campana; a la derecha, tu círculo («Tu perfil») y ⋯
                 // con Ajustes, Cuenta y Pulsos. Ya no hay engranaje. Igual que la cabecera de `HomeScreen` en Android.
                 ToolbarItemGroup(placement: .navigationBarLeading) {
-                    Button { jam.showSheet = true } label: {
+                    Button { jam.abrir(desde: OrigenZoom.jam) } label: {
                         Image(systemName: jam.isActive ? "person.3.fill" : "person.3")
                             .tourTarget("jam")
                     }
+                    .origenZoom(OrigenZoom.jam)
                     .accessibilityLabel(jam.isActive ? L("Abrir el Jam") : L("Jam con amigos"))
                     AvisosBell { showAvisos = true }
                 }
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     BotonPerfil { showPerfil = true }
-                    MenuInicio(ajustes: { showSettings = true }, cuenta: { showCuenta = true }, pulsos: { showPulsos = true })
+                    // Pulsos sólo desde «Tu perfil» (DECISIONS 128).
+                    MenuInicio(ajustes: { showSettings = true }, cuenta: { showCuenta = true })
                         .tourTarget("home:mas")
                 }
             }
-            // Ajustes siempre va en hoja (fase 0): el tema y el modo se aplican dentro, que en iOS 16 no se heredan.
-            .sheet(isPresented: $showSettings) { SettingsView().modifier(ThemeAppearance()) }
+            // Ajustes a pantalla completa con «‹», creciendo desde el ⋯ (bloque N, DECISIONS 127).
+            .ajustesAPantallaCompleta($showSettings)
             // Guía de Ajustes o novedades (1.1): se abre la hoja de Ajustes.
             .onReceive(Guide.shared.$active) { if $0 != nil { showSettings = true } }
             // Cuenta ya no está en la hoja de Ajustes (3-C): se apila aquí, como Avisos. ⋯ › Pulsos abre Pulsos sola (atrás
@@ -172,6 +174,7 @@ struct HomeView: View {
             .onChange(of: library.followedArtists.map(\.browseId)) { _ in Task { await loadReleases() } }
             .demoRoute(.badges) { NewBadgePreview() }
             .demoRoute(.artist) { ArtistView(artist: DemoCatalog.isActive ? DemoCatalog.artist : Demo.artist) }
+            .destinosIrA(TabOrder.home)
             .miniPlayer()
         }
     }
@@ -290,7 +293,7 @@ struct SongCardsRow: View {
                     BotonConMenu(accion: { player.play(s, in: songs) }) {
                         CardLabel(url: s.thumb(400), title: s.title, subtitle: s.artist)
                     }
-                    .contextMenu { SongMenuItems(song: s) }
+                    .menuDeCancion(s)
                 }
             }
             .padding(.horizontal)
@@ -324,7 +327,7 @@ struct QuickPicks: View {
                         .background(ThemeSurface(radius: 14))
                         .foregroundStyle(.primary)
                     }
-                    .contextMenu { SongMenuItems(song: s) }
+                    .menuDeCancion(s)
                 }
             }
             .padding(.horizontal)
@@ -353,7 +356,7 @@ struct ShelfContent: View {
                             BotonConMenu(accion: { player.play(s, in: songs) }) {
                                 CardLabel(url: s.thumb(400), title: s.title, subtitle: s.artist)
                             }
-                            .contextMenu { SongMenuItems(song: s) }
+                            .menuDeCancion(s)
                         case .collection(let c):
                             NavigationLink(value: c) {
                                 CardLabel(url: c.thumb(400), title: c.title, subtitle: c.subtitle)

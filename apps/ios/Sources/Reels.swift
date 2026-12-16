@@ -572,14 +572,10 @@ private struct ReelPage: View {
                 }
             }
 
-            Menu {
-                SongMenuItems(song: song)
-                // «No me interesa» (2.7 de x.1.1).
-                Button { feed.notInterested(song) } label: { Label(L("No me interesa"), systemImage: "hand.thumbsdown") }
-            } label: {
+            // «No me interesa» (2.7 de x.1.1), detrás de las de siempre.
+            BotonMasCancion(song: song, extra: [.accion(AccionMenu(L("No me interesa"), icono: "hand.thumbsdown") { feed.notInterested(song) })]) {
                 ReelActionLabel(symbol: "ellipsis", text: L("Más"))
             }
-            .accessibilityLabel(L("Más opciones"))
         }
         .shadow(color: .black.opacity(0.55), radius: 8, y: 1)
     }

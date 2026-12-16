@@ -98,6 +98,38 @@ struct GradientIcon: View {
     }
 }
 
+/// Si los iconos van en «Monocromo» (bloque N, `iconStyle`): lo que eligió la persona en Aspecto o, si no ha elegido,
+/// lo de cada tema (`Tokens.iconDefaultStyle`: Aire empieza en Monocromo). Como `iconosMonocromo()` de Android.
+enum EstiloIconos {
+    static func monocromo(elegido: String, tema: String) -> Bool {
+        let e = (elegido == "color" || elegido == "mono") ? elegido : (Tokens.iconDefaultStyle[tema] ?? "color")
+        return e == "mono"
+    }
+}
+
+/// Teja de icono, estilo Ajustes de iOS (bloque N): uno de los 7 colores de `icon.*` con el glifo en blanco
+/// (docs/COLOR.md: sólo para tejas) o, en «Monocromo», el relleno del sistema con el glifo del color del texto.
+/// `TejaIcono` de Android.
+struct TejaIcono: View {
+    let systemName: String
+    let teja: Tokens.IconTile
+    var size: CGFloat = 44
+    @AppStorage("iconStyle") private var estilo = ""
+    @AppStorage("theme") private var tema = AppTheme.glass.rawValue
+    @Environment(\.colorScheme) private var esquema
+
+    var body: some View {
+        let mono = EstiloIconos.monocromo(elegido: estilo, tema: tema)
+        RoundedRectangle(cornerRadius: size * 0.27, style: .continuous)
+            .fill(mono ? Color(uiColor: .systemFill) : (esquema == .dark ? teja.dark : teja.light))
+            .overlay(Image(systemName: systemName)
+                .font(.system(size: size * 0.45, weight: .semibold))
+                .foregroundStyle(mono ? Color.primary : Color.white))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Portada de una playlist: foto propia › icono elegido › mosaico de carátulas › icono por defecto.
 /// Con `size: nil` ocupa el ancho disponible (cuadrada).
 struct PlaylistCover: View {
@@ -105,6 +137,8 @@ struct PlaylistCover: View {
     var size: CGFloat? = 56
     /// Radio de esquina propio; por defecto el 20 % del lado.
     var radius: CGFloat? = nil
+    /// Como si no tuviera foto (el editor, con «Quitar foto» sin guardar aún).
+    var sinFoto = false
     @EnvironmentObject var library: Library   // se redibuja al cambiar la foto
 
     var body: some View {
@@ -123,7 +157,7 @@ struct PlaylistCover: View {
     }
 
     @ViewBuilder private func content(_ side: CGFloat) -> some View {
-        if let img = PlaylistArt.image(playlist.id) {
+        if !sinFoto, let img = PlaylistArt.image(playlist.id) {
             Image(uiImage: img).resizable().scaledToFill().frame(width: side, height: side)
         } else if let icon = playlist.icon {
             GradientIcon(systemName: icon, palette: playlist.tint, size: side)

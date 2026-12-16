@@ -450,7 +450,7 @@ private struct DeckInfo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ScrambleText(text: song.title).font(.title.bold()).lineLimit(3)
-            Text(song.artist).font(.title3).foregroundStyle(.secondary).lineLimit(2)
+            ArtistaTocable(song: song).font(.title3).foregroundStyle(.secondary).lineLimit(2)
             Text("\(timeString(clock.progress)) / \(timeString(clock.duration))")
                 .font(.headline).monospacedDigit().foregroundStyle(.secondary)
         }

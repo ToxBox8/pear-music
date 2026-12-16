@@ -192,17 +192,20 @@ struct PlaylistFolder: Identifiable, Codable, Hashable {
     /// `shownTint`), para que una versión futura con más iconos no los pierda al pasar por ésta.
     var icon: String?
     var tint: Int?
+    /// Fijada arriba en Biblioteca e Inicio, como `pinned` en las playlists (bloque N; docs/LIBRARY_FORMAT.md).
+    var pinned = false
     /// Lo que esta versión no conoce, tal cual (3-E).
     var extra: [String: JV]? = nil
 
     init(id: String = UUID().uuidString, name: String, parent: String? = nil, icon: String? = nil, tint: Int? = nil) {
         self.id = id; self.name = name; self.parent = parent; self.icon = icon; self.tint = tint
     }
-    private enum CodingKeys: String, CodingKey { case id, name, parent, icon, tint }
+    private enum CodingKeys: String, CodingKey { case id, name, parent, icon, tint, pinned }
     func encode(to encoder: Encoder) throws {
         var w = EscritorJSON(encoder)
         try w.pon(id, "id"); try w.pon(name, "name"); try w.ponSiHay(parent, "parent")
         try w.ponSiHay(icon, "icon"); try w.ponSiHay(tint, "tint")
+        if pinned { try w.pon(true, "pinned") }
         try w.extra(extra)
     }
 
@@ -218,7 +221,8 @@ struct PlaylistFolder: Identifiable, Codable, Hashable {
         icon = i?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? i : nil
         // Como Android (un `Int` de 32 bits): fuera de ese rango, como si no estuviera.
         tint = WholeNumber.decode(c, .tint).flatMap { Int32(exactly: $0) }.map(Int.init)
-        extra = JsonExtra.de(decoder, conocidas: ["id", "name", "parent", "icon", "tint"])
+        pinned = (try? c.decodeIfPresent(Bool.self, forKey: .pinned)) == true
+        extra = JsonExtra.de(decoder, conocidas: ["id", "name", "parent", "icon", "tint", "pinned"])
     }
 
     /// El icono que se pinta: sólo si es uno de los 24. Sin él, la portada es el mosaico.
@@ -521,6 +525,16 @@ enum LibraryOrder {
     /// «Fijados» (x.1.1): siempre en el orden propio; lo recién fijado va al final.
     static func pinned(_ pinned: [Playlist], order: [String]) -> [Playlist] {
         albums(pinned, sort: "custom", order: order)
+    }
+
+    /// Las claves de «Fijados» (bloque N, con carpetas `folder:<id>`): las del orden guardado primero y lo recién fijado
+    /// al final. Igual que `LibraryOrder.pinned` en Android.
+    static func pinnedKeys(_ playlists: [Playlist], folders: [PlaylistFolder], order: [String]) -> [String] {
+        let keys = playlists.filter { $0.pinned == true }.map(\.id.uuidString) + folders.filter(\.pinned).map { key(folder: $0.id) }
+        let set = Set(keys)
+        var seen = Set<String>()
+        let kept = order.filter { set.contains($0) && seen.insert($0).inserted }
+        return kept + keys.filter { !seen.contains($0) }
     }
 }
 

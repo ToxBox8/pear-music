@@ -1865,3 +1865,10 @@
 1865	Ir ao álbum
 1866	Non se puido abrir o álbum. Comproba a túa conexión.
 1867	Mantén premida unha canción e arrástraa para cambiar a orde
+1868	Abre o seu perfil
+1869	Baixar
+1870	Escolle a que artista ir
+1871	Non se ve
+1872	Posto {0} de {1}
+1873	Vese
+1874	Subir

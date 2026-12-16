@@ -100,7 +100,7 @@ struct BackupSection: View {
         Section {
             if backup.enabled {
                 Button { picking = true } label: {
-                    SettingsRow(icon: "folder", palette: 3, title: "Carpeta", value: backup.folderName ?? "Elegida",
+                    SettingsRow(icon: "folder", teja: Tokens.IconTiles.asagi, title: "Carpeta", value: backup.folderName ?? "Elegida",
                                 subtitle: backup.lastDay.map { L("Última copia: {0}", $0) } ?? L("Aún sin copia"))
                 }
                 .buttonStyle(.plain)

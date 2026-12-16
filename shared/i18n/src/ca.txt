@@ -1865,3 +1865,10 @@
 1865	Anar a l'àlbum
 1866	No s'ha pogut obrir l'àlbum. Comprova la connexió.
 1867	Mantén premuda una cançó i arrossega-la per canviar l'ordre
+1868	Obre el seu perfil
+1869	Baixar
+1870	Tria a quin artista vols anar
+1871	No es veu
+1872	Posició {0} de {1}
+1873	Es veu
+1874	Pujar

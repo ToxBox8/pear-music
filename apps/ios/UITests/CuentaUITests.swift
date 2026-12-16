@@ -242,23 +242,36 @@ final class CuentaUITests: XCTestCase {
         XCTAssertTrue(titulo("Cuenta").waitForExistence(timeout: 5))
     }
 
-    /// Pulsos (3-A): con cuenta, la fila de Cuenta dice el saldo, la pantalla lo enseña (y a VoiceOver) y el gesto
-    /// atrás vuelve a Cuenta. Como `NavegacionCuentaTest` de Android.
-    func testPulsosConCuenta() {
+    /// Bloque N (DECISIONS 128): Cuenta ya no tiene la fila «Pulsos».
+    func testCuentaYaNoTienePulsos() {
         launch("67_cuenta_conectada", ready: "Tus dispositivos")
-        let fila = id("filaPulsos")
-        bajarHasta(fila)
-        XCTAssertTrue(fila.waitForExistence(timeout: 5), "Cuenta tiene la fila «Pulsos»")
-        XCTAssertTrue(any("1.250").exists, "La fila dice el saldo")
-        fila.tap()
+        bajarHasta(any("Seguridad y cuenta"))
+        XCTAssertFalse(id("filaPulsos").exists, "Pulsos sólo se abre desde «Tu perfil»")
+    }
+
+    /// Abre «Tu perfil» desde el círculo de Inicio y toca su fila de Pulsos (el saldo con cuenta).
+    private func pulsosDesdeElPerfil(_ fila: String) {
+        let circulo = id("botonPerfil")
+        XCTAssertTrue(circulo.waitForExistence(timeout: 20), "No está el círculo de «Tu perfil»")
+        circulo.tap()
+        let f = id(fila)
+        XCTAssertTrue(f.waitForExistence(timeout: 10), "«Tu perfil» no tiene «\(fila)»")
+        abrir(f, espera: titulo("Pulsos"))
+    }
+
+    /// Pulsos (3-A): desde «Tu perfil», el saldo abre la pantalla, que lo enseña (y a VoiceOver), y el gesto atrás
+    /// vuelve al perfil. Como `NavegacionCuentaTest` de Android.
+    func testPulsosConCuenta() {
+        launch("73_inicio_cabecera", ready: "Más opciones")
+        pulsosDesdeElPerfil("perfilSaldo")
         XCTAssertTrue(titulo("Pulsos").waitForExistence(timeout: 5), "Abre «Pulsos» con su título")
         let saldo = id("saldoPulsos")
         XCTAssertTrue(saldo.waitForExistence(timeout: 5))
         XCTAssertEqual(saldo.label, "1.250 pulsos", "El saldo, para VoiceOver")
         XCTAssertTrue(any("Aún no tienes pulsos").exists, "Sin movimientos, lo dice")
-        shot("pulsos-desde-cuenta")
+        shot("pulsos-desde-perfil")
         gestoAtras()
-        XCTAssertTrue(titulo("Cuenta").waitForExistence(timeout: 5), "El gesto atrás vuelve a Cuenta")
+        XCTAssertTrue(id("perfilConCuenta").waitForExistence(timeout: 5), "El gesto atrás vuelve a «Tu perfil»")
     }
 
     /// Pulsos (3-A): el historial con su texto por motivo, el signo de cada cantidad y «Qué son los pulsos».
@@ -279,10 +292,8 @@ final class CuentaUITests: XCTestCase {
     /// «Tengo un código» (3-B): desde Pulsos (segundo nivel), «Canjear» apagado hasta que el código cuadra (acepta
     /// minúsculas y espacios); con una errata lo dice sin red; atrás vuelve a Pulsos. Como NavegacionCuentaTest.
     func testTengoUnCodigo() {
-        launch("67_cuenta_conectada", ready: "Tus dispositivos") // desde Cuenta: así se va por NavCuenta de verdad
-        let pulsos = id("filaPulsos")
-        bajarHasta(pulsos)
-        abrir(pulsos, espera: titulo("Pulsos"))
+        launch("73_inicio_cabecera", ready: "Más opciones") // desde «Tu perfil», el único sitio de Pulsos (bloque N)
+        pulsosDesdeElPerfil("perfilSaldo")
         XCTAssertTrue(titulo("Pulsos").waitForExistence(timeout: 5))
         let fila = id("filaTengoCodigo")
         XCTAssertTrue(fila.waitForExistence(timeout: 5), "Pulsos ofrece «Tengo un código»")
@@ -349,19 +360,21 @@ final class CuentaUITests: XCTestCase {
         XCTAssertTrue(id("campoClave").waitForExistence(timeout: 5), "Cancelado Face ID, se pide la clave")
     }
 
-    /// Pulsos (3-A): sin cuenta, explica qué son y «Crear cuenta» la sustituye (atrás vuelve a Cuenta, no a Pulsos).
+    /// Pulsos (3-A): sin cuenta, desde «Tu perfil», explica qué son y «Crear cuenta» la sustituye (atrás no vuelve a
+    /// Pulsos).
     func testPulsosSinCuentaOfreceCrearla() {
-        launch("56_cuenta_sin_crear", ready: "Tu música en todos tus dispositivos")
-        let fila = id("filaPulsos")
+        launch("76_perfil_sin_cuenta", ready: "Tu perfil va con tu cuenta")
+        let fila = id("perfilPulsos")
         bajarHasta(fila)
-        fila.tap()
+        abrir(fila, espera: titulo("Pulsos"))
         XCTAssertTrue(titulo("Pulsos").waitForExistence(timeout: 5), "Abre «Pulsos»")
         XCTAssertTrue(any("Los pulsos van con tu cuenta").exists, "Explica que van con la cuenta")
         id("crearCuentaPulsos").tap()
         XCTAssertTrue(titulo("Crear cuenta").waitForExistence(timeout: 5), "«Crear cuenta» sustituye a Pulsos")
+        shot("pulsos-sin-cuenta-crear")
         atras()
-        XCTAssertTrue(titulo("Cuenta").waitForExistence(timeout: 5), "Atrás vuelve a Cuenta")
-        XCTAssertFalse(titulo("Pulsos").exists)
+        sleep(1)
+        XCTAssertFalse(titulo("Pulsos").exists, "Atrás no vuelve a Pulsos: «Crear cuenta» la sustituyó")
     }
 
     /// Notas de la opción A #2: «Tu clave de recuperación» sustituye a «Crear cuenta»: atrás vuelve a Cuenta.

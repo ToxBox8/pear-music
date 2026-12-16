@@ -383,9 +383,10 @@ enum OrderWiggle {
 extension View {
     /// Tiembla mientras `on` (en «Ordenar», no cogida y sin «Reducir movimiento»). Es un giro de dibujo: no cambia el
     /// marco que mide el arrastre (`OrderFrameKey` se lee fuera). Con `on` apagado el reloj se para y se queda recta.
-    func orderWiggle(_ on: Bool, seed: Int) -> some View {
+    /// `escala`: las filas de canción tiemblan menos que las portadas (0,45° frente a 1,1°, como `DEGREES_FILA`).
+    func orderWiggle(_ on: Bool, seed: Int, escala: Double = 1) -> some View {
         TimelineView(.animation(minimumInterval: nil, paused: !on)) { tl in
-            rotationEffect(.degrees(on ? OrderWiggle.angle(at: tl.date, seed: seed) : 0))
+            rotationEffect(.degrees(on ? OrderWiggle.angle(at: tl.date, seed: seed) * escala : 0))
         }
     }
 }
@@ -495,7 +496,8 @@ final class OrderLift<ID: Hashable>: ObservableObject {
     /// medida (se vuelve a intentar al medirse).
     @discardableResult
     func adopt(_ id: ID, finger: CGPoint, grab: CGSize, reduceMotion: Bool,
-               canDropInto: @escaping (ID, ID) -> Bool, canSwap: @escaping (ID, ID) -> Bool) -> Bool {
+               canDropInto: @escaping (ID, ID) -> Bool, canSwap: @escaping (ID, ID) -> Bool,
+               axis: Axis = .vertical) -> Bool {
         guard !holding else { return false }
         // La pantalla de debajo no está en la ventana mientras la carpeta la tapa: se vuelve a intentar.
         guard anchor.attached else { log("recoger-sin-ancla"); return false }
@@ -513,9 +515,9 @@ final class OrderLift<ID: Hashable>: ObservableObject {
         startLocal = CGPoint(x: slot.minX + grab.width, y: slot.minY + grab.height)
         drag = OrderDrag(id: id, slots: slots, start: start)
         let views = anchor.scrollViews
-        paused = Array(views.prefix(1)).filter(\.isScrollEnabled)
+        paused = Array(views.prefix(axis == .vertical ? 1 : 2)).filter(\.isScrollEnabled)
         paused.forEach { $0.isScrollEnabled = false }
-        scroller.start(views.first, axis: .vertical)
+        scroller.start(views.first, axis: axis)
         scroller.from = finger
         scroller.finger = finger
         TabSwipe.blockedUntil = .distantFuture
@@ -748,6 +750,17 @@ enum NamePrompt {
 /// del color del texto. Como `AppState.alert` con `AlertSpec` en Android (Pulir 2 · notas de la opción A #3).
 enum AppAlert {
     /// «¿Quitar…?»: el botón que borra en rojo y «Cancelar».
+    /// «¿Descartar los cambios?» al cerrar algo que guarda sin guardar (bloque N, como `HojaControl` de Android).
+    static func descartar(_ onDiscard: @escaping () -> Void) {
+        Task { @MainActor in
+            guard let top = topController() else { return }
+            let alert = UIAlertController(title: L("¿Descartar los cambios?"), message: nil, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L("Descartar los cambios"), style: .destructive) { _ in onDiscard() })
+            alert.addAction(UIAlertAction(title: L("Seguir editando"), style: .cancel))
+            top.present(alert, animated: true)
+        }
+    }
+
     static func confirm(_ title: String, message: String?, confirm: String, destructive: Bool = true, onConfirm: @escaping () -> Void) {
         Task { @MainActor in
             guard let top = topController() else { return }

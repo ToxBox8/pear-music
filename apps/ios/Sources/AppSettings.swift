@@ -70,6 +70,7 @@ enum SettingsReset {
         d.set(ArtworkLevel.balanced.intensity, forKey: "artworkIntensity")
         d.set(ArtworkLevel.balanced.opacity, forKey: "artworkOpacity")
         d.set(TabOrder.encode(TabOrder.defaultOrder), forKey: "tabOrder")
+        d.removeObject(forKey: "iconStyle") // los iconos de cada tema (bloque N)
     }
 
     static func playback() { d.set("max", forKey: "quality"); d.set(0, forKey: "crossfade"); d.set(true, forKey: "autoplay") }
@@ -112,7 +113,7 @@ struct SettingPreview<Content: View>: View {
 // MARK: - Ajustes (Fase 4)
 /// Dónde está cada opción, para el buscador de Ajustes.
 private enum SettingsDestination: Hashable {
-    case theme, player, artwork, tabs, bar, playback, downloads, library, manage, about, help, support, advanced, avisos, myData, account, language
+    case theme, aspect, player, artwork, tabs, bar, playback, downloads, library, manage, about, help, support, advanced, avisos, myData, account, language
     case pulsos, perfil, estadisticas
 }
 
@@ -133,6 +134,7 @@ private var settingsIndex: [SettingEntry] { [
     SettingEntry(title: L("Pestañas"), section: L("Aspecto"), keywords: L("orden barra descubrir inicio biblioteca"), destination: .tabs),
     SettingEntry(title: L("Descubrir"), section: L("Aspecto"), keywords: L("ocultar quitar desactivar descubrir feed fragmentos reels"), destination: .tabs),
     SettingEntry(title: L("Barra inferior"), section: L("Aspecto"), keywords: L("barra simpmusic plegar buscar"), destination: .bar),
+    SettingEntry(title: L("Iconos"), section: L("Aspecto"), keywords: L("iconos colores monocromo blanco y negro tejas"), destination: .aspect),
     SettingEntry(title: L("Buscar vuelve al parar"), section: L("Barra"), keywords: L("barra simpmusic plegar buscar"), destination: .bar),
     SettingEntry(title: L("Calidad al escuchar"), section: L("Reproducción"), keywords: L("streaming datos ahorro máxima kbps"), destination: .playback),
     SettingEntry(title: L("Seguir con canciones parecidas"), section: L("Reproducción"), keywords: L("radio infinita autoplay automático cola acabar"), destination: .playback),
@@ -161,6 +163,8 @@ private var settingsIndex: [SettingEntry] { [
 ] }
 
 struct SettingsView: View {
+    /// A pantalla completa (bloque N): «‹» arriba a la izquierda lo cierra.
+    var alCerrar: (() -> Void)? = nil
     @ObservedObject private var cuenta = CuentaPear.shared
     /// Guía de Ajustes y recorrido de novedades (1.1): abren las pantallas por su ruta.
     @ObservedObject private var guide = Guide.shared
@@ -189,6 +193,9 @@ struct SettingsView: View {
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Buscar en Ajustes"))
             .toolbar {
+                if let alCerrar {
+                    ToolbarItem(placement: .navigationBarLeading) { BotonAtras(accion: alCerrar) }
+                }
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     // Guía de Ajustes (1.1): recorre todas las opciones explicándolas.
                     Button { guide.active = "settings" } label: { Image(systemName: "graduationcap").tourTarget("settings:guide") }
@@ -266,30 +273,30 @@ struct SettingsView: View {
     @ViewBuilder private var sections: some View {
         Section {
             NavigationLink(value: SettingsRoute.aspect) {
-                SettingsRow(icon: "paintpalette.fill", palette: 1, title: L("Aspecto"), value: nil,
+                SettingsRow(icon: "paintpalette.fill", teja: Tokens.IconTiles.fuji, title: L("Aspecto"), value: nil,
                             subtitle: L("{0} · {1}", theme.name, (DeckStyle(rawValue: deckID) ?? .normal).name)
                                 + ((artworkPlayer || artworkApp) && level.enabled ? L(" · Colores {0}", level.title.lowercased()) : ""))
             }
             // Idioma (Cierre 1.0).
             NavigationLink { LanguageSettings() } label: {
-                SettingsRow(icon: "globe", palette: 3, title: L("Idioma"), value: nil,
+                SettingsRow(icon: "globe", teja: Tokens.IconTiles.ruri, title: L("Idioma"), value: nil,
                             subtitle: I18n.langs.first { $0.id == I18n.current }?.name ?? L("Castellano"))
             }
             NavigationLink(value: SettingsRoute.audio) {
-                SettingsRow(icon: "waveform", palette: 3, title: L("Reproducción"), value: nil,
+                SettingsRow(icon: "waveform", teja: Tokens.IconTiles.wakatake, title: L("Reproducción"), value: nil,
                             subtitle: quality == "low" ? L("Ahorro de datos") : L("Calidad máxima"))
             }
             NavigationLink { DownloadsSettings() } label: {
-                SettingsRow(icon: "arrow.down.circle.fill", palette: 2, title: L("Descargas"), value: nil,
+                SettingsRow(icon: "arrow.down.circle.fill", teja: Tokens.IconTiles.ai, title: L("Descargas"), value: nil,
                             subtitle: downloads.songs.isEmpty ? L("Ninguna canción descargada")
                                 : L("{0} · {1}", songCount(downloads.songs.count), ByteCountFormatter.string(fromByteCount: downloads.totalBytes(), countStyle: .file)))
             }
             NavigationLink(value: SettingsRoute.library) {
-                SettingsRow(icon: "books.vertical.fill", palette: 0, title: L("Biblioteca"), value: nil,
+                SettingsRow(icon: "books.vertical.fill", teja: Tokens.IconTiles.matcha, title: L("Biblioteca"), value: nil,
                             subtitle: L("Playlists: ") + Self.sortTitle(playlistSort).lowercased() + L(" · Buscar ") + (searchPlacement == "tab" ? L("en su pestaña") : L("en Inicio")))
             }
             NavigationLink(value: SettingsRoute.help) {
-                SettingsRow(icon: "info.circle.fill", palette: 6, title: L("Ayuda y soporte"), value: nil,
+                SettingsRow(icon: "info.circle.fill", teja: Tokens.IconTiles.nezumi, title: L("Ayuda y soporte"), value: nil,
                             subtitle: L("Informar de un error · Guía inicial · Versión {0}", AboutView.version))
             }
         }
@@ -358,6 +365,7 @@ struct SettingsView: View {
     @ViewBuilder private func destination(_ d: SettingsDestination) -> some View {
         switch d {
         case .theme: AppearanceSettings()
+        case .aspect: AspectSettings()
         case .player: PlayerSettings()
         case .artwork: ArtworkColorsSettings()
         case .tabs: TabOrderSettings()
@@ -388,6 +396,7 @@ struct SettingsView: View {
 struct AspectSettings: View {
     @AppStorage("barStyle") private var barStyle = "classic"
     @AppStorage("theme") private var themeID = AppTheme.glass.rawValue
+    @AppStorage("iconStyle") private var iconStyle = ""
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("deck") private var deckID = DeckStyle.normal.rawValue
     @AppStorage("scramble") private var scramble = true
@@ -397,6 +406,19 @@ struct AspectSettings: View {
     @AppStorage("artworkOpacity") private var opacity = ArtworkLevel.balanced.opacity
     @AppStorage("tabOrder") private var tabOrderRaw = ""
     @AppStorage("showDiscover") private var showDiscover = true
+
+    /// Una opción con ✓ (como `FormRow(checked:)` de Android).
+    private func filaElegir(_ titulo: String, elegida: Bool, _ elegir: @escaping () -> Void) -> some View {
+        Button(action: elegir) {
+            HStack {
+                Text(titulo).foregroundStyle(.primary)
+                Spacer()
+                if elegida { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(.tint) }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(elegida ? .isSelected : [])
+    }
 
     var body: some View {
         let theme = AppTheme(rawValue: themeID) ?? .glass
@@ -408,20 +430,20 @@ struct AspectSettings: View {
         Form {
             Section {
                 NavigationLink { AppearanceSettings() } label: {
-                    SettingsRow(icon: "paintpalette.fill", palette: 1, title: L("Tema"), value: nil, subtitle: "\(theme.name) · \(mode)")
+                    SettingsRow(icon: "paintpalette.fill", teja: Tokens.IconTiles.fuji, title: L("Tema"), value: nil, subtitle: "\(theme.name) · \(mode)")
                 }
                 NavigationLink { PlayerSettings() } label: {
-                    SettingsRow(icon: "play.circle.fill", palette: 0, title: L("Reproductor"), value: nil,
+                    SettingsRow(icon: "play.circle.fill", teja: Tokens.IconTiles.wakatake, title: L("Reproductor"), value: nil,
                                 subtitle: (DeckStyle(rawValue: deckID) ?? .normal).name + (scramble ? L(" · títulos con efecto") : ""))
                 }
                 NavigationLink { ArtworkColorsSettings() } label: {
-                    SettingsRow(icon: "sparkles", palette: 5, title: L("Colores de la portada"), value: nil,
+                    SettingsRow(icon: "sparkles", teja: Tokens.IconTiles.ruri, title: L("Colores de la portada"), value: nil,
                                 subtitle: !(artworkPlayer || artworkApp) || !level.enabled ? L("Desactivado")
                                     : level.title + " · " + [artworkPlayer ? "reproductor" : nil, artworkApp ? L("resto de la app") : nil].compactMap { $0 }.joined(separator: " y "))
                 }
                 // Barra (2.11 de x.1.1): estilo, dónde va Buscar, si vuelve al parar y el orden de las pestañas.
                 NavigationLink(value: SettingsRoute.bar) {
-                    SettingsRow(icon: "dock.rectangle", palette: 7, title: L("Barra"), value: nil,
+                    SettingsRow(icon: "dock.rectangle", teja: Tokens.IconTiles.nezumi, title: L("Barra"), value: nil,
                                 subtitle: (barStyle == "simpmusic" ? L("Estilo SimpMusic") : L("Clásica")) + " · "
                                     + TabOrder.visible(TabOrder.decode(tabOrderRaw), searchTab: false, discover: showDiscover)
                                         .filter { $0 != TabOrder.settings }.map(TabOrder.title).joined(separator: ", "))
@@ -429,7 +451,18 @@ struct AspectSettings: View {
             }
             .glassRow()
 
-            ResetSection(section: L("Aspecto"), what: L("Vuelven el tema Cristal, el reproductor Normal, los colores de la portada apagados y el orden de pestañas de fábrica.")) {
+            // Los iconos de las tejas y de «Importar música» (bloque N). Sin elegir, lo que trae cada tema: Aire, Monocromo.
+            Section {
+                let mono = EstiloIconos.monocromo(elegido: iconStyle, tema: themeID)
+                filaElegir(L("De colores"), elegida: !mono) { iconStyle = "color" }
+                filaElegir(L("Monocromo"), elegida: mono) { iconStyle = "mono" }
+            } header: { Text(L("Iconos")).tourTarget("section:" + L("Iconos")) } footer: {
+                Text(L("Monocromo pone todos los iconos de un solo color, también los de Ajustes."))
+            }
+            .accessibilityIdentifier("iconosAspecto")
+            .glassRow()
+
+            ResetSection(section: L("Aspecto"), what: L("Vuelven el tema Cristal, el reproductor Normal, los colores de la portada apagados, los iconos de cada tema y el orden de pestañas de fábrica.")) {
                 SettingsReset.appearance()
             }
         }
@@ -488,7 +521,7 @@ struct BarSettings: View {
 
             Section {
                 NavigationLink { TabOrderSettings() } label: {
-                    SettingsRow(icon: "arrow.left.arrow.right", palette: 7, title: L("Pestañas"), value: nil,
+                    SettingsRow(icon: "arrow.left.arrow.right", teja: Tokens.IconTiles.nezumi, title: L("Pestañas"), value: nil,
                                 subtitle: TabOrder.decode(tabOrderRaw).filter { $0 != TabOrder.settings }.map(TabOrder.title).joined(separator: ", "))
                 }
             }
@@ -742,7 +775,7 @@ struct AudioSettings: View {
 
             Section {
                 HStack {
-                    SettingsRow(icon: "airplayaudio", palette: 7, title: "AirPlay", value: nil, subtitle: L("Altavoces, HomePod y Apple TV"))
+                    SettingsRow(icon: "airplayaudio", teja: Tokens.IconTiles.ruri, title: "AirPlay", value: nil, subtitle: L("Altavoces, HomePod y Apple TV"))
                     RoutePicker().frame(width: 44, height: 44)
                 }
             } footer: {
@@ -815,36 +848,36 @@ struct HelpSettings: View {
         Form {
             Section {
                 NavigationLink { AvisosView() } label: {
-                    SettingsRow(icon: "bell.badge.fill", palette: 4, title: L("Avisos"), value: nil,
+                    SettingsRow(icon: "bell.badge.fill", teja: Tokens.IconTiles.ai, title: L("Avisos"), value: nil,
                                 subtitle: L("Caídas, versiones nuevas y novedades de Jiyu Pulse"))
                 }
                 NavigationLink { SupportView() } label: {
-                    SettingsRow(icon: "ladybug.fill", palette: 0, title: L("Informar de un error"), value: nil,
+                    SettingsRow(icon: "ladybug.fill", teja: Tokens.IconTiles.fuji, title: L("Informar de un error"), value: nil,
                                 subtitle: L("Cuéntanos qué ha fallado; puedes añadir capturas"))
                 }
                 // Buzón de sugerencias (Cierre 1.0, lo pidió Toxbox): como el soporte, pero para ideas.
                 NavigationLink { SupportView(suggestion: true) } label: {
-                    SettingsRow(icon: "envelope.open.fill", palette: 5, title: L("Buzón de sugerencias"), value: nil,
+                    SettingsRow(icon: "envelope.open.fill", teja: Tokens.IconTiles.asagi, title: L("Buzón de sugerencias"), value: nil,
                                 subtitle: L("Cuéntanos qué te gustaría que hiciera Jiyu Pulse"))
                 }
                 Button { onboarded = false } label: {
-                    SettingsRow(icon: "graduationcap.fill", palette: 2, title: L("Guía inicial"), value: nil,
+                    SettingsRow(icon: "graduationcap.fill", teja: Tokens.IconTiles.wakatake, title: L("Guía inicial"), value: nil,
                                 subtitle: L("Vuelve a ver la bienvenida, el recorrido y las historias"))
                 }
                 .foregroundStyle(.primary)
                 NavigationLink { MyDataView() } label: {
-                    SettingsRow(icon: "lock.fill", palette: 5, title: L("Tus datos"), value: nil,
+                    SettingsRow(icon: "lock.fill", teja: Tokens.IconTiles.ruri, title: L("Tus datos"), value: nil,
                                 subtitle: L("Exporta o borra todo lo que la app guarda de ti"))
                 }
                 NavigationLink { AboutView() } label: {
-                    SettingsRow(icon: "info.circle.fill", palette: 6, title: L("Acerca de"), value: nil, subtitle: L("Versión {0} y créditos", AboutView.version))
+                    SettingsRow(icon: "info.circle.fill", teja: Tokens.IconTiles.nezumi, title: L("Acerca de"), value: nil, subtitle: L("Versión {0} y créditos", AboutView.version))
                 }
             }
             .glassRow()
             if Channel.adminTools {
                 Section(L("Jiyu Dev")) {
                     NavigationLink { AdminView() } label: {
-                        SettingsRow(icon: "lock.shield.fill", palette: 1, title: L("Administración"), value: nil,
+                        SettingsRow(icon: "lock.shield.fill", teja: Tokens.IconTiles.matcha, title: L("Administración"), value: nil,
                                     subtitle: L("Canal, registro y botón de pánico"))
                     }
                 }
@@ -977,14 +1010,14 @@ struct OnboardingView: View {
         Text(L("Te damos la bienvenida a Jiyu Pulse")).font(.largeTitle.bold()).padding(.top, 26)
         Text(L("Toda la música de YouTube Music, gratis y sin anuncios. Con la pantalla apagada, sin conexión y con un Jam para escuchar con tus amigos."))
             .foregroundStyle(.secondary).padding(.top, 10).padding(.bottom, 26)
-        welcomePoint("music.note", 1, L("Escucha lo que quieras"), L("Sin anuncios, sin límites y sin cuenta obligatoria."))
-        welcomePoint("arrow.down.circle.fill", 2, L("Llévatela sin conexión"), L("Descarga canciones, álbumes y playlists a máxima calidad."))
-        welcomePoint("checkmark.shield.fill", 5, L("Tus datos son tuyos"), L("Sin rastreo ni publicidad. Tú decides qué compartes."))
+        welcomePoint("music.note", Tokens.IconTiles.wakatake, L("Escucha lo que quieras"), L("Sin anuncios, sin límites y sin cuenta obligatoria."))
+        welcomePoint("arrow.down.circle.fill", Tokens.IconTiles.ai, L("Llévatela sin conexión"), L("Descarga canciones, álbumes y playlists a máxima calidad."))
+        welcomePoint("checkmark.shield.fill", Tokens.IconTiles.ruri, L("Tus datos son tuyos"), L("Sin rastreo ni publicidad. Tú decides qué compartes."))
     }
 
-    private func welcomePoint(_ icon: String, _ palette: Int, _ title: String, _ text: String) -> some View {
+    private func welcomePoint(_ icon: String, _ teja: Tokens.IconTile, _ title: String, _ text: String) -> some View {
         HStack(spacing: 14) {
-            GradientIcon(systemName: icon, palette: palette, size: 40)
+            TejaIcono(systemName: icon, teja: teja, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 Text(text).font(.subheadline).foregroundStyle(.secondary)

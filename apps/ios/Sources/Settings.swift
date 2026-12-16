@@ -84,7 +84,8 @@ extension View {
 /// Fila de ajustes al estilo de la app Ajustes: icono con fondo de color, título y valor actual.
 struct SettingsRow: View {
     let icon: String
-    let palette: Int
+    /// El color de la teja (`icon.*`, los 7 de Android; en «Monocromo», gris).
+    let teja: Tokens.IconTile
     let title: String
     let value: String?
     /// Debajo del nombre: el valor actual o una frase que explica la opción.
@@ -92,7 +93,7 @@ struct SettingsRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            GradientIcon(systemName: icon, palette: palette, size: 30)
+            TejaIcono(systemName: icon, teja: teja, size: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 if let subtitle { Text(subtitle).font(.footnote).foregroundStyle(.secondary) }

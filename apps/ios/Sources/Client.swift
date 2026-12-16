@@ -444,6 +444,38 @@ enum YTClient {
         return all
     }
 
+    /// El álbum de una canción (para abrirlo desde su menú, bloque N), o nil si no está en ninguno (un vídeo, por
+    /// ejemplo). Como `YTClient.albumDe` de Android.
+    static func albumDe(_ videoId: String) async throws -> RemoteCollection? {
+        if DemoCatalog.isActive { return DemoCatalog.singles.first { $0.id == "MPREb_" + videoId } }
+        await ensureVisitorData()
+        let json = try await post("https://music.youtube.com/youtubei/v1/next?prettyPrint=false",
+                                  body: ["context": webContext, "videoId": videoId, "isAudioOnly": true], headers: origin)
+        return parseAlbumDe(json, videoId: videoId)
+    }
+
+    /// «Artista • Álbum • 1987» de la cola de `next`: el trozo que lleva a una página `MPREb_…` es el álbum.
+    static func parseAlbumDe(_ json: Any, videoId: String) -> RemoteCollection? {
+        var out: RemoteCollection?
+        collect(json, key: "playlistPanelVideoRenderer") { item in
+            guard out == nil, item["videoId"] as? String == videoId,
+                  let linea = item["longBylineText"] as? [String: Any],
+                  let runs = linea["runs"] as? [[String: Any]] else { return }
+            let partes = runsText(linea).components(separatedBy: " • ")
+            for run in runs {
+                let id = ((run["navigationEndpoint"] as? [String: Any])?["browseEndpoint"] as? [String: Any])?["browseId"] as? String ?? ""
+                guard id.hasPrefix("MPREb") else { continue }
+                let anio = partes.last.flatMap { $0.count == 4 && $0.allSatisfy(\.isNumber) ? $0 : nil }
+                let subtitulo = ["Álbum", partes.first, anio].compactMap { $0 }.joined(separator: " • ") // i18n: no
+                let thumbs = (item["thumbnail"] as? [String: Any])?["thumbnails"] as? [[String: Any]]
+                out = RemoteCollection(id: id, title: run["text"] as? String ?? "", subtitle: subtitulo,
+                                       thumbnail: (thumbs?.last?["url"] as? String).flatMap(URL.init))
+                return
+            }
+        }
+        return out
+    }
+
     /// "Radio" de una canción: ~50 canciones parecidas. Se usa para «Para ti».
     static func radio(for videoId: String) async throws -> [Song] {
         if DemoCatalog.isActive { return DemoCatalog.radio(for: videoId) }

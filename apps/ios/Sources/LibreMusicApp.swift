@@ -56,8 +56,7 @@ struct LibreMusicApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // SONDA (sólo en ios-compila): sin argumentos, como en el iPhone, abre la sonda; las capturas siguen igual.
-            Group { if UserDefaults.standard.bool(forKey: "sondaMenu") { SondaMenu() } else if UserDefaults.standard.string(forKey: "screenshotScenario") == nil || UserDefaults.standard.bool(forKey: "sondaBN") { SondaBN() } else { RootView() } }
+            RootView()
                 .id(language)
                 .environmentObject(player)
                 .environmentObject(library)
@@ -66,6 +65,8 @@ struct LibreMusicApp: App {
                 .environmentObject(jam)
                 // Sólo en el escenario de los tests: el registro de pulsar y soltar (DECISIONS 123).
                 .overlay(alignment: .topLeading) { RegistroPulsacionesLabel() }
+                // Y el de «ir a» (bloque N): lo último que se pidió abrir, para BloqueNUITests.
+                .overlay(alignment: .topTrailing) { RegistroIrALabel() }
                 .onAppear { RegistroPulsaciones.encender() }
         }
     }
@@ -162,9 +163,24 @@ struct RootView: View {
         }
     }
 
+    /// El zoom de iOS 18 (bloque N): lo que crece desde un botón y vuelve a él.
+    @Namespace private var zoom
+
     var body: some View {
         tabView
-        .onChange(of: tab) { lastTab = TabOrder.key($0) }
+        .environment(\.espacioZoom, zoom)
+        .onChange(of: tab) { lastTab = TabOrder.key($0); IrA.shared.pestaña = TabOrder.key($0) }
+        .onAppear { IrA.shared.pestaña = TabOrder.key(tab) }
+        // «Ir a» (bloque N): se cierra el reproductor, se va a la pestaña con pila y ella lo apila.
+        .onReceive(IrA.shared.$solicitud.compactMap { $0 }) { d in
+            let ir = IrA.shared
+            let destino = ir.pestañaDestino(d)
+            let abierto = player.showFullPlayer
+            player.showFullPlayer = false
+            if TabOrder.key(tab) != destino { tab = TabOrder.tag(destino); ir.pestaña = destino }
+            DispatchQueue.main.asyncAfter(deadline: .now() + (abierto ? Tokens.Motion.back : 0.05)) { ir.entregar(d) }
+        }
+        .overlay(alignment: .topLeading) { MenuPropioRegistro() }
         .onChange(of: searchPlacement) { if !simpBar && $0 != "tab" && tab == TabOrder.search { tab = TabOrder.home } }
         // Bienvenida (también desde Ajustes › Ayuda y soporte). Quien ya usaba la app antes de la 2.0 sólo ve la
         // pantalla de privacidad, una vez. Después: recorrido sobre la app → historias → (cuenta, si la pidió).
@@ -213,6 +229,22 @@ struct RootView: View {
         })
         // Instalación nueva: ya está la bienvenida, así que estas novedades no salen.
         .onAppear { if !onboarded && whatsNewSeen.isEmpty { whatsNewSeen = WhatsNew.current } }
+        // Sólo los tests (bloque N): cámara lenta y abrir solo, para las capturas a mitad del zoom.
+        .task {
+            guard let que = Demo.abrirSolo else { return }
+            if let v = Demo.camaraLenta {
+                for case let escena as UIWindowScene in UIApplication.shared.connectedScenes {
+                    escena.windows.forEach { $0.layer.speed = v }
+                }
+            }
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            switch que {
+            case "jamMas": jam.abrir(desde: OrigenZoom.importar)
+            case "jamSinOrigen": jam.abrir(desde: nil)
+            case "reproductor": player.showFullPlayer = true
+            default: break
+            }
+        }
         // La guía y el recorrido de novedades empiezan en Ajustes, que se abre desde Inicio.
         .onChange(of: guide.active) { g in
             guard g != nil else { return }
@@ -233,7 +265,7 @@ struct RootView: View {
                 tab = next
             }
         )
-        .sheet(isPresented: $jam.showSheet) { JamSheet() }
+        .sheet(isPresented: $jam.showSheet) { JamSheet().creceDesde(jam.origen, zoom) }
         .sheet(isPresented: $demoImport) {
             // Sólo capturas (90b–90g): el paso, el resumen o el error ya puestos.
             let d = Demo.current
@@ -286,9 +318,12 @@ struct RootView: View {
         .modifier(NowPlayingAccessory())
         // Jam «cada uno en su móvil» (2.6 de x.1.1): sigue al anfitrión con el reproductor de aquí.
         .modifier(JamPlaybackSync())
+        // Sin botón de cerrar (bloque N): se sale deslizando hacia abajo; crece desde el mini reproductor (iOS 18+).
         .sheet(isPresented: $player.showFullPlayer) {
             PlayerView()
                 .overlay { if immersive { ImmersiveDeck(style: DeckStyle(rawValue: deckID) ?? .normal) } }
+                .accessibilityAction(.escape) { player.showFullPlayer = false }
+                .creceDesde(OrigenZoom.reproductor, zoom)
         }
         .overlay { if immersive && !player.showFullPlayer { ImmersiveDeck(style: DeckStyle(rawValue: deckID) ?? .normal) } }
         .animation(.easeInOut(duration: 0.35), value: immersive)
@@ -457,74 +492,134 @@ struct SearchView: View {
                 .onReceive(navegar.$buscar.compactMap { $0 }) { q in query = q; navegar.buscar = nil }
                 .navigationDestination(for: RemoteCollection.self) { CollectionView(collection: $0) }
                 .navigationDestination(for: RemoteArtist.self) { ArtistView(artist: $0) }
+                .destinosIrA(TabOrder.search)
                 .miniPlayer()
         }
     }
 }
 
-/// Acciones de una canción (menú contextual de filas y tarjetas).
-struct SongMenuItems: View {
+/// El menú de una canción (bloque N; como `songMenu` de Android): siempre cuatro opciones y «Ver más» con el resto,
+/// sin rayas entre opciones (docs/NAVEGACION.md § 6). Lo abre el menú propio (`MenuPropio`) al mantener pulsada una fila
+/// o tarjeta de canción, o su ⋯.
+@MainActor
+enum MenuCancion {
+    static func entradas(_ song: Song, player: Player, library: Library, downloads: DownloadStore, jam: JamService) -> [EntradaMenu] {
+        let propia = song.isLocal
+        let propiaAqui = propia && LocalMusic.shared.aqui.contains(song.id)
+        // Una propia que no está aquí no se puede escuchar: las dos salen apagadas, para que las demás no cambien de sitio.
+        let suena = !propia || propiaAqui
+        let fav = library.isFavorite(song)
+        var out: [EntradaMenu] = [
+            .accion(AccionMenu(L("Reproducir a continuación"), icono: "text.insert", activa: suena) { player.playNext(song) }),
+            .accion(AccionMenu(L("Añadir a la cola"), icono: "text.append", activa: suena) { player.enqueue(song) }),
+            .accion(AccionMenu(fav ? L("Quitar de favoritos") : L("Añadir a favoritos"), icono: fav ? "heart.slash" : "heart") {
+                library.toggleFavorite(song)
+            }),
+        ]
+        // Siempre, también sin playlists: antes no salía y no había forma de crear la primera desde una canción.
+        var playlists: [EntradaMenu] = [.accion(AccionMenu(L("Nueva playlist…"), icono: "plus") {
+            NamePrompt.ask(L("Nueva playlist")) { name in
+                if let id = library.createPlaylist(name), let p = library.playlists.first(where: { $0.id == id }) { library.add(song, to: p) }
+            }
+        })]
+        // Con la portada de cada playlist, para reconocerlas de un vistazo.
+        playlists += library.userPlaylists.map { p in
+            .accion(AccionMenu(p.name, marcada: p.songs.contains { $0.id == song.id }, imagen: PlaylistMenuIcon.image(for: p)) {
+                library.add(song, to: p)
+            })
+        }
+        out.append(.sub(texto: L("Añadir a playlist"), icono: "plus.rectangle.on.rectangle", hijos: playlists))
+
+        var mas: [EntradaMenu] = []
+        if let artista = irAlArtista(artistasDe(song.artist), abrir: { IrA.shared.abrir(.artista($0)) }) { mas.append(artista) }
+        // Una propia no tiene página ni enlace en YouTube Music, no va al Jam ni se descarga (3-E).
+        if !propia {
+            mas.append(.accion(AccionMenu(L("Ir al álbum"), icono: "square.stack") { IrA.shared.irAlAlbum(song, library: library) }))
+            mas.append(.accion(AccionMenu(L("Compartir"), icono: "square.and.arrow.up") { compartir(song) }))
+        }
+        mas.append(.raya)
+        if jam.isActive && !propia {
+            let dentro = jam.contains(song)
+            mas.append(.accion(AccionMenu(dentro ? L("Ya está en el Jam") : L("Añadir al Jam"), icono: "person.3", activa: !dentro) { jam.add(song) }))
+        }
+        // Portada propia (cambio 4 del 3-E bis): para todas las canciones, sólo en este dispositivo.
+        mas.append(.accion(AccionMenu(L("Cambiar portada"), icono: "photo") { SongCovers.shared.preguntar(song) }))
+        if propia {
+            mas.append(.raya)
+            if propiaAqui {
+                mas.append(.accion(AccionMenu(L("Borrar el archivo de este dispositivo"), icono: "trash") {
+                    AppAlert.confirm(L("¿Borrar el archivo de este dispositivo?"),
+                                     message: L("Liberas espacio. La canción se queda en tus playlists como «No está en este dispositivo»."),
+                                     confirm: L("Borrar el archivo")) { LocalMusic.shared.borrarArchivo(song.id) }
+                }))
+            }
+            mas.append(.accion(AccionMenu(L("Quitar de la biblioteca"), icono: "trash", destructiva: true) {
+                AppAlert.confirm(L("¿Quitar «{0}» de la biblioteca?", song.title),
+                                 message: L("Sale de Música propia, de tus playlists y de favoritos, en todos tus dispositivos. El archivo de este dispositivo también se borra."),
+                                 confirm: L("Quitar")) { library.removeLocalSong(song.id) }
+            }))
+        } else if downloads.isDownloaded(song) {
+            mas.append(.accion(AccionMenu(L("Eliminar descarga"), icono: "trash", destructiva: true) { downloads.remove(song) }))
+        } else {
+            mas.append(.accion(AccionMenu(L("Descargar"), icono: "arrow.down.circle") { Task { await downloads.download(song) } }))
+        }
+        out.append(.mas(mas))
+        return out
+    }
+
+    /// Compartir el enlace de una canción con el panel del sistema. Las propias no tienen enlace.
+    static func compartir(_ song: Song) {
+        guard let url = URL(string: "https://music.youtube.com/watch?v=" + song.id) else { return } // i18n: no
+        let texto = "\(song.title) — \(song.artist)" // i18n: no
+        let panel = UIActivityViewController(activityItems: [texto, url], applicationActivities: nil)
+        guard let top = AppAlert.topController() else { return }
+        panel.popoverPresentationController?.sourceView = top.view
+        top.present(panel, animated: true)
+    }
+}
+
+/// Las entradas del menú de una canción desde una vista (lee los objetos del entorno).
+struct ConMenuCancion: ViewModifier {
     let song: Song
+    var activo = true
+    /// Dónde se puede ordenar: qué hacer si sin soltar se mueve el dedo.
+    var arrastre: ((CGPoint) -> Void)? = nil
     @EnvironmentObject var player: Player
     @EnvironmentObject var library: Library
     @EnvironmentObject var downloads: DownloadStore
     @EnvironmentObject var jam: JamService
 
-    @ObservedObject private var musica = LocalMusic.shared
+    func body(content: Content) -> some View {
+        content.menuPropio(activo: activo, arrastre: arrastre) {
+            MenuCancion.entradas(song, player: player, library: library, downloads: downloads, jam: jam)
+        }
+    }
+}
+
+/// El ⋯ de una canción: abre su menú propio de un toque, desde la esquina del botón.
+struct BotonMasCancion<Etiqueta: View>: View {
+    let song: Song
+    /// Lo que va detrás, tras una raya (el reproductor: «Ver letra»; Descubrir: «No me interesa»). Las cuatro principales
+    /// están siempre en el mismo sitio.
+    var extra: [EntradaMenu] = []
+    @ViewBuilder let etiqueta: () -> Etiqueta
+    @EnvironmentObject var player: Player
+    @EnvironmentObject var library: Library
+    @EnvironmentObject var downloads: DownloadStore
+    @EnvironmentObject var jam: JamService
 
     var body: some View {
-        // Una propia (3-E) no va al Jam (los demás no la tienen) ni se descarga (ya está aquí).
-        let propia = song.isLocal
-        let propiaAqui = propia && musica.aqui.contains(song.id)
-        if jam.isActive && !propia {
-            Button { jam.add(song) } label: {
-                Label(jam.contains(song) ? L("Ya está en el Jam") : L("Añadir al Jam"), systemImage: "person.3")
-            }
-            .disabled(jam.contains(song))
-        }
-        if !propia || propiaAqui {
-            Button { player.playNext(song) } label: { Label(L("Reproducir a continuación"), systemImage: "text.insert") }
-            Button { player.enqueue(song) } label: { Label(L("Añadir a la cola"), systemImage: "text.append") }
-        }
-        Button { library.toggleFavorite(song) } label: {
-            Label(library.isFavorite(song) ? L("Quitar de favoritos") : L("Añadir a favoritos"),
-                  systemImage: library.isFavorite(song) ? "heart.slash" : "heart")
-        }
-        // Siempre, también sin playlists: antes no salía y no había forma de crear la primera desde una canción.
-        Menu {
-            Button {
-                NamePrompt.ask(L("Nueva playlist")) { name in
-                    if let id = library.createPlaylist(name), let p = library.playlists.first(where: { $0.id == id }) { library.add(song, to: p) }
-                }
-            } label: { Label(L("Nueva playlist…"), systemImage: "plus") }
-            // Con la portada de cada playlist, para reconocerlas de un vistazo (como en Android).
-            ForEach(library.userPlaylists) { p in
-                Button { library.add(song, to: p) } label: {
-                    Label { Text(p.name) } icon: { Image(uiImage: PlaylistMenuIcon.image(for: p)) }
-                }
-            }
-        } label: { Label(L("Añadir a playlist"), systemImage: "plus.rectangle.on.rectangle") }
-        // Portada propia (cambio 4 del 3-E bis): para todas las canciones, sólo en este dispositivo.
-        Button { SongCovers.shared.preguntar(song) } label: { Label(L("Cambiar portada"), systemImage: "photo") }
-        if propia {
-            Divider()
-            if propiaAqui {
-                Button(role: .destructive) {
-                    AppAlert.confirm(L("¿Borrar el archivo de este dispositivo?"),
-                                     message: L("Liberas espacio. La canción se queda en tus playlists como «No está en este dispositivo»."),
-                                     confirm: L("Borrar el archivo")) { LocalMusic.shared.borrarArchivo(song.id) }
-                } label: { Label(L("Borrar el archivo de este dispositivo"), systemImage: "trash") }
-            }
-            Button(role: .destructive) {
-                AppAlert.confirm(L("¿Quitar «{0}» de la biblioteca?", song.title),
-                                 message: L("Sale de Música propia, de tus playlists y de favoritos, en todos tus dispositivos. El archivo de este dispositivo también se borra."),
-                                 confirm: L("Quitar")) { library.removeLocalSong(song.id) }
-            } label: { Label(L("Quitar de la biblioteca"), systemImage: "trash") }
-        } else if downloads.isDownloaded(song) {
-            Button(role: .destructive) { downloads.remove(song) } label: { Label(L("Eliminar descarga"), systemImage: "trash") }
-        } else {
-            Button { Task { await downloads.download(song) } } label: { Label(L("Descargar"), systemImage: "arrow.down.circle") }
-        }
+        BotonMenuPropio(entradas: {
+            MenuCancion.entradas(song, player: player, library: library, downloads: downloads, jam: jam)
+                + (extra.isEmpty ? [] : [.raya] + extra)
+        }, etiqueta: etiqueta)
+        .accessibilityLabel(L("Más opciones de {0}", song.title))
+    }
+}
+
+extension View {
+    func menuDeCancion(_ song: Song, activo: Bool = true, arrastre: ((CGPoint) -> Void)? = nil) -> some View {
+        modifier(ConMenuCancion(song: song, activo: activo, arrastre: arrastre))
     }
 }
 
@@ -567,7 +662,7 @@ private struct AccessoryPlayer: View {
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
     var body: some View {
-        MiniPlayerBar(compact: placement == .inline).padding(.horizontal, 14)
+        MiniPlayerBar(compact: placement == .inline).padding(.horizontal, 14).origenZoom(OrigenZoom.reproductor)
     }
 }
 #endif
@@ -623,13 +718,11 @@ struct MiniPlayerBar: View {
             }
             .foregroundStyle(.primary)
             .buttonStyle(TactileButtonStyle())
-            .contextMenu {
-                Picker(L("Reproductor"), selection: $deckID) {
-                    ForEach(DeckStyle.allCases) { d in Label(d.name, systemImage: d.symbol).tag(d.rawValue) }
-                }
-                Button { player.showFullPlayer = true } label: {
-                    Label(L("Abrir reproductor"), systemImage: "arrow.up.left.and.arrow.down.right")
-                }
+            // Mantener pulsado: el tipo de reproductor (menú propio, bloque N).
+            .menuPropio {
+                DeckStyle.allCases.map { d in
+                    .accion(AccionMenu(d.name, icono: d.symbol, marcada: d.rawValue == deckID) { deckID = d.rawValue })
+                } + [.raya, .accion(AccionMenu(L("Abrir reproductor"), icono: "arrow.up.left.and.arrow.down.right") { player.showFullPlayer = true })]
             }
         }
     }
@@ -648,7 +741,7 @@ struct MiniPlayer: View {
                     .padding(.horizontal, glass ? 18 : 0)
                     .padding(.top, glass ? 6 : 0)
                 HStack(spacing: 8) {
-                    MiniPlayerBar()
+                    MiniPlayerBar().origenZoom(OrigenZoom.reproductor)
                     RoutePicker().frame(width: 30, height: 30)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
@@ -755,7 +848,7 @@ struct PlayerView: View {
             SleepTimerButton()
             VStack(spacing: 4) {
                 ScrambleText(text: song.title).font(.title3).bold().multilineTextAlignment(.center).lineLimit(2)
-                Text(song.artist).foregroundStyle(.secondary)
+                ArtistaTocable(song: song).foregroundStyle(.secondary)
                 SleepTimerLabel()
                 if let e = player.error { Text(e).font(.caption).foregroundStyle(.red) }
             }
@@ -767,16 +860,11 @@ struct PlayerView: View {
 
     /// «⋯» del reproductor: el mismo menú de canción que en el resto de la app.
     private func songMoreButton(_ song: Song) -> some View {
-        Menu {
-            Button { panel = .lyrics; withAnimation(.uiEaseOut(0.25)) { showQueue = true } } label: {
-                Label(L("Ver letra"), systemImage: "quote.bubble")
-            }
-            Divider()
-            SongMenuItems(song: song)
-        } label: {
+        BotonMasCancion(song: song, extra: [.accion(AccionMenu(L("Ver letra"), icono: "quote.bubble") {
+            panel = .lyrics; withAnimation(.uiEaseOut(0.25)) { showQueue = true }
+        })]) {
             Image(systemName: "ellipsis").font(.title3).foregroundStyle(.primary).frame(width: 44, height: 44).contentShape(Rectangle())
         }
-        .accessibilityLabel(L("Más opciones de {0}", song.title))
     }
 
     private func compactHeader(_ song: Song) -> some View {
@@ -786,18 +874,19 @@ struct PlayerView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 ScrambleText(text: song.title).font(.headline).lineLimit(1)
-                Text(player.error ?? song.artist).font(.subheadline)
-                    .foregroundStyle(player.error == nil ? Color.secondary : Color.red).lineLimit(2)
+                if let e = player.error {
+                    Text(e).font(.subheadline).foregroundStyle(.red).lineLimit(2)
+                } else {
+                    ArtistaTocable(song: song).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                }
                 SleepTimerLabel()
             }
             Spacer(minLength: 0)
             SleepTimerButton()
             songMoreButton(song)
-            Menu {
-                Picker(L("Reproductor"), selection: $deckID) {
-                    ForEach(DeckStyle.allCases) { d in Label(d.name, systemImage: d.symbol).tag(d.rawValue) }
-                }
-            } label: {
+            BotonMenuPropio(entradas: {
+                DeckStyle.allCases.map { d in .accion(AccionMenu(d.name, icono: d.symbol, marcada: d.rawValue == deckID) { deckID = d.rawValue }) }
+            }) {
                 Image(systemName: deck.symbol).font(.title3).frame(width: 44, height: 44)
             }
             .accessibilityLabel(L("Cambiar reproductor"))
@@ -926,7 +1015,7 @@ struct PlayerView: View {
                     }
                 }
                 // Mantener pulsada una fila de la cola abre el mismo menú de canción que en el resto de la app.
-                .contextMenu { SongMenuItems(song: song) }
+                .menuDeCancion(song)
                 .listRowBackground(Color.clear)
             }
             .onDelete { player.remove(at: $0) }

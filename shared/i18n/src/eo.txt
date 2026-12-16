@@ -1865,3 +1865,10 @@
 1865	Iri al la albumo
 1866	Ne eblis malfermi la albumon. Kontrolu vian konekton.
 1867	Tenu kanton premita kaj trenu ĝin por ŝanĝi la ordon
+1868	Malfermas ties profilon
+1869	Movi malsupren
+1870	Elektu al kiu artisto iri
+1871	Ne videbla
+1872	Loko {0} el {1}
+1873	Videbla
+1874	Movi supren

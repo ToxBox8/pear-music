@@ -111,6 +111,7 @@ struct DotRing: View {
 
 // MARK: - Pantalla principal
 struct LibraryV11View: View {
+    @Environment(\.espacioZoom) private var zoomNS
     @EnvironmentObject var library: Library
     @EnvironmentObject var downloads: DownloadStore
     @EnvironmentObject var player: Player
@@ -118,6 +119,7 @@ struct LibraryV11View: View {
     /// La playlist recién creada: se abre para que se vea que existe y añadirle canciones (paso B; DECISIONS 40).
     @State private var created: UUID?
     @State private var showImport = false
+    @State private var showSettings = false
     @State private var editing: Playlist?
 
     private let inset: CGFloat = 20
@@ -129,6 +131,8 @@ struct LibraryV11View: View {
     }
 
     @AppStorage("musicOrder") private var musicRaw = ""
+    /// Las secciones de «Tu música» escondidas en «Editar categorías» (de cada móvil, como `musicHidden` de Android).
+    @AppStorage("musicHidden") private var hiddenRaw = ""
     @ObservedObject private var musica = LocalMusic.shared
     @State private var editingMusic = Demo.current?.musicEditing == true
     /// Fijados se está ordenando: «Ordenar» de «Tu música» no se dibuja (un solo shu; DECISIONS 42).
@@ -160,7 +164,8 @@ struct LibraryV11View: View {
             .navigationDestination(isPresented: Binding(get: { created != nil }, set: { if !$0 { created = nil } })) {
                 if let created { PlaylistV11View(playlistID: created) }
             }
-            .sheet(isPresented: $showImport) { ImportView() }
+            .sheet(isPresented: $showImport) { ImportView().creceDesde(OrigenZoom.importar, zoomNS) }
+            .ajustesAPantallaCompleta($showSettings)
             .sheet(item: $editing) { PlaylistEditor(playlistID: $0.id) }
             .demoRoute(.favorites) { SmartListV11View(kind: .favorites) }
             .demoRoute(.downloads) { SmartListV11View(kind: .downloads) }
@@ -171,6 +176,7 @@ struct LibraryV11View: View {
             .demoRoute(.mezcla) { PlaylistV11View(playlistID: UUID(uuidString: "0000000E-0000-4000-8000-000000000085")!) }
             // «Ver» del aviso del final de añadir música propia.
             .navigationDestination(isPresented: $musica.abrirPantalla) { LocalMusicView() }
+            .destinosIrA(TabOrder.library)
             .miniPlayer()
         }
     }
@@ -183,26 +189,62 @@ struct LibraryV11View: View {
                 Text(summary(songs)).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer(minLength: 12)
-            Menu {
-                Button { NamePrompt.ask(L("Nueva playlist")) { created = library.createPlaylist($0) } } label: {
-                    Label(L("Nueva playlist"), systemImage: "plus.rectangle.on.rectangle")
+            if editingMusic || pinnedOrdering {
+                // Editando, en el sitio del + y del ⋯ va «Hecho» (bloque N; el único color del modo).
+                Button(L("Hecho")) { withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) { editingMusic = false; pinnedOrdering = false } }
+                    .font(.body.weight(.semibold))
+                    .frame(minWidth: 96, minHeight: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
+                    .accessibilityIdentifier("bibliotecaHecho")
+            } else {
+                BotonMenuPropio(entradas: {
+                    [
+                        .accion(AccionMenu(L("Nueva playlist"), icono: "plus.rectangle.on.rectangle") {
+                            NamePrompt.ask(L("Nueva playlist")) { created = library.createPlaylist($0) }
+                        }),
+                        .accion(AccionMenu(L("Nueva carpeta"), icono: "folder.badge.plus") { NamePrompt.ask(L("Nueva carpeta")) { library.createFolder($0) } }),
+                        // Un solo botón para traer música (3-E bis): abre la hoja «Importar música».
+                        .accion(AccionMenu(L("Importar música"), icono: "square.and.arrow.down") { showImport = true }),
+                        .raya,
+                        // El Jam crece desde este mismo + (como «Importar música»), no desde el botón de Inicio, que aquí no se ve.
+                        .accion(AccionMenu(L("Jam con amigos"), icono: "person.3") { jam.abrir(desde: OrigenZoom.importar) }),
+                    ]
+                }) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .background(ThemeSurface(radius: 22))
+                        .clipShape(Circle())
+                        .foregroundStyle(.tint)
                 }
-                Button { NamePrompt.ask(L("Nueva carpeta")) { library.createFolder($0) } } label: {
-                    Label(L("Nueva carpeta"), systemImage: "folder.badge.plus")
+                .origenZoom(OrigenZoom.importar)
+                .accessibilityLabel(L("Añadir playlist"))
+                // ⋯ de Biblioteca (bloque N): editar Fijados y «Tu música», y las mismas pantallas que el ⋯ de Inicio.
+                BotonMenuPropio(entradas: {
+                    let hayFijados = library.playlists.contains { $0.pinned == true } || library.folders.contains(where: \.pinned)
+                    return [
+                        .accion(AccionMenu(L("Editar fijados"), icono: "pin", activa: hayFijados) {
+                            withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) { editingMusic = false; pinnedOrdering = true }
+                        }),
+                        .accion(AccionMenu(L("Editar categorías"), icono: "checklist") {
+                            withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) { pinnedOrdering = false; editingMusic = true }
+                        }),
+                        .raya,
+                        .accion(AccionMenu(L("Ajustes"), icono: "gearshape") { showSettings = true }),
+                        .accion(AccionMenu(L("Cuenta"), icono: "person.crop.circle") { IrA.shared.abrir(.cuenta) }),
+                    ]
+                }) {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .background(ThemeSurface(radius: 22))
+                        .clipShape(Circle())
+                        .foregroundStyle(.primary)
                 }
-                // Un solo botón para traer música (3-E bis): abre la hoja «Importar música».
-                Button { showImport = true } label: { Label(L("Importar música"), systemImage: "square.and.arrow.down") }
-                Divider()
-                Button { jam.showSheet = true } label: { Label(L("Jam con amigos"), systemImage: "person.3") }
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(width: 44, height: 44)
-                    .background(ThemeSurface(radius: 22))
-                    .clipShape(Circle())
-                    .foregroundStyle(.primary)
+                .origenZoom(OrigenZoom.ajustes)
+                .accessibilityLabel(L("Más opciones"))
+                .accessibilityIdentifier("bibliotecaMas")
             }
-            .accessibilityLabel(L("Añadir playlist"))
         }
         .padding(.horizontal, inset)
     }
@@ -226,22 +268,13 @@ struct LibraryV11View: View {
             HStack(alignment: .lastTextBaseline) {
                 Text(L("Tu música")).displayTitle(24)
                 Spacer()
-                if !pinnedOrdering {
-                    Button(editingMusic ? L("Hecho") : L("Ordenar")) {
-                        withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) { editingMusic.toggle() }
-                    }
-                    .font(.body.weight(.semibold))
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
-                    .accessibilityHint(editingMusic ? "" : L("Cambia el orden de los apartados de Tu música"))
-                } else {
-                    // El hueco del botón se queda, para que el título no salte.
-                    Color.clear.frame(width: 44, height: 44)
-                }
+                // Sin «Ordenar» (bloque N): Biblioteca › ⋯ › «Editar categorías» o mantener pulsada una fila. «Hecho» va
+                // en la cabecera de Biblioteca. El hueco se queda, para que el título no salte.
+                Color.clear.frame(width: 1, height: 44)
             }
             .padding(.horizontal, inset)
             if editingMusic {
-                Text(L("Arrastra ≡ o usa las flechas para cambiar el orden.")).font(.footnote).foregroundStyle(.secondary)
+                Text(L("Elige qué quieres ver y arrastra ≡ para cambiar el orden.")).font(.footnote).foregroundStyle(.secondary)
                     .padding(.horizontal, inset).padding(.bottom, 8)
             }
             VStack(spacing: 0) {
@@ -274,7 +307,53 @@ struct LibraryV11View: View {
     /// Los apartados que se ven: todos los que esta versión pinta. Estadísticas está en «Tu perfil» desde el 3-E bis (su
     /// clave `stats` se queda en `musicOrder`) y lo que no se conoce (de una versión más nueva) se conserva sin pintarse.
     private var visibleMusicOrder: [String] {
-        MusicOrder.decode(musicRaw).filter { $0 != "stats" && MusicOrder.defaults.contains($0) }
+        let todas = MusicOrder.decode(musicRaw).filter { $0 != "stats" && MusicOrder.defaults.contains($0) }
+        // Las escondidas (`musicHidden`, de cada móvil) sólo salen en «Editar categorías», apagadas.
+        return editingMusic ? todas : todas.filter { !hiddenMusic.contains($0) }
+    }
+    private var hiddenMusic: Set<String> { Set(hiddenRaw.split(separator: ",").map(String.init)) }
+
+    private func titulo(_ key: String) -> String {
+        switch key {
+        case "downloads": return SmartList.downloads.title
+        case "favorites": return SmartList.favorites.title
+        case "playlists": return L("Playlists")
+        case "albums": return L("Tus álbumes")
+        case "songs": return L("Canciones")
+        case "artists": return L("Artistas")
+        case "recents": return L("Recientes")
+        default: return L("Música propia")
+        }
+    }
+
+    /// Enseña o esconde una sección; siempre queda una a la vista.
+    private func toggleHidden(_ key: String) {
+        var h = hiddenMusic
+        if h.contains(key) { h.remove(key) }
+        else {
+            let quedan = visibleMusicOrder.filter { !h.contains($0) }.count
+            if quedan <= 1 { CuentaEnPantalla.shared.aviso = L("Deja al menos una sección a la vista."); return }
+            h.insert(key)
+        }
+        hiddenRaw = MusicOrder.defaults.filter(h.contains).joined(separator: ",")
+    }
+
+    /// La casilla de una sección: del color del texto, no en shu (el único color del modo es «Hecho»).
+    private func casilla(_ key: String, title: String) -> AnyView {
+        let si = !hiddenMusic.contains(key)
+        return AnyView(Button { withAnimation(reduceMotion ? nil : .uiEaseOut(0.15)) { toggleHidden(key) } } label: {
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(si ? Color.primary : Color.clear)
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(si ? Color.primary : Color.secondary, lineWidth: 1.5))
+                .overlay { if si { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Color(.systemBackground)) } }
+                .frame(width: 24, height: 24)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(si ? L("Se ve") : L("No se ve"))
+        .accessibilityAddTraits(.isButton))
     }
 
     /// Sube (-1) o baja (+1) un apartado un puesto entre los que se ven.
@@ -285,16 +364,14 @@ struct LibraryV11View: View {
     /// Flechas y asa de un apartado en el modo de ordenar.
     private func musicControls(_ key: String, title: String, first: Bool, last: Bool) -> AnyView {
         AnyView(HStack(spacing: 0) {
-            Button { withAnimation(reduceMotion ? nil : .uiEaseOut(0.22)) { moveMusic(key, by: -1) } } label: {
-                Image(systemName: "chevron.up").font(.body.weight(.semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .disabled(first).opacity(first ? 0.3 : 1)
-            .accessibilityLabel(L("Subir {0}", title))
-            Button { withAnimation(reduceMotion ? nil : .uiEaseOut(0.22)) { moveMusic(key, by: 1) } } label: {
-                Image(systemName: "chevron.down").font(.body.weight(.semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .disabled(last).opacity(last ? 0.3 : 1)
-            .accessibilityLabel(L("Bajar {0}", title))
+            // Sin flechas (bloque N, como Android): con VoiceOver, «Subir» y «Bajar» son acciones de la casilla.
+            Color.clear.frame(width: 0, height: 44)
+                .accessibilityElement()
+                .accessibilityLabel(title)
+                .accessibilityActions {
+                    if !first { Button(L("Subir {0}", title)) { moveMusic(key, by: -1) } }
+                    if !last { Button(L("Bajar {0}", title)) { moveMusic(key, by: 1) } }
+                }
             Image(systemName: "line.3.horizontal").font(.body.weight(.semibold)).foregroundStyle(.secondary)
                 .frame(width: 44, height: 44).contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
@@ -319,7 +396,7 @@ struct LibraryV11View: View {
                     .onEnded { _ in
                         withAnimation(reduceMotion ? nil : .uiEaseOut(0.22)) { dragKey = nil; dragOffset = 0 }
                     })
-                // El asa es sólo para el dedo: con VoiceOver se usan las flechas.
+                // El asa es sólo para el dedo: con VoiceOver, «Subir» y «Bajar».
                 .accessibilityHidden(true)
         }
         .buttonStyle(TactileButtonStyle())
@@ -335,39 +412,39 @@ struct LibraryV11View: View {
         }
         switch key {
         case "downloads":
-            LibraryLinkRow(title: SmartList.downloads.title, count: downloads.songs.count, symbol: "arrow.down.circle", last: last, controls: controls, onHold: hold) {
+            LibraryLinkRow(title: SmartList.downloads.title, count: downloads.songs.count, symbol: "arrow.down.circle", last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) {
                 SmartListV11View(kind: .downloads)
             }
         case "favorites":
-            LibraryLinkRow(title: SmartList.favorites.title, count: library.favorites.count, symbol: "heart", last: last, controls: controls, onHold: hold) {
+            LibraryLinkRow(title: SmartList.favorites.title, count: library.favorites.count, symbol: "heart", last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) {
                 SmartListV11View(kind: .favorites)
             }
         case "playlists":
             // Sólo el total de playlists, sin contar las carpetas (lo pidió Toxbox tras probarlo en el iPhone).
             LibraryLinkRow(title: L("Playlists"), count: library.userPlaylists.count,
-                           symbol: "music.note.list", last: last, controls: controls, onHold: hold) { PlaylistsListView() }
+                           symbol: "music.note.list", last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) { PlaylistsListView() }
         case "albums":
-            LibraryLinkRow(title: L("Tus álbumes"), count: library.albums.count, symbol: "square.stack", last: last, controls: controls, onHold: hold) { AlbumsListView() }
+            LibraryLinkRow(title: L("Tus álbumes"), count: library.albums.count, symbol: "square.stack", last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) { AlbumsListView() }
         case "songs":
             // Con la música propia que no está en ninguna lista (3-E).
             let todas: [Song] = { var vistas = Set<String>(); return (songs + library.localSongs).filter { vistas.insert($0.id).inserted } }()
-            LibraryLinkRow(title: L("Canciones"), count: songs.count, symbol: "music.note", last: last, controls: controls, onHold: hold) {
+            LibraryLinkRow(title: L("Canciones"), count: songs.count, symbol: "music.note", last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) {
                 SongListV11View(title: L("Canciones"), songs: todas.sorted {
                     $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
                 })
             }
         case "artists":
-            LibraryLinkRow(title: L("Artistas"), count: Set(songs.map { primaryArtist($0.artist) }).count, symbol: "music.mic", last: last, controls: controls, onHold: hold) {
+            LibraryLinkRow(title: L("Artistas"), count: Set(songs.map { primaryArtist($0.artist) }).count, symbol: "music.mic", last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) {
                 ArtistsView(artists: Self.artists(songs))
             }
         case "recents":
-            LibraryLinkRow(title: L("Recientes"), count: library.recents.count, symbol: "clock", last: last, controls: controls, onHold: hold) {
+            LibraryLinkRow(title: L("Recientes"), count: library.recents.count, symbol: "clock", last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) {
                 SongListV11View(title: L("Recientes"), songs: library.recents)
             }
         default:
             // «local» (3-E): «Música propia», con las que hay en este dispositivo.
             LibraryLinkRow(title: L("Música propia"), count: library.localSongs.filter { musica.aqui.contains($0.id) }.count, symbol: "iphone",
-                           last: last, controls: controls, onHold: hold) { LocalMusicView() }
+                           last: last, controls: controls, onHold: hold, casilla: { casilla(key, title: titulo(key)) }, apagada: hiddenMusic.contains(key)) { LocalMusicView() }
         }
     }
 }
@@ -382,8 +459,12 @@ private struct LibraryLinkRow<Destination: View>: View {
     var last = false
     /// Modo de ordenar «Tu música»: sin navegar, con las flechas y el asa (según el título) en vez del recuento.
     var controls: (String) -> AnyView? = { _ in nil }
-    /// «Ordenar» del menú que sale al mantener pulsada la fila.
+    /// Mantener pulsada la fila: entra en «Editar categorías» (DECISIONS 128).
     var onHold: (() -> Void)? = nil
+    /// En «Editar categorías»: la casilla de la izquierda (se ve o no) y si está a la vista.
+    var casilla: (() -> AnyView)? = nil
+    var apagada = false
+    @AppStorage("theme") private var themeID = AppTheme.glass.rawValue
     @ViewBuilder let destination: () -> Destination
     @State private var abierta = Apertura<Bool>()
 
@@ -395,27 +476,30 @@ private struct LibraryLinkRow<Destination: View>: View {
             // no en una lista perezosa: aquí sí vale `.navigationDestination`.
             BotonEnlace(id: true, apertura: $abierta, fila: true) { content(trailing: nil) }
                 .destinoAbierto($abierta) { _ in destination() }
-                // Mantener pulsado: el menú del sistema, con «Ordenar». Un gesto de pulsación larga propio no llega a
-                // dispararse sobre un NavigationLink dentro de una lista que se desplaza (ni aparte ni con el
-                // «pulsado» del botón: dos intentos, vistos en el simulador) y al soltar se abría el apartado.
-                .contextMenu {
-                    if let onHold {
-                        Button(action: onHold) { Label(L("Ordenar"), systemImage: "arrow.up.arrow.down") }
-                    }
-                }
+                // Mantener pulsado entra directo en la edición, sin menú (DECISIONS 128, como Android). Es un botón (no un
+                // NavigationLink) y el gesto va a la vez que el suyo, como el del menú propio: soltar no abre (`Pulsacion`).
+                .simultaneousGesture(LongPressGesture(minimumDuration: Pulsacion.larga).onEnded { _ in
+                    guard let onHold else { return }
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    onHold()
+                })
+                .accessibilityAction(named: L("Ordenar")) { onHold?() }
         }
     }
 
     private func content(trailing: AnyView?) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
+                if let casilla, trailing != nil { casilla() }
                 Image(systemName: symbol)
                     .font(.system(size: 16, weight: .semibold))
                     .frame(width: 36, height: 36)
                     .background(ThemeSurface(radius: 18))
                     .clipShape(Circle())
+                    .opacity(apagada && trailing != nil ? 0.5 : 1)
                     .accessibilityHidden(true)
                 Text(title).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                    .foregroundStyle(apagada && trailing != nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                 Spacer(minLength: 0)
                 if let trailing {
                     trailing
@@ -426,8 +510,12 @@ private struct LibraryLinkRow<Destination: View>: View {
             }
             // Con los botones de 44 pt la fila mide lo mismo que con el recuento (13 + 36 + 13).
             .padding(.vertical, trailing == nil ? 13 : 9)
+            // En Neón, cada fila en su tarjeta y sin raya (bloque N, como Android).
+            .padding(.horizontal, themeID == AppTheme.neon.rawValue ? 12 : 0)
+            .background { if themeID == AppTheme.neon.rawValue { ThemeSurface(radius: Tokens.Radius.row) } }
+            .padding(.vertical, themeID == AppTheme.neon.rawValue ? 3 : 0)
             .contentShape(Rectangle())
-            if !last { Divider() }
+            if !last && themeID != AppTheme.neon.rawValue { Divider() }
         }
         .foregroundStyle(.primary)
     }
@@ -536,6 +624,10 @@ struct SongRowV11: View {
     let context: [Song]
     /// Resultados de búsqueda: «⋯» (menú al primer toque) en vez del botón de descarga, que está en el menú.
     var more = false
+    /// En una playlist tuya: mover el dedo sin soltar tras abrir el menú la coge para ordenarla (bloque N, DECISIONS 131).
+    var arrastre: ((CGPoint) -> Void)? = nil
+    /// En la edición (ordenar): tocar no reproduce y el asa ≡ ocupa el sitio del corazón y la descarga; se coge por ella.
+    var editando = false
     @EnvironmentObject var player: Player
     @EnvironmentObject var library: Library
     @ObservedObject private var musica = LocalMusic.shared
@@ -551,7 +643,7 @@ struct SongRowV11: View {
         let linea = song.isLocal ? LocalMusic.linea(song, aqui: !fuera) : song.artist
         HStack(spacing: 4) {
             Button {
-                if pulsacion.eraLarga() { return }
+                if pulsacion.eraLarga() || editando { return }
                 if fuera { LocalMusic.noEstaAqui(song) { elegir = true } } else { player.play(song, in: context) }
             } label: {
                 HStack(spacing: 12) {
@@ -582,21 +674,29 @@ struct SongRowV11: View {
             .buttonStyle(TactileButtonStyle(alPulsar: { pulsacion.cambia($0) }))
             .accessibilityLabel("\(song.title), \(linea)")
 
+            if editando {
+                Image(systemName: "line.3.horizontal").font(.body.weight(.semibold)).foregroundStyle(.secondary)
+                    .frame(width: 88, height: 44, alignment: .trailing).contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onChanged { v in
+                        if v.translation == .zero { arrastre?(v.location) }
+                    })
+                    .accessibilityHidden(true)
+            } else {
             FavoriteGlyphButton(song: song)
             if more {
-                Menu { SongMenuItems(song: song) } label: {
+                BotonMasCancion(song: song) {
                     Image(systemName: "ellipsis").font(.body.weight(.semibold)).foregroundStyle(.secondary)
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .accessibilityLabel(L("Más opciones de {0}", song.title))
             } else if song.isLocal {
                 // Una propia no se descarga: el hueco se queda para que las filas no se muevan.
                 Color.clear.frame(width: 44, height: 44)
             } else {
                 DownloadGlyphButton(song: song)
             }
+            }
         }
-        .contextMenu { SongMenuItems(song: song) }
+        .menuDeCancion(song, activo: !editando, arrastre: arrastre)
         .elegirMusica($elegir)
     }
 }
@@ -725,6 +825,10 @@ private struct CollectionDetailV11<Cover: View>: View {
     var arriba: AnyView? = nil
     /// Más filas debajo de las canciones («En tus otros dispositivos» de «Música propia», 3-E).
     var abajo: AnyView? = nil
+    /// Una playlist tuya: sus canciones se ordenan arrastrando (bloque N, DECISIONS 131). `ninguna`: no se ordena.
+    @ObservedObject var ordenVivo: OrdenCanciones = .ninguna
+    /// «Añadir canciones» (bloque N, DECISIONS 129): vacía, sólo eso; con canciones, encima de ellas.
+    var onAnadir: (() -> Void)? = nil
     @ViewBuilder let cover: (CGFloat) -> Cover
 
     @EnvironmentObject var downloads: DownloadStore
@@ -732,8 +836,19 @@ private struct CollectionDetailV11<Cover: View>: View {
     @ObservedObject private var musica = LocalMusic.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var filter: SongFilter = .all
+    /// El aviso de cómo se ordena sale una sola vez (DECISIONS 132).
+    @AppStorage("avisoOrdenarVisto") private var avisoVisto = false
+    private var orden: OrdenCanciones? { ordenVivo === OrdenCanciones.ninguna ? nil : ordenVivo }
+    @AppStorage("theme") private var themeID = AppTheme.glass.rawValue
+    private var neon: Bool { themeID == AppTheme.neon.rawValue }
+    private var editando: Bool { orden?.editando == true }
 
     private var visible: [Song] {
+        // En la edición, en el orden que lleva el dedo.
+        if let orden, orden.editando {
+            let porID = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            return orden.items.compactMap { porID[$0] }
+        }
         switch filter {
         case .all: return songs
         case .downloaded: return songs.filter { downloads.isDownloaded($0) }
@@ -774,18 +889,39 @@ private struct CollectionDetailV11<Cover: View>: View {
             if let arriba {
                 Section { arriba }.listRowBackground(Color.clear)
             }
+            if let onAnadir, !editando {
+                Section {
+                    Button(action: onAnadir) {
+                        Label(L("Añadir canciones"), systemImage: "plus")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: songs.isEmpty ? .center : .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(TactileButtonStyle())
+                    .origenZoom("anadir-canciones")
+                    .accessibilityIdentifier("anadirCanciones")
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
             Section {
-                ForEach(visible) { song in
-                    SongRowV11(song: song, context: visible)
+                ForEach(Array(visible.enumerated()), id: \.element.id) { i, song in
+                    SongRowV11(song: song, context: visible,
+                               arrastre: orden.flatMap { o in filter == .all ? { o.coger(song.id, en: $0) } : nil },
+                               editando: editando)
+                        .filaOrdenable(song.id, orden: filter == .all ? orden : nil, primera: i == 0, ultima: i == visible.count - 1,
+                                       reducir: OrderWiggle.reduced(reduceMotion))
                         // Las recién añadidas a «Música propia» entran con un movimiento suave (cambio 7 del 3-E bis).
                         .transition(reduceMotion || !musica.recienLlegadas.contains(song.id) ? .identity : .asymmetric(
                             insertion: .offset(y: -16).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
                         .onAppear { if musica.recienLlegadas.contains(song.id) { musica.recienLlegadas.remove(song.id) } }
-                        .listRowBackground(Color.clear)
+                        // En Neón cada canción va en su tarjeta, sin raya (bloque N, como Android).
+                        .listRowBackground(neon ? AnyView(ThemeSurface(radius: Tokens.Radius.row).padding(.vertical, 3).padding(.horizontal, 10)) : AnyView(Color.clear))
+                        .listRowSeparator(neon || editando ? .hidden : .automatic)
                         .listRowSeparatorTint(Color.primary.opacity(0.08))
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 8))
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if let onRemove {
+                            if let onRemove, !editando {
                                 Button(role: .destructive) { onRemove(song) } label: {
                                     Label(L("Quitar"), systemImage: "minus.circle")
                                 }
@@ -793,11 +929,25 @@ private struct CollectionDetailV11<Cover: View>: View {
                         }
                 }
             } footer: {
-                if visible.isEmpty { emptyMessage.padding(.top, 8) }
+                if visible.isEmpty && !(songs.isEmpty && emptyText.isEmpty) { emptyMessage.padding(.top, 8) }
             }
             if let abajo { abajo }
         }
         .listStyle(.plain)
+        .background(orden.map { OrderAnchorView(anchor: $0.ancla) })
+        .onPreferenceChange(MarcoFilaClave.self) { m in orden?.marcos = m }
+        .overlay(alignment: .topLeading) { copiaCogida }
+        .overlay(alignment: .bottom) {
+            if orden != nil && !avisoVisto && songs.count >= 2 && !editando {
+                AvisoOrdenar { withAnimation(.uiEaseOut(Tokens.Motion.fast)) { avisoVisto = true } }
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 16)))
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if let orden, Demo.current != nil { OrderDebugLabel(text: orden.registro, id: "orden-canciones") }
+        }
+        .onChange(of: editando) { if $0 { avisoVisto = true } }
+        .navigationBarBackButtonHidden(editando)
         // Sólo cuando llegan canciones propias (como `Modifier.llegada` en Android): el resto de cambios de la lista no se animan.
         .animation(reduceMotion || musica.recienLlegadas.isEmpty ? nil : .timingCurve(0.23, 1, 0.32, 1, duration: 0.42), value: visible.map(\.id))
         .themed()
@@ -806,6 +956,21 @@ private struct CollectionDetailV11<Cover: View>: View {
         .onAppear { if onRemove != nil { TabSwipe.rowSwipeScreens += 1 } }
         .onDisappear { if onRemove != nil { TabSwipe.rowSwipeScreens -= 1 } }
         .toolbar {
+            if editando, let orden {
+                // Atrás sale de la edición; «Hecho», fijo arriba (DECISIONS 131).
+                ToolbarItem(placement: .navigationBarLeading) { BotonAtras(accion: orden.salir) }
+                ToolbarItem(placement: .primaryAction) {
+                    Button(L("Hecho")) { orden.salir() }.fontWeight(.semibold).accessibilityIdentifier("hechoCanciones")
+                }
+            } else {
+                toolbarNormal
+            }
+        }
+        .miniPlayer()
+    }
+
+    @ToolbarContentBuilder private var toolbarNormal: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
             if let onJam {
                 Button(action: onJam) { Image(systemName: "person.3") }
                     .accessibilityLabel(L("Añadir al Jam"))
@@ -823,7 +988,24 @@ private struct CollectionDetailV11<Cover: View>: View {
                     .accessibilityLabel(L("Editar playlist"))
             }
         }
-        .miniPlayer()
+    }
+
+    /// La canción cogida, encima de la lista y bajo el dedo, sin animación.
+    @ViewBuilder private var copiaCogida: some View {
+        if let orden, let id = orden.cogida, let s = songs.first(where: { $0.id == id }), let marco = orden.marcos[id] {
+            GeometryReader { g in
+                let origen = g.frame(in: .global).origin
+                SongRowV11(song: s, context: songs, editando: true)
+                    .frame(width: marco.width, height: marco.height)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+                    .scaleEffect(reduceMotion ? 1 : 1.02)
+                    .rotationEffect(.degrees(reduceMotion ? 0 : -1))
+                    .shadow(color: .black.opacity(0.28), radius: 14, y: 8)
+                    .offset(x: marco.minX - origen.x, y: orden.dedo.y - orden.agarre.height - origen.y)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     @ViewBuilder private var emptyMessage: some View {
@@ -919,14 +1101,19 @@ struct PlaylistV11View: View {
     @EnvironmentObject var jam: JamService
     @State private var editing = false
     @State private var sharing = false
+    @State private var anadiendo = false
+    @StateObject private var orden = OrdenCanciones()
+    @Environment(\.espacioZoom) private var ns
 
     var body: some View {
         if let p = library.playlists.first(where: { $0.id == playlistID }) {
+            let propia = p.album == nil
             CollectionDetailV11(
                 title: p.name,
                 songs: p.songs,
                 bulkOwner: p.id.uuidString,
-                emptyText: L("Mantén pulsada una canción en Buscar o Inicio para añadirla."),
+                // Vacía, sólo «Añadir canciones» (DECISIONS 129): sin texto debajo.
+                emptyText: propia ? "" : L("Todavía no hay nada aquí"),
                 onRemove: { library.remove(songID: $0.id, from: p.id) },
                 onEdit: { editing = true },
                 onShare: { sharing = true },
@@ -943,8 +1130,16 @@ struct PlaylistV11View: View {
                     AppAlert.show(fuera == 0 ? L("Añadida al Jam") : fuera == 1 ? L("Añadida al Jam. Una canción propia no se ha añadido.")
                                   : L("Añadida al Jam. {0} canciones propias no se han añadido.", fuera), message: nil)
                 } : nil,
+                ordenVivo: propia ? orden : .ninguna,
+                onAnadir: propia ? { anadiendo = true } : nil,
                 cover: { side in PlaylistCover(playlist: p, size: side, radius: 0) }
             )
+            .onAppear {
+                orden.poner(p.songs.map(\.id))
+                orden.guardar = { ids in library.setSongOrder(p.id, ids) }
+            }
+            .onChange(of: p.songs.map(\.id)) { orden.poner($0) }
+            .sheet(isPresented: $anadiendo) { AnadirCancionesView(playlistID: p.id).creceDesde("anadir-canciones", ns) }
             .sheet(isPresented: $editing) { PlaylistEditor(playlistID: p.id) }
             .sheet(isPresented: $sharing) { SharePlaylistSheet(playlist: p) }
         }
@@ -1106,7 +1301,7 @@ struct ReorderPlaylistsView: View {
             .themed()
             .navigationTitle(L("Editar playlists"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Hecho")) { dismiss() } } }
+            .conAtras()
             .onAppear {
                 keys = levelKeys()
             }
@@ -1155,38 +1350,101 @@ struct ReorderPlaylistsView: View {
     }
 }
 
-// MARK: - Fijados (Fase 3.3)
-/// Los álbumes y playlists con la chincheta en Inicio, en el orden de Biblioteca; mantener pulsado suelta. Igual que
-/// `PinnedRow` en Android.
+/// Lo que hay en «Fijados» (bloque N): una playlist o álbum, o una carpeta. `id` es la clave de `pinnedOrder`.
+struct Fijado: Identifiable, Hashable {
+    let id: String
+    let playlist: Playlist?
+    let folder: PlaylistFolder?
+
+    @MainActor static func todos(_ library: Library, order: String) -> [Fijado] {
+        let byID = Dictionary(library.playlists.map { ($0.id.uuidString, $0) }, uniquingKeysWith: { a, _ in a })
+        let carpetas = Dictionary(library.folders.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return LibraryOrder.pinnedKeys(library.playlists, folders: library.folders, order: LibraryOrder.decode(order)).compactMap { k in
+            if let f = LibraryOrder.folderID(k) { return carpetas[f].map { Fijado(id: k, playlist: nil, folder: $0) } }
+            return byID[k].map { Fijado(id: k, playlist: $0, folder: nil) }
+        }
+    }
+
+    var nombre: String { playlist?.name ?? folder?.name ?? "" }
+
+    /// El menú de un fijado (Reproducir, Aleatorio, Soltar de arriba), como en Android.
+    @MainActor func menu(_ library: Library, player: Player) -> [EntradaMenu] {
+        let canciones = { playlist?.songs ?? folder.map { library.songsInFolder($0.id) } ?? [] }
+        return [
+            .accion(AccionMenu(L("Reproducir"), icono: "play.fill") { let s = canciones(); if let f = s.first { player.play(f, in: s) } }),
+            .accion(AccionMenu(L("Aleatorio"), icono: "shuffle") { let s = canciones().shuffled(); if let f = s.first { player.play(f, in: s) } }),
+            .accion(AccionMenu(L("Soltar de arriba"), icono: "pin.slash") {
+                if let p = playlist { library.update(p.id) { $0.pinned = nil } }
+                if let f = folder { library.setFolderPinned(f.id, false) }
+            }),
+        ]
+    }
+
+    /// La pantalla que abre.
+    @MainActor @ViewBuilder func destino() -> some View {
+        if let p = playlist { PlaylistV11View(playlistID: p.id) }
+        else if let f = folder { PlaylistsListView(folderID: f.id) }
+    }
+}
+
+/// La portada de un fijado: la de la playlist o la de la carpeta, del mismo tamaño.
+struct TarjetaFijado: View {
+    let fijado: Fijado
+    var side: CGFloat = PlaylistCardV11.side
+    @EnvironmentObject var library: Library
+
+    var body: some View {
+        if let p = fijado.playlist {
+            if side == PlaylistCardV11.side {
+                PlaylistCardV11(playlist: p, subtitle: p.album.map { [$0.artist, $0.year].compactMap { $0 }.joined(separator: " · ") })
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    PlaylistCover(playlist: p, size: side)
+                    Text(p.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(p.album.map { [$0.artist, $0.year].compactMap { $0 }.joined(separator: " · ") } ?? songCount(p.songs.count))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .frame(width: side, alignment: .leading)
+                .foregroundStyle(.primary)
+            }
+        } else if let f = fijado.folder {
+            VStack(alignment: .leading, spacing: side == PlaylistCardV11.side ? 10 : 6) {
+                FolderCover(folder: f)
+                    .frame(width: side, height: side)
+                    .shadow(color: .black.opacity(0.14), radius: 16, y: 9)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(f.name).font(side == PlaylistCardV11.side ? .callout.bold() : .subheadline.weight(.semibold)).lineLimit(1)
+                    Text(FolderText.contents(playlists: library.userPlaylists.filter { $0.folder == f.id }.count,
+                                             folders: library.folders.filter { $0.parent == f.id }.count))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .frame(width: side, alignment: .leading)
+            .foregroundStyle(.primary)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(L("Carpeta {0}", f.name))
+        }
+    }
+}
+
+/// «Fijados» en Inicio: un carrusel; tocar abre y mantener pulsado abre el menú propio.
 struct PinnedRow: View {
     /// La que se abre con un toque; la pantalla la pone Inicio fuera de su LazyVStack (DECISIONS 122).
-    @Binding var apertura: Apertura<UUID>
+    @Binding var apertura: Apertura<String>
     @EnvironmentObject var library: Library
+    @EnvironmentObject var player: Player
     @AppStorage("pinnedOrder") private var orderRaw = ""
 
     var body: some View {
-        let pinned = LibraryOrder.pinned(library.playlists.filter { $0.pinned == true }, order: LibraryOrder.decode(orderRaw))
+        let pinned = Fijado.todos(library, order: orderRaw)
         if !pinned.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text(L("Fijados")).font(.title2.bold()).padding(.horizontal)
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
-                        ForEach(pinned) { p in
-                            BotonEnlace(id: p.id, apertura: $apertura) {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    PlaylistCover(playlist: p, size: 132)
-                                    Text(p.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                                    Text(p.album.map { [$0.artist, $0.year].compactMap { $0 }.joined(separator: " · ") } ?? songCount(p.songs.count))
-                                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                }
-                                .frame(width: 132, alignment: .leading)
-                                .foregroundStyle(.primary)
-                            }
-                            .contextMenu {
-                                Button { library.playlists.firstIndex(where: { $0.id == p.id }).map { library.playlists[$0].pinned = nil } } label: {
-                                    Label(L("Soltar de arriba"), systemImage: "pin.slash")
-                                }
-                            }
+                        ForEach(pinned) { f in
+                            BotonEnlace(id: f.id, apertura: $apertura) { TarjetaFijado(fijado: f, side: 132) }
+                                .menuPropio { f.menu(library, player: player) }
                         }
                     }
                     .padding(.horizontal)
@@ -1196,29 +1454,33 @@ struct PinnedRow: View {
     }
 }
 
-/// «Fijados» (x.1.1): portadas grandes en un carrusel. Fuera de «Ordenar», tocar abre y mantener pulsado abre el menú
-/// (Reproducir, Aleatorio, Ordenar, Soltar de arriba). En «Ordenar» se arrastra como en la cuadrícula (paso C;
-/// DECISIONS 42): el dedo quieto 0,2 s coge la portada, deslizar antes mueve el carrusel (a los lados) o la Biblioteca
-/// (en vertical), y cerca del borde izquierdo o derecho el carrusel avanza solo. Sin «Antes» ni «Después». Mientras se
-/// ordena, «Ordenar» de «Tu música» no se dibuja (`ordering`), y al revés (`musicOrdering`): un solo shu. El orden se
-/// guarda en `pinnedOrder` y lo sigue también la fila de Inicio. Igual que `PinnedCarousel` en Android.
+/// «Fijados» (x.1.1; bloque N): portadas grandes en un carrusel, también carpetas. Fuera de la edición, tocar abre y
+/// mantener pulsado abre el menú propio (Reproducir, Aleatorio, Soltar de arriba); si sin soltar se mueve el dedo, el
+/// menú se va, se entra en la edición y la portada sigue cogida (DECISIONS 131). En la edición se arrastra como en la
+/// cuadrícula (paso C; DECISIONS 42): el dedo quieto 0,2 s coge la portada, deslizar antes mueve el carrusel (a los
+/// lados) o la Biblioteca (en vertical), y cerca del borde el carrusel avanza solo. Sin lápiz: se entra arrastrando o con
+/// Biblioteca › ⋯ › «Editar fijados»; se sale con «Hecho». El orden se guarda en `pinnedOrder` y lo sigue también la
+/// fila de Inicio. Igual que `PinnedCarousel` en Android.
 struct PinnedCarousel: View {
     @Binding var ordering: Bool
-    /// «Tu música» se está ordenando: aquí no se ofrece «Ordenar».
+    /// «Tu música» se está ordenando: aquí no se entra en la edición.
     var musicOrdering = false
     @EnvironmentObject var library: Library
     @EnvironmentObject var player: Player
     @AppStorage("pinnedOrder") private var orderRaw = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @StateObject private var lift = OrderLift<UUID>()
+    @StateObject private var lift = OrderLift<String>()
     /// La portada abierta con un toque (DECISIONS 122).
-    @State private var abierta = Apertura<UUID>()
+    @State private var abierta = Apertura<String>()
     @GestureState private var pressing = false
+    /// La portada cogida desde el menú, que la edición recoge en cuanto está medida.
+    @State private var desdeMenu: OrderAdopt<String>?
+    @State private var cuenta = 0
     private let inset: CGFloat = 20
     private let space = "order-pinned"
 
     var body: some View {
-        let pinned = LibraryOrder.pinned(library.playlists.filter { $0.pinned == true }, order: LibraryOrder.decode(orderRaw))
+        let pinned = Fijado.todos(library, order: orderRaw)
         let byID = Dictionary(pinned.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let shown = lift.order.count == pinned.count ? lift.order.compactMap { byID[$0] } : pinned
         let ids = pinned.map(\.id)
@@ -1226,15 +1488,9 @@ struct PinnedCarousel: View {
             HStack(alignment: .lastTextBaseline) {
                 Text(L("Fijados")).displayTitle(24)
                 Spacer()
-                if ordering {
-                    Button(L("Hecho")) { setOrdering(false) }
-                        .font(.body.weight(.semibold))
-                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                        .contentShape(Rectangle())
-                } else if !pinned.isEmpty && !musicOrdering {
-                    // El lápiz (prompt 2-0b): entra directo en «Ordenar». No sale mientras se ordena «Tu música».
-                    OrderPencil { setOrdering(true) }.font(.body.weight(.semibold))
-                }
+                // Sin lápiz (DECISIONS 131) y con «Hecho» en la cabecera de Biblioteca: el hueco se queda para que nada
+                // baje al entrar en la edición.
+                Color.clear.frame(width: 1, height: 44)
             }
             .padding(.horizontal, inset)
             if pinned.isEmpty {
@@ -1244,18 +1500,18 @@ struct PinnedCarousel: View {
                         .strokeBorder(Color.primary.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [5, 6]))
                         .frame(width: PlaylistCardV11.side, height: PlaylistCardV11.side)
                         .overlay(Image(systemName: "pin").font(.system(size: 30, weight: .medium)).foregroundStyle(.secondary))
-                    Text(L("Pulsa la chincheta en una playlist o un álbum y lo tendrás aquí, en el orden que quieras."))
+                    Text(L("Fija una playlist, un álbum o una carpeta («Fijar arriba» en su menú) y lo tendrás aquí, en el orden que quieras."))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, inset)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 18) {
-                        ForEach(shown) { p in card(p) }
+                        ForEach(shown) { f in card(f) }
                     }
                     .coordinateSpace(name: space)
                     .background(OrderAnchorView(anchor: lift.anchor))
-                    .onPreferenceChange(OrderFrameKey<UUID>.self) { lift.frames = $0 }
+                    .onPreferenceChange(OrderFrameKey<String>.self) { lift.frames = $0; recoger() }
                     .overlay(alignment: .topLeading) { liftedCopy(byID) }
                     .overlay(alignment: .topLeading) { if ordering { OrderDebugLabel(text: lift.debug, id: "orden-registro-fijados") } }
                     .overlay(alignment: .topLeading) {
@@ -1279,71 +1535,76 @@ struct PinnedCarousel: View {
             if now.isEmpty { ordering = false }
         }
         .onChange(of: pressing) { on in if !on { finish() } }
-        // Salir de «Ordenar» (o irse la pantalla) con una portada cogida la suelta donde está y guarda el orden.
-        .onChange(of: ordering) { on in if !on { finish() } }
+        // Salir de la edición (o irse la pantalla) con una portada cogida la suelta donde está y guarda el orden.
+        .onChange(of: ordering) { on in if !on { finish() } else { recoger() } }
         .onDisappear { finish() }
-        .destinoAbierto($abierta) { PlaylistV11View(playlistID: $0) }
+        .destinoAbierto($abierta) { id in byID[id]?.destino() }
     }
 
     private func setOrdering(_ on: Bool) {
         withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) { ordering = on }
     }
 
-    private func save(_ ids: [UUID]) {
+    private func save(_ ids: [String]) {
         lift.order = ids
-        orderRaw = ids.map(\.uuidString).joined(separator: "\n")
+        orderRaw = ids.joined(separator: "\n")
     }
 
-    private func label(_ p: Playlist) -> some View {
-        PlaylistCardV11(playlist: p, subtitle: p.album.map { [$0.artist, $0.year].compactMap { $0 }.joined(separator: " · ") })
+    /// Tras el menú, con el dedo moviéndose: a la edición, con la portada cogida bajo el dedo.
+    private func cogerDesdeMenu(_ key: String, _ dedo: CGPoint) {
+        cuenta += 1
+        desdeMenu = OrderAdopt(token: cuenta, key: key, finger: dedo,
+                               grab: CGSize(width: PlaylistCardV11.side / 2, height: PlaylistCardV11.side / 2))
+        setOrdering(true)
     }
 
-    @ViewBuilder private func card(_ p: Playlist) -> some View {
+    private func recoger(intentos: Int = 40) {
+        guard ordering, let a = desdeMenu, lift.drag == nil else { return }
+        guard lift.adopt(a.key, finger: a.finger, grab: a.grab, reduceMotion: OrderWiggle.reduced(reduceMotion),
+                         canDropInto: { _, _ in false }, canSwap: { _, _ in true }, axis: .horizontal) else {
+            if intentos > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { recoger(intentos: intentos - 1) } }
+            return
+        }
+        desdeMenu = nil
+        let fila = lift
+        if !FingerTracker.shared.follow(near: a.finger, onMove: { p in fila.move(start: .zero, now: p) },
+                                        onEnd: { _ in finish() }) { finish() }
+    }
+
+    @ViewBuilder private func card(_ f: Fijado) -> some View {
         if ordering {
             // No se toca: se coge con el dedo quieto y en su sitio queda el hueco.
-            let lifted = lift.drag?.id == p.id
+            let lifted = lift.drag?.id == f.id
             let still = OrderWiggle.reduced(reduceMotion)
             ZStack(alignment: .top) {
                 // Tiemblan todas menos la cogida; con «Reducir movimiento», un borde en vez del temblor (prompt 2-0).
-                label(p).orderWiggle(!lifted && !still, seed: p.id.hashValue).opacity(lifted ? 0 : 1)
+                TarjetaFijado(fijado: f).orderWiggle(!lifted && !still, seed: f.id.hashValue).opacity(lifted ? 0 : 1)
                 if lifted { OrderHole(radius: PlaylistCardV11.corner, side: PlaylistCardV11.side) }
                 else if still { OrderMark(radius: PlaylistCardV11.corner, side: PlaylistCardV11.side) }
             }
             .contentShape(Rectangle())
             .gesture(OrderGesture.lift(pressing: $pressing,
-                                       onLift: { lift.lift(p.id, axis: .horizontal, reduceMotion: reduceMotion) },
-                                       onMove: { if lift.drag?.id == p.id { lift.move(start: $0, now: $1) } },
+                                       onLift: { lift.lift(f.id, axis: .horizontal, reduceMotion: reduceMotion) },
+                                       onMove: { if lift.drag?.id == f.id { lift.move(start: $0, now: $1) } },
                                        onEnd: finish))
             .background(GeometryReader { g in
-                Color.clear.preference(key: OrderFrameKey<UUID>.self, value: [p.id: g.frame(in: .named(space))])
+                Color.clear.preference(key: OrderFrameKey<String>.self, value: [f.id: g.frame(in: .named(space))])
             })
         } else {
             // Un toque abre; mantener pulsado sólo da el menú, aunque tarde (DECISIONS 122).
-            BotonEnlace(id: p.id, apertura: $abierta) { label(p) }
+            BotonEnlace(id: f.id, apertura: $abierta) { TarjetaFijado(fijado: f) }
                 .carouselFade()
-                .contextMenu {
-                    Button { if let f = p.songs.first { player.play(f, in: p.songs) } } label: {
-                        Label(L("Reproducir"), systemImage: "play.fill")
-                    }
-                    Button { let s = p.songs.shuffled(); if let f = s.first { player.play(f, in: s) } } label: {
-                        Label(L("Aleatorio"), systemImage: "shuffle")
-                    }
-                    if !musicOrdering {
-                        Button { setOrdering(true) } label: {
-                            Label(L("Ordenar"), systemImage: "arrow.up.arrow.down")
-                        }
-                    }
-                    Button { library.playlists.firstIndex(where: { $0.id == p.id }).map { library.playlists[$0].pinned = nil } } label: {
-                        Label(L("Soltar de arriba"), systemImage: "pin.slash")
-                    }
-                }
+                .menuPropio(arrastre: musicOrdering ? nil : { cogerDesdeMenu(f.id, $0) }) { f.menu(library, player: player) }
+                .background(GeometryReader { g in
+                    Color.clear.preference(key: OrderFrameKey<String>.self, value: [f.id: g.frame(in: .named(space))])
+                })
         }
     }
 
     /// La portada levantada, encima del carrusel y en el sitio del dedo, sin animación.
-    @ViewBuilder private func liftedCopy(_ byID: [UUID: Playlist]) -> some View {
-        if let d = lift.drag, let p = byID[d.id], let r = d.slots[d.start] {
-            label(p)
+    @ViewBuilder private func liftedCopy(_ byID: [String: Fijado]) -> some View {
+        if let d = lift.drag, let f = byID[d.id], let r = d.slots[d.start] {
+            TarjetaFijado(fijado: f)
                 .frame(width: r.width, height: r.height, alignment: .top)
                 .orderLifted(reduceMotion: reduceMotion)
                 .offset(x: r.minX + lift.shift.width, y: r.minY + lift.shift.height)

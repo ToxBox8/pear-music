@@ -107,14 +107,9 @@ struct AirPlayerView: View {
             // Los botones del reproductor Normal, en la tinta del Air (Fase 3.4): bucle, temporizador y «⋯» (con la letra).
             RepeatButton()
             SleepTimerButton()
-            Menu {
-                Button(action: onLyrics) { Label(L("Ver letra"), systemImage: "quote.bubble") }
-                Divider()
-                SongMenuItems(song: song)
-            } label: {
+            BotonMasCancion(song: song, extra: [.accion(AccionMenu(L("Ver letra"), icono: "quote.bubble", hacer: onLyrics))]) {
                 Image(systemName: "ellipsis").font(.system(size: 19, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
             }
-            .accessibilityLabel(L("Más opciones de {0}", song.title))
             Button { library.toggleFavorite(song) } label: {
                 Image(systemName: fav ? "heart.fill" : "heart")
                     .font(.system(size: 19, weight: .semibold))
@@ -124,13 +119,6 @@ struct AirPlayerView: View {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(fav ? L("Quitar de favoritos") : L("Añadir a favoritos"))
-            Button { player.showFullPlayer = false } label: {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 19, weight: .semibold))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel(L("Cerrar reproductor"))
         }
         .buttonStyle(TactileButtonStyle())
         .padding(.leading, 24)
@@ -159,7 +147,7 @@ private struct AirTitle: View {
                 } else if let error {
                     Text(error).foregroundStyle(.red)
                 } else {
-                    Text(song.artist)
+                    ArtistaTocable(song: song)
                 }
             }
             .font(.airText(17))

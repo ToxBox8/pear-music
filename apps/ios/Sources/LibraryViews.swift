@@ -201,7 +201,7 @@ struct PlaylistsListView: View {
                                     canDropInto: canDropInto, canSwap: canSwap, onDropInto: dropInto,
                                     leave: leaveZone, adopt: adopting, onAdopted: { adopting = nil },
                                     onLiftState: { key, over in lifted = key; overLeave = over },
-                                    menu: { AnyView(menu($0)) },
+                                    menu: { menu($0) }, onEditar: { startOrdering() },
                                     destination: { e in
                                         if let p = e.playlist { PlaylistV11View(playlistID: p.id) }
                                         else if let f = e.folder { PlaylistsListView(folderID: f.id, below: PlaylistLevel(folder: folderID)) }
@@ -256,10 +256,10 @@ struct PlaylistsListView: View {
                 if ordering {
                     Button(L("Hecho")) { setOrdering(false) }.fontWeight(.semibold)
                 } else {
-                    Menu { addMenu } label: { Image(systemName: "plus") }
+                    BotonMenuPropio(entradas: { addMenu }) { Image(systemName: "plus").frame(minWidth: 44, minHeight: 44) }
                         .accessibilityLabel(L("Nueva playlist o carpeta"))
                     if !keys.isEmpty { OrderPencil { startOrdering() } }
-                    Menu { toolbarMenu } label: { Image(systemName: "ellipsis.circle") }
+                    BotonMenuPropio(entradas: { toolbarMenu }) { Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44) }
                         .accessibilityLabel(L("Más opciones"))
                 }
             }
@@ -325,63 +325,64 @@ struct PlaylistsListView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(e.folder != nil ? L("Carpeta {0}", e.title) : e.title)
         .accessibilityValue(e.subtitle)
+        // Con VoiceOver no se arrastra: la carpeta se mueve con esta acción (en los menús ya no está, bloque N).
+        .accessibilityAction(named: L("Mover carpeta a…")) { if let f = e.folder { moving = .folder(f.id) } }
     }
 
-    /// El menú de mantener pulsado (lo decidió Toxbox: mantener pulsado es sólo menú).
-    @ViewBuilder private func menu(_ e: Entry) -> some View {
-        Button { opened = e } label: { Label(L("Abrir"), systemImage: "arrow.up.right.square") }
+    /// El menú propio de una portada (bloque N, como Android): sin «Ordenar» (se ordena arrastrando desde el menú o con
+    /// el lápiz, DECISIONS 132) y sin «Mover carpeta a…» (una carpeta se mete en otra soltándola encima).
+    private func menu(_ e: Entry) -> [EntradaMenu] {
+        var out: [EntradaMenu] = [.accion(AccionMenu(L("Abrir"), icono: "arrow.up.right.square") { opened = e })]
         if let p = e.playlist {
-            Button { moving = .playlist(p.id) } label: { Label(L("Mover a…"), systemImage: "folder") }
+            out.append(.accion(AccionMenu(L("Mover a…"), icono: "folder") { moving = .playlist(p.id) }))
             if let current = p.folder, let f = library.folders.first(where: { $0.id == current }) {
-                Button { library.movePlaylist(p.id, to: f.parent) } label: {
-                    Label(L("Sacar de «{0}»", f.name), systemImage: "arrow.up.forward.square")
-                }
+                out.append(.accion(AccionMenu(L("Sacar de «{0}»", f.name), icono: "arrow.up.forward.square") { library.movePlaylist(p.id, to: f.parent) }))
             }
-            Button { startOrdering(e.key) } label: { Label(L("Ordenar"), systemImage: "arrow.up.arrow.down") }
-            Button { library.update(p.id) { $0.pinned = $0.pinned == true ? nil : true } } label: {
-                p.pinned == true ? Label(L("Soltar de arriba"), systemImage: "pin.slash") : Label(L("Fijar arriba"), systemImage: "pin")
-            }
-            Divider()
-            Button { editingPlaylist = p } label: { Label(L("Editar"), systemImage: "pencil") }
-            Button(role: .destructive) { deletingPlaylist = p } label: { Label(L("Eliminar…"), systemImage: "trash") }
+            out.append(p.pinned == true
+                ? .accion(AccionMenu(L("Soltar de arriba"), icono: "pin.slash") { library.update(p.id) { $0.pinned = nil } })
+                : .accion(AccionMenu(L("Fijar arriba"), icono: "pin") { library.update(p.id) { $0.pinned = true } }))
+            out.append(.raya)
+            out.append(.accion(AccionMenu(L("Editar"), icono: "pencil") { editingPlaylist = p }))
+            out.append(.accion(AccionMenu(L("Eliminar…"), icono: "trash", destructiva: true) { deletingPlaylist = p }))
         } else if let f = e.folder {
-            Button { rename(f) } label: { Label(L("Renombrar"), systemImage: "pencil") }
-            Button { lookFolder = f } label: { Label(L("Cambiar icono…"), systemImage: "paintpalette") }
-            Button { moving = .folder(f.id) } label: { Label(L("Mover carpeta a…"), systemImage: "folder") }
-            Button { startOrdering(e.key) } label: { Label(L("Ordenar"), systemImage: "arrow.up.arrow.down") }
-            Divider()
-            Button(role: .destructive) { deleting = f } label: { Label(L("Eliminar carpeta…"), systemImage: "trash") }
-        } else {
-            Button { startOrdering(e.key) } label: { Label(L("Ordenar"), systemImage: "arrow.up.arrow.down") }
+            out.append(.accion(AccionMenu(L("Renombrar"), icono: "pencil") { rename(f) }))
+            out.append(.accion(AccionMenu(L("Cambiar icono…"), icono: "paintpalette") { lookFolder = f }))
+            out.append(f.pinned
+                ? .accion(AccionMenu(L("Soltar de arriba"), icono: "pin.slash") { library.setFolderPinned(f.id, false) })
+                : .accion(AccionMenu(L("Fijar arriba"), icono: "pin") { library.setFolderPinned(f.id, true) }))
+            out.append(.raya)
+            out.append(.accion(AccionMenu(L("Eliminar carpeta…"), icono: "trash", destructiva: true) { deleting = f }))
         }
+        return out
     }
 
     /// El + de la barra: crear aquí.
-    @ViewBuilder private var addMenu: some View {
-        Button { newPlaylist(in: folderID) } label: {
-            Label(folderID == nil ? L("Nueva playlist") : L("Nueva playlist aquí"), systemImage: "plus.rectangle.on.rectangle")
-        }
+    private var addMenu: [EntradaMenu] {
+        var out: [EntradaMenu] = [.accion(AccionMenu(folderID == nil ? L("Nueva playlist") : L("Nueva playlist aquí"), icono: "plus.rectangle.on.rectangle") {
+            newPlaylist(in: folderID)
+        })]
         if PlaylistFolders.canCreate(in: folderID, folders: library.folders) {
-            Button { newFolder(in: folderID) } label: {
-                Label(folderID == nil ? L("Nueva carpeta") : L("Nueva carpeta aquí"), systemImage: "folder.badge.plus")
-            }
+            out.append(.accion(AccionMenu(folderID == nil ? L("Nueva carpeta") : L("Nueva carpeta aquí"), icono: "folder.badge.plus") {
+                newFolder(in: folderID)
+            }))
         }
+        return out
     }
 
-    @ViewBuilder private var toolbarMenu: some View {
-        Button { startOrdering() } label: { Label(L("Ordenar"), systemImage: "arrow.up.arrow.down") }
-        // El criterio (antes en la pantalla «Editar orden»).
-        Picker(L("Ordenar por"), selection: $sort) {
-            ForEach(Self.sorts, id: \.0) { item in Text(item.1).tag(item.0) }
-        }
-        .pickerStyle(.inline)
+    /// El ⋯: sólo el criterio (para ordenar a mano están el lápiz y arrastrar, DECISIONS 131) y, en una carpeta, lo suyo.
+    private var toolbarMenu: [EntradaMenu] {
+        var out: [EntradaMenu] = [.nota(L("Ordenar por"))]
+        out += Self.sorts.map { item in .accion(AccionMenu(item.1, marcada: sort == item.0) { sort = item.0 }) }
         if let folder {
-            Divider()
-            Button { rename(folder) } label: { Label(L("Renombrar"), systemImage: "pencil") }
-            Button { lookFolder = folder } label: { Label(L("Cambiar icono…"), systemImage: "paintpalette") }
-            Button { moving = .folder(folder.id) } label: { Label(L("Mover carpeta a…"), systemImage: "folder") }
-            Button(role: .destructive) { deleting = folder } label: { Label(L("Eliminar carpeta…"), systemImage: "trash") }
+            out.append(.raya)
+            out.append(.accion(AccionMenu(L("Renombrar"), icono: "pencil") { rename(folder) }))
+            out.append(.accion(AccionMenu(L("Cambiar icono…"), icono: "paintpalette") { lookFolder = folder }))
+            out.append(folder.pinned
+                ? .accion(AccionMenu(L("Soltar de arriba"), icono: "pin.slash") { library.setFolderPinned(folder.id, false) })
+                : .accion(AccionMenu(L("Fijar arriba"), icono: "pin") { library.setFolderPinned(folder.id, true) }))
+            out.append(.accion(AccionMenu(L("Eliminar carpeta…"), icono: "trash", destructiva: true) { deleting = folder }))
         }
+        return out
     }
 
     // MARK: Modo «Ordenar»
@@ -411,8 +412,10 @@ struct PlaylistsListView: View {
     private func isFolder(_ key: String) -> Bool { LibraryOrder.folderID(key) != nil }
 
     private func canDropInto(_ dragged: String, _ target: String) -> Bool {
-        guard isFolder(target) else { return false }
-        if isFolder(dragged) { return false } // las carpetas se meten con «Mover carpeta a…»; arrastrando se ordenan
+        // Playlists y carpetas entran en una carpeta al soltarlas encima (bloque N, DECISIONS 131). Una carpeta, sólo si
+        // con ella dentro no se pasa de 3 niveles; si no, se cambian el sitio y ninguna se marca.
+        guard let en = LibraryOrder.folderID(target) else { return false }
+        if let carpeta = LibraryOrder.folderID(dragged) { return PlaylistFolders.canMove(carpeta, to: en, folders: library.folders) }
         return library.userPlaylists.contains { $0.id.uuidString == dragged }
     }
 
@@ -427,9 +430,11 @@ struct PlaylistsListView: View {
         return L("Sacar de «{0}»", folder.name)
     }
 
-    /// Sólo salen las playlists (las carpetas se mueven con «Mover carpeta a…»).
+    /// Salen las playlists y las carpetas de este nivel (bloque N: ya no hay «Mover carpeta a…» en los menús).
     private func canLeave(_ key: String) -> Bool {
-        leaveTitle != nil && library.userPlaylists.contains { $0.id.uuidString == key && $0.folder == folderID }
+        guard leaveTitle != nil else { return false }
+        if let f = LibraryOrder.folderID(key) { return library.folders.contains { $0.id == f && $0.parent == folderID } }
+        return library.userPlaylists.contains { $0.id.uuidString == key && $0.folder == folderID }
     }
 
     /// La zona, en la ventana: de arriba de la pantalla hasta `leaveBand` por debajo de la barra de navegación.
@@ -448,11 +453,13 @@ struct PlaylistsListView: View {
     /// El dedo lleva `leaveSeconds` en la zona: la playlist pasa al nivel de debajo, justo detrás de la carpeta de la
     /// que sale (con «A mano»), esa pantalla la recoge cogida y ésta se cierra sin animación.
     private func leave(_ key: String, finger: CGPoint, grab: CGSize) {
-        guard let below, let folderID, let id = UUID(uuidString: key) else { return }
+        guard let below, let folderID else { return }
         var t = Transaction()
         t.disablesAnimations = true
         withTransaction(t) {
-            library.movePlaylist(id, to: below.folder)
+            if let f = LibraryOrder.folderID(key) { _ = library.moveFolder(f, to: below.folder) }
+            else if let id = UUID(uuidString: key) { library.movePlaylist(id, to: below.folder) }
+            else { return }
             if sort == "custom", let anchor = PlaylistFolders.ancestor(of: folderID, at: below.folder, in: library.folders) {
                 orderRaw = LibraryOrder.placing(key, after: LibraryOrder.key(folder: anchor), in: LibraryOrder.decode(orderRaw))
                     .joined(separator: "\n")
@@ -463,8 +470,11 @@ struct PlaylistsListView: View {
     }
 
     private func dropInto(_ dragged: String, _ target: String) {
-        guard let id = UUID(uuidString: dragged), let folder = LibraryOrder.folderID(target) else { return }
-        withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) { library.movePlaylist(id, to: folder) }
+        guard let folder = LibraryOrder.folderID(target) else { return }
+        withAnimation(reduceMotion ? nil : .uiEaseOut(0.25)) {
+            if let carpeta = LibraryOrder.folderID(dragged) { _ = library.moveFolder(carpeta, to: folder) }
+            else if let id = UUID(uuidString: dragged) { library.movePlaylist(id, to: folder) }
+        }
     }
 
     // MARK: Nombres
@@ -546,7 +556,7 @@ struct AlbumsListView: View {
                     if !shown.isEmpty {
                         if ordering { OrderHint() }
                         ReorderGrid(items: shown, ordering: ordering, onMoved: save,
-                                    menu: { AnyView(menu($0)) },
+                                    menu: { menu($0) }, onEditar: { start() },
                                     destination: { p in PlaylistV11View(playlistID: p.id) }) { p in
                             GridCover(playlist: p, subtitle: p.album?.line ?? songCount(p.songs.count))
                         }
@@ -576,13 +586,11 @@ struct AlbumsListView: View {
                 } else if albums.count > 1 {
                     OrderPencil { start() }
                     // El mismo ⋯ que Playlists: «Ordenar» y el criterio (prompt 2-0, lo pidió Toxbox).
-                    Menu {
-                        Button { start() } label: { Label(L("Ordenar"), systemImage: "arrow.up.arrow.down") }
-                        Picker(L("Ordenar por"), selection: $albumSort) {
-                            ForEach(Self.sorts, id: \.0) { item in Text(item.1).tag(item.0) }
+                    BotonMenuPropio(entradas: {
+                        [.nota(L("Ordenar por"))] + Self.sorts.map { item in
+                            .accion(AccionMenu(item.1, marcada: albumSort == item.0) { albumSort = item.0 })
                         }
-                        .pickerStyle(.inline)
-                    } label: { Image(systemName: "ellipsis.circle") }
+                    }) { Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44) }
                         .accessibilityLabel(L("Más opciones"))
                 }
             }
@@ -595,14 +603,15 @@ struct AlbumsListView: View {
         .miniPlayer()
     }
 
-    @ViewBuilder private func menu(_ p: Playlist) -> some View {
-        Button { opened = p } label: { Label(L("Abrir"), systemImage: "arrow.up.right.square") }
-        Button { start(p.id) } label: { Label(L("Ordenar"), systemImage: "arrow.up.arrow.down") }
-        Button { library.update(p.id) { $0.pinned = $0.pinned == true ? nil : true } } label: {
-            p.pinned == true ? Label(L("Soltar de arriba"), systemImage: "pin.slash") : Label(L("Fijar arriba"), systemImage: "pin")
-        }
-        Divider()
-        Button(role: .destructive) { deleting = p } label: { Label(L("Eliminar…"), systemImage: "trash") }
+    private func menu(_ p: Playlist) -> [EntradaMenu] {
+        [
+            .accion(AccionMenu(L("Abrir"), icono: "arrow.up.right.square") { opened = p }),
+            p.pinned == true
+                ? .accion(AccionMenu(L("Soltar de arriba"), icono: "pin.slash") { library.update(p.id) { $0.pinned = nil } })
+                : .accion(AccionMenu(L("Fijar arriba"), icono: "pin") { library.update(p.id) { $0.pinned = true } }),
+            .raya,
+            .accion(AccionMenu(L("Eliminar…"), icono: "trash", destructiva: true) { deleting = p }),
+        ]
     }
 
     private func setOrdering(_ on: Bool, keep: UUID? = nil) {
@@ -719,8 +728,10 @@ struct ReorderGrid<Item: Identifiable, Destination: View, Cell: View>: View {
     var adopt: OrderAdopt<Item.ID>? = nil
     var onAdopted: () -> Void = {}
     var onLiftState: (_ lifted: Item.ID?, _ leaving: Bool) -> Void = { _, _ in }
-    /// Menú al mantener pulsado (si no se da, nada).
-    var menu: ((Item) -> AnyView)? = nil
+    /// Menú propio al mantener pulsado (si no se da, nada).
+    var menu: ((Item) -> [EntradaMenu])? = nil
+    /// Entrar en la edición: si se da, mover el dedo sin soltar tras el menú entra y deja la portada cogida (DECISIONS 131).
+    var onEditar: (() -> Void)? = nil
     @ViewBuilder let destination: (Item) -> Destination
     @ViewBuilder let cell: (Item) -> Cell
     @StateObject private var lift = OrderLift<Item.ID>()
@@ -744,7 +755,12 @@ struct ReorderGrid<Item: Identifiable, Destination: View, Cell: View>: View {
                     ForEach(list) { p in
                         // Un toque abre; mantener pulsado sólo da el menú, aunque tarde (DECISIONS 122).
                         BotonEnlace(id: p.id, apertura: $abierta) { cell(p) }
-                            .contextMenu { if let menu { menu(p) } }
+                            .background(GeometryReader { g in
+                                Color.clear.preference(key: OrderFrameKey<Item.ID>.self, value: [p.id: g.frame(in: .named(space))])
+                            })
+                            .menuPropio(activo: menu != nil, arrastre: onEditar == nil ? nil : { cogerDesdeMenu(p.id, $0) }) {
+                                menu?(p) ?? []
+                            }
                             .id(p.id)
                     }
                 }
@@ -815,8 +831,18 @@ struct ReorderGrid<Item: Identifiable, Destination: View, Cell: View>: View {
 
     /// La portada que llega cogida desde una carpeta (prompt 2-0b): en cuanto está medida, se levanta bajo el dedo y
     /// sus movimientos llegan de `FingerTracker` (el gesto de SwiftUI empezó en la pantalla que se ha ido).
+    /// Tras el menú, con el dedo moviéndose: a la edición, con la portada cogida por el centro bajo el dedo.
+    private func cogerDesdeMenu(_ id: Item.ID, _ dedo: CGPoint) {
+        let marco = lift.frames[id] ?? CGRect(x: 0, y: 0, width: 160, height: 200)
+        // La cuadrícula se vuelve a crear al entrar en la edición (`.id(ordering)`): lo cogido espera fuera de ella.
+        ArrastreDesdeMenu.shared.dejar(OrderAdopt(token: ArrastreDesdeMenu.shared.ficha(), key: id, finger: dedo,
+                                                  grab: CGSize(width: marco.width / 2, height: marco.width / 2)))
+        onEditar?()
+    }
+
     private func tryAdopt(retries: Int = 40) {
-        guard ordering, let a = adopt, lift.drag == nil, lift.adoptedToken != a.token else { return }
+        let delMenu = ArrastreDesdeMenu.shared.pendiente as? OrderAdopt<Item.ID>
+        guard ordering, let a = adopt ?? delMenu, lift.drag == nil, lift.adoptedToken != a.token else { return }
         guard lift.adopt(a.key, finger: a.finger, grab: a.grab, reduceMotion: OrderWiggle.reduced(reduceMotion),
                          canDropInto: canDropInto, canSwap: canSwap) else {
             // Aún no está en la ventana o sin medir (la carpeta se está cerrando): otra vez dentro de un momento.
@@ -824,7 +850,7 @@ struct ReorderGrid<Item: Identifiable, Destination: View, Cell: View>: View {
             return
         }
         lift.adoptedToken = a.token
-        onAdopted()
+        if delMenu?.token == a.token { ArrastreDesdeMenu.shared.pendiente = nil } else { onAdopted() }
         let grid = lift
         let following = FingerTracker.shared.follow(near: a.finger, onMove: { p in grid.move(start: .zero, now: p) },
                                                     onEnd: { cancelled in
@@ -973,23 +999,53 @@ struct ArtistProfileLoader: View {
 }
 
 // MARK: - Editor: nombre, foto, icono y color
+/// El editor de una playlist (bloque N): lo cambiado no se guarda hasta «Guardar»; «Cerrar» con cambios pregunta
+/// «¿Descartar los cambios?» (DECISIONS 127; como el editor de Android). Al quitar la foto sale «Volver a la original».
 struct PlaylistEditor: View {
     let playlistID: UUID
     @EnvironmentObject var library: Library
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
+    @State private var icon: String?
+    @State private var tint: Int?
     @State private var photo: PhotosPickerItem?
+    @State private var nuevaFoto: Data?
+    @State private var sinFoto = false
+    @State private var conOriginal = false
+    @State private var cargado = false
     @State private var moving = false
 
     private var playlist: Playlist? { library.playlists.first { $0.id == playlistID } }
 
+    private func hayCambios(_ p: Playlist) -> Bool {
+        name.trimmingCharacters(in: .whitespaces) != p.name || icon != p.icon || tint != p.tint
+            || nuevaFoto != nil || conOriginal || (sinFoto && PlaylistArt.exists(p.id))
+    }
+
     var body: some View {
         NavigationStack {
             if let p = playlist {
+                let guardada = PlaylistArt.exists(p.id)
+                let hayFoto = nuevaFoto != nil || conOriginal || (guardada && !sinFoto)
                 Form {
                     Section {
-                        HStack { Spacer(); PlaylistCover(playlist: p, size: 150); Spacer() }
-                            .listRowBackground(Color.clear)
+                        HStack {
+                            Spacer()
+                            Group {
+                                if let nuevaFoto, let img = UIImage(data: nuevaFoto) {
+                                    Image(uiImage: img).resizable().scaledToFill()
+                                } else if conOriginal, let img = UIImage(contentsOfFile: PlaylistArt.urlOriginal(p.id).path) {
+                                    Image(uiImage: img).resizable().scaledToFill()
+                                } else {
+                                    PlaylistCover(playlist: { var c = p; c.icon = icon; c.tint = tint; return c }(),
+                                                  size: 150, sinFoto: sinFoto)
+                                }
+                            }
+                            .frame(width: 150, height: 150)
+                            .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.playlistCard, style: .continuous))
+                            Spacer()
+                        }
+                        .listRowBackground(Color.clear)
                     }
                     Section(L("Nombre")) {
                         TextField(L("Nombre"), text: $name)
@@ -1010,32 +1066,38 @@ struct PlaylistEditor: View {
                     }
                     Section {
                         PhotosPicker(selection: $photo, matching: .images) {
-                            Label(PlaylistArt.exists(p.id) ? "Cambiar foto" : "Elegir foto", systemImage: "photo.on.rectangle")
+                            Label(hayFoto ? L("Cambiar foto") : L("Elegir foto"), systemImage: "photo.on.rectangle")
                         }
-                        if PlaylistArt.exists(p.id) {
-                            Button(role: .destructive) { library.setCover(nil, for: p.id) } label: {
+                        if hayFoto {
+                            Button(role: .destructive) { nuevaFoto = nil; conOriginal = false; sinFoto = true } label: {
                                 Label(L("Quitar foto"), systemImage: "trash")
                             }
+                        } else if PlaylistArt.hayOriginal(p.id) || guardada {
+                            Button {
+                                // Sin guardar aún nada, la original puede ser la que sigue puesta: basta con deshacer «Quitar».
+                                if guardada && !PlaylistArt.hayOriginal(p.id) { sinFoto = false } else { conOriginal = true; sinFoto = false }
+                            } label: { Label(L("Volver a la original"), systemImage: "arrow.uturn.backward") }
+                            .foregroundStyle(.primary)
                         }
                     } header: { Text(L("Foto")) } footer: {
                         Text(L("Si hay foto se muestra en lugar del icono."))
                     }
                     Section(L("Icono")) {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 10) {
-                            Button { library.update(p.id) { $0.icon = nil } } label: {
+                            Button { icon = nil } label: {
                                 Image(systemName: "square.grid.2x2")
                                     .frame(width: 42, height: 42)
-                                    .background(Circle().fill(.tint).opacity(p.icon == nil ? 0.25 : 0))
+                                    .background(Circle().fill(.tint).opacity(icon == nil ? 0.25 : 0))
                             }
                             .accessibilityLabel(L("Sin icono"))
-                            .accessibilityAddTraits(p.icon == nil ? .isSelected : [])
-                            ForEach(PlaylistStyle.icons, id: \.self) { icon in
-                                Button { library.update(p.id) { $0.icon = icon } } label: {
-                                    Image(systemName: icon)
+                            .accessibilityAddTraits(icon == nil ? .isSelected : [])
+                            ForEach(PlaylistStyle.icons, id: \.self) { i in
+                                Button { icon = i } label: {
+                                    Image(systemName: i)
                                         .frame(width: 42, height: 42)
-                                        .background(Circle().fill(.tint).opacity(p.icon == icon ? 0.25 : 0))
+                                        .background(Circle().fill(.tint).opacity(icon == i ? 0.25 : 0))
                                 }
-                                .accessibilityAddTraits(p.icon == icon ? .isSelected : [])
+                                .accessibilityAddTraits(icon == i ? .isSelected : [])
                             }
                         }
                         .buttonStyle(.plain)
@@ -1044,10 +1106,10 @@ struct PlaylistEditor: View {
                     Section(L("Color")) {
                         HStack(spacing: 10) {
                             ForEach(PlaylistStyle.palettes.indices, id: \.self) { i in
-                                Button { library.update(p.id) { $0.tint = i } } label: {
+                                Button { tint = i } label: {
                                     Circle().fill(PlaylistStyle.gradient(i))
                                         .frame(width: 30, height: 30)
-                                        .overlay(Circle().strokeBorder(.primary, lineWidth: (p.tint ?? 1) == i ? 2.5 : 0))
+                                        .overlay(Circle().strokeBorder(.primary, lineWidth: (tint ?? 1) == i ? 2.5 : 0))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -1057,23 +1119,43 @@ struct PlaylistEditor: View {
                 .sheet(isPresented: $moving) { MoveToFolderSheet(item: .playlist(p.id)) }
                 .navigationTitle(L("Editar playlist"))
                 .navigationBarTitleDisplayMode(.inline)
+                .interactiveDismissDisabled(hayCambios(p))
                 .toolbar {
-                    Button(L("Listo")) {
-                        let n = name.trimmingCharacters(in: .whitespaces)
-                        if !n.isEmpty { library.update(p.id) { $0.name = n } }
-                        dismiss()
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L("Cerrar")) { if hayCambios(p) { AppAlert.descartar { dismiss() } } else { dismiss() } }
+                            .foregroundStyle(.primary)
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L("Guardar")) { guardar(p) }.fontWeight(.semibold).disabled(!hayCambios(p))
                     }
                 }
-                .onAppear { name = p.name }
+                .onAppear {
+                    guard !cargado else { return }
+                    cargado = true
+                    name = p.name; icon = p.icon; tint = p.tint
+                }
                 .onChange(of: photo) { item in
                     Task {
                         if let data = try? await item?.loadTransferable(type: Data.self) {
-                            library.setCover(data, for: playlistID)
+                            nuevaFoto = data; sinFoto = false; conOriginal = false
                         }
                     }
                 }
             }
         }
+    }
+
+    private func guardar(_ p: Playlist) {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        library.update(p.id) {
+            if !n.isEmpty { $0.name = n }
+            $0.icon = icon
+            $0.tint = tint
+        }
+        if let nuevaFoto { library.setCover(nuevaFoto, for: p.id) }
+        else if conOriginal { library.restoreCover(p.id) }
+        else if sinFoto && PlaylistArt.exists(p.id) { library.setCover(nil, for: p.id) }
+        dismiss()
     }
 }
 
@@ -1145,7 +1227,7 @@ struct ImportView: View {
                 .hojaConTema()
                 .navigationTitle(L("Importar música"))
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button(L("Cerrar")) { dismiss() }.disabled(busy) }
+                .toolbar { ToolbarItem(placement: .navigationBarLeading) { BotonAtras().disabled(busy) } }
                 .navigationDestination(for: PasoImportar.self) { paso in
                     switch paso {
                     case .guia(let o):
@@ -1207,6 +1289,7 @@ struct ImportView: View {
         case .dispositivo: fileMode = .audio; importingBackup = true
         case .appleMusic, .spotify, .youTube: link = ""; path = [.enlace(o)]
         case .simpMusic: fileMode = .simpMusic; importingBackup = true
+        case .csv: fileMode = .csv; importingBackup = true
         case .copia: fileMode = .library; importingBackup = true
         }
     }
@@ -1248,10 +1331,7 @@ struct ImportView: View {
                 } header: { Text(L("Sin terminar")) } footer: { Text(L("Se cortó a medias; sigue donde se quedó.")) }
                 .filaDeHoja()
             }
-            ListaImportar(elegir: abrir, guia: { path = [.guia($0)] }, exportar: {
-                backup = LibraryBackup(data: library.exportData())
-                exportingBackup = true
-            }, activa: !busy)
+            ListaImportar(elegir: abrir, guia: { path = [.guia($0)] }, activa: !busy)
         }
         if let notice { TarjetaAviso(texto: notice, icono: "checkmark.circle.fill", tinte: .green) }
         if let errorText {
@@ -1602,5 +1682,21 @@ struct SimpMusicPickSections: View {
                 .buttonStyle(PillButtonStyle(prominent: false))
         }
         .listRowBackground(Color.clear)
+    }
+}
+
+/// Lo cogido desde el menú propio mientras la pantalla entra en la edición (bloque N, DECISIONS 131): la cuadrícula
+/// nueva lo recoge (`tryAdopt`) y el dedo sigue con ello. Caduca en 2 s por si nadie lo recoge.
+@MainActor
+final class ArrastreDesdeMenu {
+    static let shared = ArrastreDesdeMenu()
+    var pendiente: Any?
+    private var cuenta = 0
+    /// Fichas negativas: no chocan con las de sacar de una carpeta (`OrderHandoff`, que cuentan desde 1).
+    func ficha() -> Int { cuenta += 1; return -cuenta }
+    func dejar(_ a: Any) {
+        pendiente = a
+        let n = cuenta
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in if self?.cuenta == n { self?.pendiente = nil } }
     }
 }

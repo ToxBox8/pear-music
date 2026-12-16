@@ -101,7 +101,7 @@ private struct JamStartView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button(L("Cerrar")) { dismiss() } }
+            ToolbarItem(placement: .navigationBarLeading) { BotonAtras() }
         }
         .fullScreenCover(isPresented: $scanning) {
             JamScannerView { scanned in
@@ -312,7 +312,7 @@ private struct JamRoomView: View {
             .listStyle(.plain)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Cerrar")) { dismiss() } }
+                ToolbarItem(placement: .navigationBarLeading) { BotonAtras() }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button { save(state) } label: {
@@ -556,7 +556,7 @@ private struct JamEntryRow: View {
             }
             .contentShape(Rectangle())
         }
-        .contextMenu { SongMenuItems(song: entry.song) }
+        .menuDeCancion(entry.song)
     }
 }
 
@@ -630,7 +630,7 @@ private struct JamAddSongsView: View {
             .onChange(of: query) { if $0.isEmpty { results = []; failed = false } }
             .navigationTitle(L("Añadir al Jam"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Listo")) { dismiss() } } }
+            .conAtras()
             .themed()
         }
     }

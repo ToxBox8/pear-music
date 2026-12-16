@@ -37,16 +37,17 @@ final class Bloque3UITests: XCTestCase {
 
     // MARK: Cabecera de Inicio y «Tu perfil» (3-C)
 
-    func testCabeceraDeInicioNoTieneEngranajeYElMenuTieneTresEntradas() {
+    /// Bloque N (DECISIONS 128): el ⋯ de Inicio lleva Ajustes y Cuenta; Pulsos, sólo desde «Tu perfil».
+    func testCabeceraDeInicioNoTieneEngranajeYElMenuTieneDosEntradas() {
         launch("73_inicio_cabecera", readyId: "menuInicio")
         XCTAssertTrue(id("botonPerfil").exists, "Tu círculo está en la cabecera")
         XCTAssertFalse(app.buttons["Ajustes"].exists, "Ya no hay engranaje de Ajustes en la cabecera")
         id("menuInicio").tap()
-        for t in ["Ajustes", "Cuenta", "Pulsos"] {
+        for t in ["Ajustes", "Cuenta"] {
             XCTAssertTrue(app.buttons[t].waitForExistence(timeout: 5), "El menú ⋯ tiene «\(t)»")
         }
-        let y = ["Ajustes", "Cuenta", "Pulsos"].map { app.buttons[$0].frame.minY }
-        XCTAssertTrue(y[0] < y[1] && y[1] < y[2], "en ese orden: \(y)")
+        XCTAssertFalse(app.buttons["Pulsos"].exists, "Pulsos ya no está en el ⋯ de Inicio: sólo desde «Tu perfil»")
+        XCTAssertLess(app.buttons["Ajustes"].frame.minY, app.buttons["Cuenta"].frame.minY, "Ajustes, encima de Cuenta")
         captura("74_inicio_menu")
     }
 
@@ -64,6 +65,7 @@ final class Bloque3UITests: XCTestCase {
         id("botonPerfil").tap()
         XCTAssertTrue(id("perfilConCuenta").waitForExistence(timeout: 10), "Tu perfil con cuenta")
         XCTAssertTrue(id("perfilSaldo").exists, "con el saldo")
+        XCTAssertLess(id("perfilCuenta").frame.minY, id("perfilSaldo").frame.minY, "Cuenta, encima de Pulsos (DECISIONS 126)")
         XCTAssertTrue(id("estadisticasPerfil").exists, "y Estadísticas (3-E bis)")
         id("perfilSaldo").tap()
         XCTAssertTrue(any("Pulsos").waitForExistence(timeout: 10), "El saldo abre Pulsos")
@@ -208,8 +210,17 @@ final class Bloque3UITests: XCTestCase {
 
     func testLaHojaTieneTodasLasOpcionesYCadaGuiaVuelveALaLista() {
         launch("90_importar_musica", readyId: "origen-dispositivo")
-        for o in ["dispositivo", "appleMusic", "spotify", "youTube", "simpMusic", "copia"] {
-            XCTAssertTrue(id("origen-\(o)").exists, "Falta la opción «\(o)»")
+        // Bloque N: arriba Spotify, Apple Music, YouTube Music y este dispositivo, en ese orden; lo demás, plegado.
+        let arriba = ["spotify", "appleMusic", "youTube", "dispositivo"]
+        for o in arriba { XCTAssertTrue(id("origen-\(o)").exists, "Falta la opción «\(o)»") }
+        let ys = arriba.map { id("origen-\($0)").frame.minY }
+        XCTAssertEqual(ys, ys.sorted(), "Arriba no van en el orden de Android: \(ys)")
+        XCTAssertFalse(id("exportarCopia").exists, "«Exportar copia» ya está en Tus datos, no aquí")
+        let mas = id("masOpcionesImportar")
+        XCTAssertTrue(mas.exists, "Falta «Más opciones»")
+        if !id("origen-simpMusic").exists { mas.tap() }
+        for o in ["simpMusic", "csv", "copia"] {
+            XCTAssertTrue(id("origen-\(o)").waitForExistence(timeout: 5), "En «Más opciones» falta «\(o)»")
         }
         captura("90_importar_musica")
         id("guia-spotify").tap()

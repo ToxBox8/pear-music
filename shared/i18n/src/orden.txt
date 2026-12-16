@@ -1865,3 +1865,10 @@ Ir al artista
 Ir al álbum
 No se ha podido abrir el álbum. Comprueba tu conexión.
 Mantén pulsada una canción y arrástrala para cambiar el orden
+Abre su perfil
+Bajar
+Elige a qué artista ir
+No se ve
+Puesto {0} de {1}
+Se ve
+Subir

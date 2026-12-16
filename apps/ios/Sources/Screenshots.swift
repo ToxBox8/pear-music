@@ -282,6 +282,38 @@ enum Demo {
     }()
     static var isActive: Bool { current != nil }
 
+    /// Sólo los tests de interfaz (bloque N): `-camaraLenta 0.05` frena todas las animaciones de la ventana (Core
+    /// Animation) para fotografiar un zoom a mitad, y `-abrirSolo <qué>` lo abre la app sola a los 4 s (sin el toque del
+    /// test, que esperaría a que acabe la animación): `jamMas` (el Jam desde el + de Biblioteca), `jamSinOrigen` (como
+    /// por un enlace) o `reproductor` (desde el mini). Sin escenario no hace nada.
+    static var camaraLenta: Float? {
+        guard isActive else { return nil }
+        let v = UserDefaults.standard.float(forKey: "camaraLenta")
+        return v > 0 && v < 1 ? v : nil
+    }
+    static var abrirSolo: String? { isActive ? UserDefaults.standard.string(forKey: "abrirSolo") : nil }
+    /// Sólo los tests (`-fotoMitad YES`): la app se fotografía a sí misma (todas sus ventanas, también la capa del
+    /// arrastre y los menús) en un momento que el test no puede pillar, porque XCTest no hace capturas mientras el
+    /// dedo sigue apretado. Va a /tmp/jiyu-uitests/paridad-<nombre>.png (el simulador escribe en el disco del Mac).
+    @MainActor static func fotoMitad(_ nombre: String) {
+        guard isActive, UserDefaults.standard.bool(forKey: "fotoMitad"),
+              let escena = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+        let ventanas = escena.windows.filter { !$0.isHidden }.sorted { $0.windowLevel.rawValue < $1.windowLevel.rawValue }
+        guard let base = ventanas.first else { return }
+        let png = UIGraphicsImageRenderer(bounds: base.bounds).pngData { _ in
+            ventanas.forEach { $0.drawHierarchy(in: $0.frame, afterScreenUpdates: false) }
+        }
+        let carpeta = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
+        try? FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
+        try? png.write(to: carpeta.appendingPathComponent("paridad-\(nombre).png"))
+    }
+
+    /// Sólo los tests: el menú propio se queda en este punto de su apertura (0–1), para la captura a mitad.
+    static var menuProgreso: Double? {
+        guard isActive, let t = UserDefaults.standard.string(forKey: "menuProgreso"), let v = Double(t), v >= 0, v < 1 else { return nil }
+        return v
+    }
+
     static let songs = [
         Song(id: "a1", title: "Blinding Lights", artist: "The Weeknd", thumbnail: nil),
         Song(id: "a2", title: "Levitating", artist: "Dua Lipa", thumbnail: nil),

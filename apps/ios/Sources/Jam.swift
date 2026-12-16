@@ -72,6 +72,14 @@ final class JamService: NSObject, ObservableObject {
         func take(_ code: String) -> (String, UInt16)? { lock.lock(); defer { lock.unlock() }; return map[code] }
     }
     @Published var showSheet = false
+    /// De dónde crece la hoja (`OrigenZoom`): el botón del Jam de Inicio o el + de Biblioteca. `nil` si llega por enlace o
+    /// QR: entonces sube como una hoja normal (como `app.hoja("jam", origen)` en Android).
+    var origen: String?
+    /// Abre la hoja del Jam creciendo desde `origen`.
+    func abrir(desde origen: String?) {
+        self.origen = origen
+        showSheet = true
+    }
     /// Código que llegó por enlace o QR y espera a que la hoja del Jam lo use.
     @Published var pendingCode: String?
 
@@ -141,7 +149,7 @@ final class JamService: NSObject, ObservableObject {
         guard let c = Self.code(from: url.absoluteString) else { return }
         DirectHints.shared.remember(url.absoluteString)
         pendingCode = c
-        showSheet = true
+        abrir(desde: nil)
     }
 
     // MARK: Crear / unirse / salir

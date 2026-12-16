@@ -56,22 +56,21 @@ struct BotonPerfil: View {
     }
 }
 
-/// ⋯ de Inicio (3-C): el `Menu` del sistema (los menús de iOS son los del sistema, DECISIONS 102) con Ajustes, Cuenta y
-/// Pulsos. El símbolo de los pulsos no es un SF Symbol: se pinta una vez a imagen plantilla.
+/// ⋯ de Inicio (3-C; bloque N): el menú propio con Ajustes y Cuenta. Pulsos sólo se abre desde «Tu perfil»
+/// (DECISIONS 128).
 struct MenuInicio: View {
     let ajustes: () -> Void
     let cuenta: () -> Void
-    let pulsos: () -> Void
     var body: some View {
-        Menu {
-            Button(action: ajustes) { Label(L("Ajustes"), systemImage: "gearshape") }
-            Button(action: cuenta) { Label(L("Cuenta"), systemImage: "person.crop.circle") }
-            Button(action: pulsos) {
-                Label { Text(L("Pulsos")) } icon: { Image(uiImage: SimboloPulsos.imagen) }
-            }
-        } label: {
+        BotonMenuPropio(entradas: {
+            [
+                .accion(AccionMenu(L("Ajustes"), icono: "gearshape", hacer: ajustes)),
+                .accion(AccionMenu(L("Cuenta"), icono: "person.crop.circle", hacer: cuenta)),
+            ]
+        }) {
             Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44)
         }
+        .origenZoom(OrigenZoom.ajustes)
         .accessibilityLabel(L("Más opciones"))
         .accessibilityIdentifier("menuInicio")
     }
@@ -183,6 +182,15 @@ private struct PerfilConCuenta: View {
             .listRowBackground(Color.clear)
             .accessibilityIdentifier("perfilConCuenta")
         }
+        // Cuenta, encima de Pulsos (DECISIONS 126, lo decidió Toxbox; como Android).
+        Section {
+            Button { abrir(.cuenta) } label: {
+                Fila(titulo: L("Cuenta"), subtitulo: L("Dispositivos, sincronización y seguridad"), icono: "person.crop.circle.fill", flecha: true)
+            }
+            .accessibilityIdentifier("perfilCuenta")
+            // 3.1: «Tu marco» (elegir marco), aquí. Y debajo de esta sección, «Amigos».
+        }
+        .filaDeHoja()
         Section {
             // El saldo es el acceso a Pulsos.
             Button { abrir(.pulsos) } label: {
@@ -190,14 +198,6 @@ private struct PerfilConCuenta: View {
                      subtitulo: L("Movimientos y qué son"), pulsos: true, flecha: true)
             }
             .accessibilityIdentifier("perfilSaldo")
-        }
-        .filaDeHoja()
-        Section {
-            Button { abrir(.cuenta) } label: {
-                Fila(titulo: L("Cuenta"), subtitulo: L("Dispositivos, sincronización y seguridad"), icono: "person.crop.circle.fill", flecha: true)
-            }
-            .accessibilityIdentifier("perfilCuenta")
-            // 3.1: «Tu marco» (elegir marco), aquí. Y debajo de esta sección, «Amigos».
         }
         .filaDeHoja()
         FilaEstadisticas(abrir: { abrir(.estadisticas) })
@@ -229,6 +229,7 @@ private struct PerfilSinCuenta: View {
             Button { abrir(.pulsos) } label: {
                 Fila(titulo: L("Pulsos"), subtitulo: L("Qué son y cómo se ganan"), pulsos: true, flecha: true)
             }
+            .accessibilityIdentifier("perfilPulsos")
         }
         .filaDeHoja()
         FilaEstadisticas(abrir: { abrir(.estadisticas) })

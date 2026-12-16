@@ -244,7 +244,7 @@ struct MoveToFolderSheet: View {
             .hojaConTema()
             .navigationTitle(L("Mover a…"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Cancelar")) { dismiss() } } }
+            .conAtras()
         }
     }
 
@@ -301,8 +301,11 @@ struct FolderLookEditor: View {
     @EnvironmentObject var library: Library
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+    /// Cómo estaba al abrir: «Cerrar» sin guardar vuelve a esto (bloque N, DECISIONS 127). Se ve al momento en la portada.
+    @State private var alAbrir: (icon: String?, tint: Int?)?
 
     private var folder: PlaylistFolder? { library.folders.first { $0.id == folderID } }
+    private func hayCambios(_ f: PlaylistFolder) -> Bool { alAbrir.map { $0.icon != f.icon || $0.tint != f.tint } ?? false }
 
     var body: some View {
         NavigationStack {
@@ -358,7 +361,20 @@ struct FolderLookEditor: View {
                 }
                 .navigationTitle(L("Icono de la carpeta"))
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button(L("Listo")) { dismiss() }.fontWeight(.semibold) }
+                .interactiveDismissDisabled(hayCambios(f))
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L("Cerrar")) {
+                            guard hayCambios(f), let a = alAbrir else { dismiss(); return }
+                            AppAlert.descartar { library.setFolderLook(f.id, icon: a.icon, tint: a.tint); dismiss() }
+                        }
+                        .foregroundStyle(.primary)
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L("Guardar")) { dismiss() }.fontWeight(.semibold).disabled(!hayCambios(f))
+                    }
+                }
+                .onAppear { if alAbrir == nil { alAbrir = (f.icon, f.tint) } }
             }
         }
     }

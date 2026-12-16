@@ -311,22 +311,22 @@ private struct QueSonLosPulsos: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 0) {
-                punto("checklist", 5, L("Se ganan, nunca se compran"),
+                punto("checklist", Tokens.IconTiles.ruri, L("Se ganan, nunca se compran"),
                       L("Respondiendo encuestas, una vez cada una, y con códigos como el de fundador. No se pueden comprar ni cambiar por dinero."))
-                punto("paintpalette.fill", 2, L("Para personalizar Jiyu Pulse"),
+                punto("paintpalette.fill", Tokens.IconTiles.fuji, L("Para personalizar Jiyu Pulse"),
                       L("Marcos, temas y más, en una tienda que llega pronto. Gastarlos es darle de comer a la mascota: le encantan."))
-                punto("heart.fill", 0, L("Sin prisa"),
+                punto("heart.fill", Tokens.IconTiles.wakatake, L("Sin prisa"),
                       L("Si no los gastas, no pasa nada: te esperan. La mascota nunca tiene hambre por tu culpa."))
-                punto("lock.fill", 4, L("Son tuyos"), L("Van con tu cuenta y no se pueden pasar a otra."))
+                punto("lock.fill", Tokens.IconTiles.ai, L("Son tuyos"), L("Van con tu cuenta y no se pueden pasar a otra."))
             }
             .padding(.bottom, 8)
         } header: { Text(L("Qué son los pulsos")) }
         .filaDeHoja()
     }
 
-    private func punto(_ icon: String, _ palette: Int, _ title: String, _ text: String) -> some View {
+    private func punto(_ icon: String, _ teja: Tokens.IconTile, _ title: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            GradientIcon(systemName: icon, palette: palette, size: 30)
+            TejaIcono(systemName: icon, teja: teja, size: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

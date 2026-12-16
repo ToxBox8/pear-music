@@ -35,6 +35,19 @@ enum PlaylistArt {
         try? resized.jpegData(compressionQuality: 0.85)?.write(to: url(id), options: .atomic)
     }
     static func remove(_ id: UUID) { try? FileManager.default.removeItem(at: url(id)) }
+
+    /// La primera foto que tuvo (bloque N): se guarda aparte al cambiarla o quitarla, para «Volver a la original».
+    static func urlOriginal(_ id: UUID) -> URL { dir.appendingPathComponent("\(id.uuidString).original.jpg") }
+    static func hayOriginal(_ id: UUID) -> Bool { FileManager.default.fileExists(atPath: urlOriginal(id).path) }
+    static func guardarOriginal(_ id: UUID) {
+        guard exists(id), !hayOriginal(id) else { return }
+        try? FileManager.default.copyItem(at: url(id), to: urlOriginal(id))
+    }
+    static func volverAOriginal(_ id: UUID) {
+        guard hayOriginal(id) else { return }
+        try? FileManager.default.removeItem(at: url(id))
+        try? FileManager.default.copyItem(at: urlOriginal(id), to: url(id))
+    }
 }
 
 // MARK: - Biblioteca
@@ -132,6 +145,7 @@ final class Library: ObservableObject {
         change(&playlists[i])
     }
     func setCover(_ data: Data?, for id: UUID) {
+        PlaylistArt.guardarOriginal(id)
         if let data { PlaylistArt.save(data, for: id) } else { PlaylistArt.remove(id) }
         objectWillChange.send()
     }
@@ -294,6 +308,36 @@ final class Library: ObservableObject {
         let f = PlaylistFolder(name: n, parent: parent)
         folders.append(f)
         return f.id
+    }
+    /// «Volver a la original»: la primera foto vuelve a ser la portada (bloque N).
+    func restoreCover(_ id: UUID) {
+        PlaylistArt.volverAOriginal(id)
+        objectWillChange.send()
+    }
+    /// El orden de las canciones de una playlist (bloque N, DECISIONS 131): las que falten en `ids` se quedan al final.
+    func setSongOrder(_ id: UUID, _ ids: [String]) {
+        guard let i = playlists.firstIndex(where: { $0.id == id }) else { return }
+        let porID = Dictionary(playlists[i].songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var vistas = Set<String>()
+        let nuevas = ids.compactMap { porID[$0] }.filter { vistas.insert($0.id).inserted }
+        playlists[i].songs = nuevas + playlists[i].songs.filter { !vistas.contains($0.id) }
+    }
+    /// Fijar una carpeta arriba en Biblioteca e Inicio (bloque N), como las playlists.
+    func setFolderPinned(_ id: String, _ pinned: Bool) {
+        guard let i = folders.firstIndex(where: { $0.id == id }) else { return }
+        folders[i].pinned = pinned
+    }
+    /// Las canciones de todo lo que tiene dentro una carpeta (también de sus subcarpetas), sin repetir.
+    func songsInFolder(_ id: String) -> [Song] {
+        var ids: Set<String> = [id]
+        var crece = true
+        while crece {
+            let antes = ids.count
+            for f in folders where f.parent.map(ids.contains) == true { ids.insert(f.id) }
+            crece = ids.count > antes
+        }
+        var vistas = Set<String>()
+        return userPlaylists.filter { $0.folder.map(ids.contains) == true }.flatMap(\.songs).filter { vistas.insert($0.id).inserted }
     }
     func renameFolder(_ id: String, to name: String) {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -4,6 +4,11 @@ import UIKit
 // MARK: - Tus datos (Ajustes › Ayuda y soporte)
 /// Exportar y borrar todo lo que la app guarda (RGPD). Mismos textos que `MyDataScreen` en Android.
 struct MyDataView: View {
+    @EnvironmentObject private var library: Library
+    /// «Exportar copia» (bloque N; antes en «Importar música»): sólo la biblioteca, para pasarla a otro móvil.
+    @State private var exportandoCopia = false
+    @State private var copia = LibraryBackup(data: Data())
+    @State private var avisoCopia: String?
     @State private var busy = false
     @State private var exported: ExportedFile?
     @State private var failed = false
@@ -14,7 +19,7 @@ struct MyDataView: View {
         Form {
             Section {
                 Toggle(isOn: Binding(get: { telemetry }, set: { telemetry = $0; Telemetry.shared.setConsent($0) })) {
-                    SettingsRow(icon: "speedometer", palette: 3, title: L("Telemetría de rendimiento"), value: nil,
+                    SettingsRow(icon: "speedometer", teja: Tokens.IconTiles.wakatake, title: L("Telemetría de rendimiento"), value: nil,
                                 subtitle: telemetry ? L("Activada") : L("Desactivada"))
                 }
             } footer: {
@@ -34,15 +39,26 @@ struct MyDataView: View {
                     }
                 } label: {
                     HStack {
-                        SettingsRow(icon: "square.and.arrow.up.fill", palette: 2, title: L("Exportar mis datos"), value: nil,
+                        SettingsRow(icon: "square.and.arrow.up.fill", teja: Tokens.IconTiles.ai, title: L("Exportar mis datos"), value: nil,
                                     subtitle: L("Un archivo .zip con todo lo que la app guarda de ti"))
                         if busy { ProgressView() }
                     }
                 }
                 .foregroundStyle(.primary)
                 .disabled(busy)
+                Button {
+                    copia = LibraryBackup(data: library.exportData())
+                    exportandoCopia = true
+                } label: {
+                    SettingsRow(icon: "square.and.arrow.down.on.square", teja: Tokens.IconTiles.matcha, title: L("Exportar copia"), value: nil,
+                                subtitle: L("Guarda tu biblioteca en un library.json"))
+                }
+                .foregroundStyle(.primary)
+                .accessibilityIdentifier("exportarCopia")
             } footer: {
-                Text(L("Jiyu Pulse no tiene cuentas ni servidor con tus datos: todo está en este móvil. El archivo lleva tu biblioteca, estadísticas, letras, borradores de soporte y ajustes; no las canciones descargadas."))
+                // El texto nuevo del 12-12-2026 (DECISIONS 128), igual que `MyDataScreen` de Android.
+                Text(L("Sin cuenta, todo está sólo en este móvil. Con cuenta, tu biblioteca y tus estadísticas se guardan también en el servidor, cifradas: sólo tus dispositivos pueden leerlas. El servidor sí ve lo justo para que la cuenta funcione: el nombre y el tipo de tus dispositivos, cuándo entran y desde qué país, y tus pulsos. Tus ajustes, descargas, letras y archivos de música propia no salen de este móvil.") + "\n\n" +
+                     L("El archivo lleva tu biblioteca, estadísticas, letras, borradores de soporte y ajustes; no las canciones descargadas."))
             }
             .glassRow()
 
@@ -59,6 +75,13 @@ struct MyDataView: View {
         .navigationBarTitleDisplayMode(.inline)
         .themed()
         .sheet(item: $exported) { file in ActivityView(items: [file.url]) }
+        .fileExporter(isPresented: $exportandoCopia, document: copia, contentType: .json, defaultFilename: "pear-music-library.json") { r in
+            if case .failure(let e) = r, (e as NSError).code != NSUserCancelledError { avisoCopia = L("No se pudo exportar la biblioteca.") }
+            else if case .success = r { avisoCopia = L("Biblioteca exportada.") }
+        }
+        .alert(avisoCopia ?? "", isPresented: Binding(get: { avisoCopia != nil }, set: { if !$0 { avisoCopia = nil } })) {
+            Button(L("Vale"), role: .cancel) {}
+        }
         .alert(L("No se pudieron exportar los datos"), isPresented: $failed) { Button(L("Vale"), role: .cancel) {} }
         .alert(L("¿Borrar todos tus datos?"), isPresented: $confirmErase) {
             Button(L("Borrar todo"), role: .destructive) { UserData.eraseAll() }

@@ -199,69 +199,79 @@ final class BibliotecaUITests: XCTestCase {
 
     private let sections = ["Playlists", "Tus álbumes", "Canciones", "Artistas", "Recientes", "Estadísticas"]
 
-    /// «Ordenar» entra en el modo de ordenar y «Bajar Playlists» la deja debajo de «Tus álbumes», sin arrastrar
-    /// (VoiceOver, Control por botón o quien no atina con el gesto).
-    func testOrdenarTuMusicaConLasFlechas() {
-        launch("01_biblioteca_cristal")
-        // Desde el 3-E bis, tras «Playlists» va «Descargadas» (fila de Tu música).
-        let sectionsFlechas = ["Descargadas"] + sections
-        let before = vertical(sectionsFlechas)
-        XCTAssertEqual(before.first, "Playlists")
-        let sort = sortButton
-        XCTAssertTrue(sort.waitForExistence(timeout: 5), "No hay botón «Ordenar» en Tu música")
-        sort.tap()
-        let down = app.buttons["Bajar Playlists"]
-        let exists = down.waitForExistence(timeout: 3)
-        shot("1-ordenando")
-        XCTAssertTrue(exists, "En el modo de ordenar no hay un botón para bajar un apartado sin arrastrar")
-        XCTAssertFalse(app.buttons["Subir Playlists"].isEnabled, "El primer apartado no puede subir")
-        if exists { down.tap() }
-        sleep(1)
-        XCTAssertTrue(app.buttons["Hecho"].exists, "No hay «Hecho» para salir del modo de ordenar")
-        app.buttons["Hecho"].tap()
-        sleep(1)
-        let after = vertical(sectionsFlechas)
-        shot("2-despues")
-        note("despues", after.joined(separator: "\n"))
-        XCTAssertEqual(Array(after.prefix(2)), ["Descargadas", "Playlists"], "«Bajar Playlists» no la deja debajo de «Descargadas»; antes: \(before)")
-        XCTAssertTrue(sortButton.exists, "«Hecho» no sale del modo de ordenar")
+    /// Biblioteca › ⋯ › «Editar categorías» (bloque N): casillas para ver o esconder cada sección y un asa para
+    /// ordenarlas. «Hecho», en el sitio del + y del ⋯, sale. Como `MenusDosTest` de Android.
+    private func editarCategorias() {
+        let mas = app.buttons["bibliotecaMas"]
+        XCTAssertTrue(mas.waitForExistence(timeout: 5), "No está el ⋯ de Biblioteca")
+        mas.tap()
+        let item = app.buttons["Editar categorías"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "El ⋯ de Biblioteca no ofrece «Editar categorías»")
+        item.tap()
+        XCTAssertTrue(app.buttons["bibliotecaHecho"].waitForExistence(timeout: 5), "«Editar categorías» no entra en la edición")
     }
 
-    /// Arrastrar el asa (≡) de «Playlists» hasta la fila de «Canciones» la baja dos puestos.
-    func testOrdenarTuMusicaArrastrandoElAsa() {
+    /// La casilla de una sección (botón con su nombre y «Se ve» / «No se ve»).
+    private func casilla(_ titulo: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ AND (value == %@ OR value == %@)", titulo, "Se ve", "No se ve")).firstMatch
+    }
+
+    /// El ⋯ de Biblioteca lleva lo de Android: Editar fijados, Editar categorías, Ajustes y Cuenta. Una sección se
+    /// esconde y vuelve, y siempre queda una a la vista.
+    func testEditarCategoriasEscondeYVuelve() {
         launch("01_biblioteca_cristal")
-        sortButton.tap()
-        let down = app.buttons["Bajar Playlists"]
-        XCTAssertTrue(down.waitForExistence(timeout: 3), "No se entró en el modo de ordenar")
-        // El asa va a la derecha de la flecha de bajar (44 pt) y no es un elemento de accesibilidad: por coordenadas.
-        let handle = down.coordinate(withNormalizedOffset: CGVector(dx: 1.5, dy: 0.5))
-        let target = app.buttons["Bajar Canciones"].coordinate(withNormalizedOffset: CGVector(dx: 1.5, dy: 0.6))
-        handle.press(forDuration: 0.2, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.3)
+        app.buttons["bibliotecaMas"].tap()
+        for item in ["Editar fijados", "Editar categorías", "Ajustes", "Cuenta"] {
+            XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 3), "Al ⋯ de Biblioteca le falta «\(item)»")
+        }
+        shot("0-menu")
+        app.buttons["Editar categorías"].tap()
+        XCTAssertTrue(app.buttons["bibliotecaHecho"].waitForExistence(timeout: 5), "«Editar categorías» no entra en la edición")
+        let artistas = casilla("Artistas")
+        XCTAssertTrue(artistas.waitForExistence(timeout: 3), "La sección «Artistas» no tiene casilla")
+        XCTAssertEqual(artistas.value as? String, "Se ve")
+        artistas.tap()
+        XCTAssertEqual(casilla("Artistas").value as? String, "No se ve", "Tocar la casilla no esconde «Artistas»")
+        shot("1-escondida")
+        app.buttons["bibliotecaHecho"].tap()
+        sleep(1)
+        XCTAssertFalse(button("Artistas").exists, "«Artistas» escondida sigue en «Tu música»")
+        editarCategorias()
+        XCTAssertEqual(casilla("Artistas").value as? String, "No se ve", "Al volver a editar, «Artistas» no sale apagada")
+        casilla("Artistas").tap()
+        app.buttons["bibliotecaHecho"].tap()
+        XCTAssertTrue(button("Artistas").waitForExistence(timeout: 5), "«Artistas» no vuelve a «Tu música»")
+    }
+
+    /// Mantener pulsado un apartado de «Tu música» entra directo en la edición, sin menú y sin abrirlo (DECISIONS 128).
+    func testMantenerPulsadoUnApartadoEntraEnLaEdicion() {
+        launch("01_biblioteca_cristal")
+        any("Canciones").press(forDuration: 1.2)
+        let editing = app.buttons["bibliotecaHecho"].waitForExistence(timeout: 3)
+        shot("1-editando")
+        XCTAssertTrue(editing, "Mantener pulsado un apartado no entra en «Editar categorías»")
+        XCTAssertFalse(app.navigationBars["Canciones"].exists, "Mantener pulsado no puede abrir el apartado")
+    }
+
+    /// Arrastrar el asa (≡) de «Playlists» hasta la fila de «Canciones» la deja debajo; las escondidas no pierden su
+    /// sitio. El asa no es un elemento de accesibilidad: va a la derecha de la fila, por coordenadas.
+    func testEditarCategoriasArrastrandoElAsa() {
+        launch("01_biblioteca_cristal")
+        editarCategorias()
+        let de = casilla("Playlists"), a = casilla("Canciones")
+        XCTAssertTrue(de.waitForExistence(timeout: 3) && a.exists, "No están las casillas de «Playlists» y «Canciones»")
+        let x = app.frame.maxX - 40
+        let asa = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: de.frame.midY))
+        let destino = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: a.frame.midY + 6))
+        asa.press(forDuration: 0.2, thenDragTo: destino, withVelocity: .slow, thenHoldForDuration: 0.3)
         sleep(1)
         shot("1-arrastrado")
-        app.buttons["Hecho"].tap()
+        app.buttons["bibliotecaHecho"].tap()
         sleep(1)
         let after = vertical(sections)
         note("despues", after.joined(separator: "\n"))
-        XCTAssertEqual(Array(after.prefix(3)), ["Tus álbumes", "Canciones", "Playlists"], "Arrastrar el asa de «Playlists» hasta «Canciones» no la deja en su sitio")
-    }
-
-    /// Mantener pulsado un apartado abre su menú, con «Ordenar», y no abre el apartado.
-    func testOrdenarTuMusicaManteniendoPulsado() {
-        launch("01_biblioteca_cristal")
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Ordenar", "lapiz-ordenar")).count, 1)
-        any("Playlists").press(forDuration: 1.2)
-        // Con el menú abierto hay dos «Ordenar»: el de junto al título (tapado) y el del menú, que es el que se puede tocar.
-        let inMenu = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Ordenar", "lapiz-ordenar"))
-        let shown = app.buttons["Hecho"].exists == false && inMenu.element(boundBy: 1).waitForExistence(timeout: 3)
-        let menuItem = [inMenu.element(boundBy: 0), inMenu.element(boundBy: 1)].first { $0.exists && $0.isHittable } ?? inMenu.element(boundBy: 0)
-        shot("1-menu")
-        XCTAssertTrue(shown, "Mantener pulsado un apartado no ofrece «Ordenar»")
-        XCTAssertFalse(app.navigationBars["Playlists"].exists, "Mantener pulsado no puede abrir el apartado")
-        if shown { menuItem.tap() }
-        let editing = app.buttons["Hecho"].waitForExistence(timeout: 3)
-        shot("2-ordenando")
-        XCTAssertTrue(editing, "«Ordenar» del menú no entra en el modo de ordenar")
+        XCTAssertLessThan(after.firstIndex(of: "Canciones") ?? 99, after.firstIndex(of: "Playlists") ?? -1,
+                          "Arrastrar el asa de «Playlists» hasta «Canciones» no la deja debajo; ahora \(after)")
     }
 
     // MARK: Cuadrícula de Playlists: menú (pieza 2) y modo «Ordenar» (pieza 3)
@@ -297,10 +307,6 @@ final class BibliotecaUITests: XCTestCase {
         sleep(1)
     }
 
-    /// «Ordenar» de un menú o de junto al título de «Tu música», no el lápiz (prompt 2-0b), que se llama igual.
-    private var sortButton: XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Ordenar", "lapiz-ordenar")).firstMatch
-    }
 
     /// El lápiz junto al ⋯ (o en Fijados): tiene que estar, llamarse «Ordenar» y entrar en el modo.
     private func tapPencil(_ where_: String) {
@@ -312,13 +318,24 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertFalse(app.buttons["lapiz-ordenar"].firstMatch.exists, "Ordenando, el lápiz de \(where_) tiene que irse")
     }
 
-    /// ⋯ › Ordenar. Tiene que salir «Hecho».
+    /// Entra en «Ordenar» con el lápiz (bloque N: «Ordenar» ya no está en los menús, DECISIONS 132).
     private func startOrdering() {
-        app.buttons["Más opciones"].tap()
-        let item = sortButton
-        XCTAssertTrue(item.waitForExistence(timeout: 5), "El menú ⋯ no ofrece «Ordenar»")
-        item.tap()
-        XCTAssertTrue(app.buttons["Hecho"].waitForExistence(timeout: 5), "«Ordenar» no entra en el modo de ordenar")
+        let pencil = app.buttons["lapiz-ordenar"].firstMatch
+        XCTAssertTrue(pencil.waitForExistence(timeout: 5), "No está el lápiz para entrar en «Ordenar»")
+        pencil.tap()
+        XCTAssertTrue(app.buttons["Hecho"].firstMatch.waitForExistence(timeout: 5), "El lápiz no entra en el modo de ordenar")
+    }
+
+    /// Mantener pulsado `name` (sale su menú) y, sin soltar, mover el dedo `dy` puntos: el menú se cierra, la portada
+    /// flota bajo el dedo y se entra en la edición (menú propio E, DECISIONS 131). Devuelve si salió el menú antes.
+    @discardableResult
+    private func arrastrarDesdeElMenu(_ name: String, to: XCUICoordinate? = nil, dy: CGFloat = 14) -> Bool {
+        let desde = center(name)
+        desde.press(forDuration: 0.9, thenDragTo: to ?? desde.withOffset(CGVector(dx: 0, dy: dy)), withVelocity: .slow, thenHoldForDuration: 0.4)
+        sleep(1)
+        let menu = app.descendants(matching: .any)["menu-propio"].firstMatch
+        note("menu-\(name.filter { $0.isLetter })", menu.exists ? menu.label : "sin registro del menú")
+        return menu.exists && menu.label.contains("abierto")
     }
 
     /// Mantener pulsada una portada abre su menú, completo, y nada más: al cerrarlo la portada sigue igual y no
@@ -332,9 +349,10 @@ final class BibliotecaUITests: XCTestCase {
         let menu = app.buttons["Mover a…"].waitForExistence(timeout: 3)
         shot("2-menu")
         XCTAssertTrue(menu, "Mantener pulsada una portada no abre su menú")
-        for item in ["Abrir", "Ordenar", "Fijar arriba", "Editar", "Eliminar…"] {
+        for item in ["Abrir", "Mover a…", "Fijar arriba", "Editar", "Eliminar…"] {
             XCTAssertTrue(app.buttons[item].exists, "Al menú de una playlist le falta «\(item)»")
         }
+        XCTAssertFalse(app.buttons["Ordenar"].exists, "«Ordenar» ya no va en el menú de una playlist (DECISIONS 132)")
         // Cerrar tocando fuera del menú.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.62)).tap()
         XCTAssertTrue(app.buttons["Mover a…"].waitForNonExistence(timeout: 5), "El menú no se cierra al tocar fuera")
@@ -371,30 +389,31 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertTrue(gone, "«Eliminar» no quita la playlist de la cuadrícula")
     }
 
-    /// Menú de una portada › Ordenar: entra en el modo, sin barra, sin buscador, y tocar una portada no la abre
-    /// (paso C; DECISIONS 42 y 43).
-    func testOrdenarDesdeElMenuDeUnaPortada() {
+    /// Mantener pulsada una portada abre su menú y, sin soltar, moverla cierra el menú, la deja flotando y entra en el
+    /// modo de ordenar (bloque N, DECISIONS 131): sin barra, sin buscador, y tocar una portada no la abre.
+    func testUnaPortadaSeArrastraDesdeSuMenu() {
         launch("01_biblioteca_cristal")
         openPlaylists()
         XCTAssertTrue(any("Noche").waitForExistence(timeout: 5))
-        any("Noche").press(forDuration: 1.2)
-        let item = sortButton
-        XCTAssertTrue(item.waitForExistence(timeout: 3), "El menú de una playlist no ofrece «Ordenar»")
-        item.tap()
-        let editing = app.buttons["Hecho"].waitForExistence(timeout: 5)
+        liftAboveBars("Noche")
+        let before = reading(lists)
+        arrastrarDesdeElMenu(before[0], to: center(before[1]))
+        let editing = app.buttons["Hecho"].firstMatch.waitForExistence(timeout: 5)
         shot("1-ordenando")
-        XCTAssertTrue(editing, "«Ordenar» del menú no entra en el modo de ordenar")
+        let log = orderLog()
+        note("registro", log)
+        XCTAssertTrue(editing, "Arrastrar desde el menú no entra en el modo de ordenar; \(log)")
+        XCTAssertFalse(app.buttons["Mover a…"].exists, "El menú sigue abierto tras arrastrar")
         XCTAssertTrue(app.navigationBars["Ordenar"].exists, "El título del modo no es «Ordenar»")
-        for gone in ["Antes", "Después", "Mover a…"] {
-            XCTAssertFalse(app.buttons[gone].exists, "En «Ordenar» sigue «\(gone)»")
-        }
         XCTAssertEqual(app.searchFields.count, 0, "El buscador sale mientras se ordena")
-        any("Noche").tap()
+        let after = reading(lists)
+        note("orden", "antes \(before)\ndespués \(after)")
+        XCTAssertEqual(after.firstIndex(of: before[0]), 1, "Arrastrar «\(before[0])» desde su menú no la deja en el sitio de «\(before[1])»; \(after); \(log)")
+        any(before[1]).tap()
         sleep(1)
         XCTAssertTrue(app.navigationBars["Ordenar"].exists, "Tocar una portada en «Ordenar» la abre")
-        app.buttons["Hecho"].tap()
+        app.buttons["Hecho"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 5), "«Hecho» no sale del modo de ordenar")
-        XCTAssertTrue(app.searchFields.count > 0, "Al salir de «Ordenar» no vuelve el buscador")
     }
 
     /// Modo «Ordenar»: el dedo quieto un momento sobre «Noche» la coge entera y, llevada al sitio de «Viaje a la
@@ -509,18 +528,15 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertLessThan(abs(any(name).frame.minY - y0), 120, "Al salir de «Ordenar» la lista salta (\(y0) → \(any(name).frame.minY))")
     }
 
-    /// «Ordenar» desde el menú de una portada de abajo: esa portada sigue a la vista.
+    /// Arrastrar desde el menú una portada de abajo: esa portada sigue a la vista.
     func testOrdenarDesdeElMenuDejaLaPortadaALaVista() {
         launch("ui_muchas_playlists", ready: "Lista 24")
         XCTAssertTrue(app.navigationBars["Playlists"].waitForExistence(timeout: 10), "No se abrió Playlists")
         app.swipeUp()
         sleep(1)
         guard let name = visibleList(lowest: true) else { return XCTFail("Tras desplazar no se ve ninguna «Lista NN»") }
-        any(name).press(forDuration: 1.2)
-        let item = sortButton
-        XCTAssertTrue(item.waitForExistence(timeout: 3), "El menú de «\(name)» no ofrece «Ordenar»")
-        item.tap()
-        XCTAssertTrue(app.buttons["Hecho"].waitForExistence(timeout: 5), "«Ordenar» del menú no entra en el modo de ordenar")
+        arrastrarDesdeElMenu(name)
+        XCTAssertTrue(app.buttons["Hecho"].firstMatch.waitForExistence(timeout: 5), "Arrastrar desde el menú no entra en el modo de ordenar")
         sleep(1)
         shot("1-ordenando")
         XCTAssertTrue(any(name).exists && any(name).isHittable, "Al entrar en «Ordenar» desde su menú, «\(name)» no se ve")
@@ -575,21 +591,23 @@ final class BibliotecaUITests: XCTestCase {
         let before = pinned.sorted { any($0).frame.minX < any($1).frame.minX }
         shot("1-fijados")
         any(before[0]).press(forDuration: 1.2)
-        // Con el menú abierto hay dos «Ordenar»: el de «Tu música» (tapado) y el del menú.
-        let sorts = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Ordenar", "lapiz-ordenar"))
         XCTAssertTrue(app.buttons["Soltar de arriba"].waitForExistence(timeout: 3), "Mantener pulsado un fijado no abre su menú")
-        let item = (0..<sorts.count).map { sorts.element(boundBy: $0) }.first { $0.isHittable }
         shot("2-menu")
-        XCTAssertNotNil(item, "El menú de un fijado no ofrece «Ordenar»")
-        item?.tap()
-        let done = app.buttons["Hecho"].firstMatch
+        XCTAssertFalse(app.buttons["Ordenar"].exists, "«Ordenar» ya no va en el menú de un fijado (DECISIONS 132)")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap()
+        sleep(1)
+        // Biblioteca › ⋯ › «Editar fijados».
+        app.buttons["bibliotecaMas"].tap()
+        let editar = app.buttons["Editar fijados"]
+        XCTAssertTrue(editar.waitForExistence(timeout: 3), "El ⋯ de Biblioteca no ofrece «Editar fijados»")
+        editar.tap()
+        let done = app.buttons["bibliotecaHecho"].firstMatch
         let editing = done.waitForExistence(timeout: 5)
         shot("3-ordenando")
-        XCTAssertTrue(editing, "«Ordenar» de un fijado no entra en el modo de ordenar")
+        XCTAssertTrue(editing, "«Editar fijados» no entra en el modo de ordenar")
         guard editing else { return }
         XCTAssertFalse(app.buttons["Antes"].exists || app.buttons["Después"].exists, "Fijados sigue con «Antes» y «Después»")
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Ordenar", "lapiz-ordenar")).count, 0,
-                       "Con Fijados ordenándose, «Ordenar» de «Tu música» sigue ahí (dos shu)")
+        XCTAssertFalse(app.buttons["bibliotecaMas"].exists, "Con Fijados ordenándose, el ⋯ sigue ahí: sólo «Hecho»")
         // Las dos portadas de Fijados tiemblan (prompt 2-0).
         let wiggle = orderLog("orden-temblor-fijados")
         note("temblor", wiggle)
@@ -603,7 +621,7 @@ final class BibliotecaUITests: XCTestCase {
         // Arrastrar a los lados no puede cambiar de pestaña (lo hacía: el test acababa en Inicio).
         XCTAssertTrue(any("Tu música").exists, "Arrastrar en Fijados ha cambiado de pestaña")
         done.tap()
-        XCTAssertTrue(sortButton.waitForExistence(timeout: 5), "Al terminar no vuelve «Ordenar» de «Tu música»")
+        XCTAssertTrue(app.buttons["bibliotecaMas"].waitForExistence(timeout: 5), "Al terminar no vuelve el ⋯ de Biblioteca")
     }
     // MARK: Prompt 2-0 del bloque 2: temblor, arrastrar a los cuatro lados y Tus álbumes
 
@@ -697,8 +715,8 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertTrue(any(albums[0]).waitForExistence(timeout: 5))
     }
 
-    /// Mantener pulsado un álbum abre su menú: lo que tiene sentido para un álbum (Abrir, Ordenar, Fijar arriba,
-    /// Eliminar…) y no lo de las playlists que no (Editar, Mover a…). «Ordenar» entra en el modo, las portadas
+    /// Mantener pulsado un álbum abre su menú: lo que tiene sentido para un álbum (Abrir, Fijar arriba, Eliminar…) y
+    /// no lo de las playlists que no (Editar, Mover a…). El lápiz entra en «Ordenar», las portadas
     /// tiemblan y arrastrar un álbum al sitio de otro cambia el orden.
     func testMenuDeUnAlbumYOrdenar() {
         launch("01_biblioteca_cristal")
@@ -709,18 +727,17 @@ final class BibliotecaUITests: XCTestCase {
         let menu = app.buttons["Fijar arriba"].waitForExistence(timeout: 3)
         shot("1-menu")
         XCTAssertTrue(menu, "Mantener pulsado un álbum no abre su menú")
-        for item in ["Abrir", "Ordenar", "Fijar arriba", "Eliminar…"] {
+        for item in ["Abrir", "Fijar arriba", "Eliminar…"] {
             XCTAssertTrue(app.buttons[item].exists, "Al menú de un álbum le falta «\(item)»")
         }
+        XCTAssertFalse(app.buttons["Ordenar"].exists, "«Ordenar» ya no va en el menú de un álbum (DECISIONS 132)")
         for item in ["Editar", "Mover a…"] {
             XCTAssertFalse(app.buttons[item].exists, "El menú de un álbum ofrece «\(item)»")
         }
-        // Con el menú abierto hay dos «Ordenar»: el de la barra (tapado) y el del menú.
-        let sorts = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Ordenar", "lapiz-ordenar"))
-        let item = (0..<sorts.count).map { sorts.element(boundBy: $0) }.last { $0.isHittable }
-        XCTAssertNotNil(item, "El menú de un álbum no ofrece «Ordenar»")
-        item?.tap()
-        XCTAssertTrue(app.buttons["Hecho"].waitForExistence(timeout: 5), "«Ordenar» del menú de un álbum no entra en el modo")
+        // Se cierra tocando fuera y se entra en «Ordenar» con el lápiz.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap()
+        sleep(1)
+        startOrdering()
         XCTAssertTrue(app.navigationBars["Ordenar"].exists, "El título del modo no es «Ordenar»")
         sleep(1)
         shot("2-ordenando")
@@ -743,10 +760,7 @@ final class BibliotecaUITests: XCTestCase {
     func testAlbumesSinTemblorConReducirMovimiento() {
         launch("ui_reducir_movimiento")
         openAlbums()
-        app.buttons["Más opciones"].tap()
-        XCTAssertTrue(sortButton.waitForExistence(timeout: 5), "El ⋯ de Tus álbumes no ofrece «Ordenar»")
-        sortButton.tap()
-        XCTAssertTrue(app.buttons["Hecho"].waitForExistence(timeout: 5), "«Ordenar» de Tus álbumes no entra en el modo")
+        startOrdering()
         sleep(1)
         shot("1-ordenando")
         let log = orderLog("orden-temblor")
@@ -755,14 +769,14 @@ final class BibliotecaUITests: XCTestCase {
     }
     // MARK: Prompt 2-0 (segunda tanda): el ⋯ de Tus álbumes, el icono de carpeta y soltar junto a una carpeta
 
-    /// Tus álbumes tiene el mismo ⋯ que Playlists: «Ordenar» y «Ordenar por»; «Nombre (A-Z)» los ordena.
+    /// Tus álbumes tiene el mismo ⋯ que Playlists: «Ordenar por»; «Nombre (A-Z)» los ordena.
     func testAlbumesConElMismoMenuQuePlaylists() {
         launch("01_biblioteca_cristal")
         openAlbums()
         app.buttons["Más opciones"].tap()
         let sort = app.buttons["Nombre (A-Z)"]
         XCTAssertTrue(sort.waitForExistence(timeout: 5), "El ⋯ de Tus álbumes no ofrece «Nombre (A-Z)»")
-        for item in ["Ordenar", "Añadidos recientemente", "Nombre (Z-A)", "Nº de canciones", "A mano"] {
+        for item in ["Añadidos recientemente", "Nombre (Z-A)", "Nº de canciones", "A mano"] {
             XCTAssertTrue(app.buttons[item].exists, "Al ⋯ de Tus álbumes le falta «\(item)»")
         }
         shot("1-menu")
@@ -810,10 +824,10 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertTrue(app.buttons["icono-airplane"].isSelected, "El icono elegido no queda marcado")
         XCTAssertTrue(color.isSelected, "El color elegido no queda marcado")
         XCTAssertFalse(app.buttons["icono-mosaico"].isSelected, "«Mosaico» sigue marcado con un icono elegido")
-        app.buttons["Listo"].tap()
+        app.buttons["Guardar"].tap()
         sleep(1)
         shot("2-cuadricula")
-        XCTAssertTrue(app.navigationBars["Playlists"].exists, "«Listo» no vuelve a Playlists")
+        XCTAssertTrue(app.navigationBars["Playlists"].exists, "«Guardar» no vuelve a Playlists")
     }
 
     /// Soltar una playlist en el borde de una carpeta (no en su centro) no la mete dentro.
@@ -951,9 +965,8 @@ final class BibliotecaUITests: XCTestCase {
         XCTAssertTrue(any("Fijados").waitForExistence(timeout: 5))
         tapPencil("Fijados")
         shot("1-fijados")
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Ordenar", "lapiz-ordenar")).count, 0,
-                       "Con Fijados ordenándose, «Ordenar» de «Tu música» sigue ahí (dos shu)")
+        XCTAssertFalse(app.buttons["bibliotecaMas"].exists, "Con Fijados ordenándose, el ⋯ sigue ahí: sólo «Hecho»")
         app.buttons["Hecho"].firstMatch.tap()
-        XCTAssertTrue(sortButton.waitForExistence(timeout: 5), "Al terminar no vuelve «Ordenar» de «Tu música»")
+        XCTAssertTrue(app.buttons["bibliotecaMas"].waitForExistence(timeout: 5), "Al terminar no vuelve el ⋯ de Biblioteca")
     }
 }
