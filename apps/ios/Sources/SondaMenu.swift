@@ -131,7 +131,7 @@ struct MenuJiyu<Vista: View>: View {
     var body: some View {
         GeometryReader { g in
             let o = g.frame(in: .global).origin
-            let ancho: CGFloat = min(260, g.size.width - 32)
+            let ancho: CGFloat = min(300, g.size.width - 32)
             let alto = altoMenu
             let debajo = fila.maxY + 8 + alto < o.y + g.size.height - g.safeAreaInsets.bottom - 8
             let y = debajo ? fila.maxY + 8 : fila.minY - 8 - alto
@@ -190,7 +190,7 @@ struct MenuJiyu<Vista: View>: View {
 
     private func opcion(_ op: Opcion) -> some View {
         HStack(spacing: 10) {
-            Text(op.texto).font(.body).lineLimit(2)
+            Text(op.texto).font(.body).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Image(systemName: op.icono).font(.body).frame(width: 22)
             if op.sub { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary) }
