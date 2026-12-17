@@ -57,7 +57,7 @@ final class OrdenCanciones: ObservableObject {
         apunta("coge")
         // Sólo los tests: si no llega ningún movimiento a tiempo, la foto a mitad se hace igual con la fila ya cogida.
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await Task.sleep(nanoseconds: 100_000_000)
             guard let self, self.cogida != nil, !self.fotoHecha else { return }
             self.fotoHecha = true
             self.apunta(Demo.fotoMitad("bn-arrastre-mitad"))

@@ -149,7 +149,7 @@ final class BloqueNUITests: XCTestCase {
         XCTAssertTrue(antes, "Al empezar, «Levitating» va antes que «Quevedo»")
         let desde = de.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let hasta = a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
-        desde.press(forDuration: 0.9, thenDragTo: hasta, withVelocity: .slow, thenHoldForDuration: 0.6)
+        desde.press(forDuration: 0.9, thenDragTo: hasta, withVelocity: .slow, thenHoldForDuration: 1.2)
         sleep(1)
         let log = registro("orden-canciones")
         try? log.write(to: Self.out.appendingPathComponent("bn-arrastre-registro.txt"), atomically: true, encoding: .utf8)
