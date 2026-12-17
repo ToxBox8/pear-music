@@ -472,6 +472,47 @@ private struct ResalteMenu: ButtonStyle {
 /// pone `FingerTracker` en la ventana antes de que nadie toque (sin él, el dedo no se puede pasar al arrastre).
 final class AnclaMenu {
     fileprivate weak var vista: UIView?
+    /// Lo que hace mantenerla pulsada (abrir su menú); nil si no tiene menú al mantener.
+    fileprivate var alMantener: (() -> Void)?
+}
+
+/// Mantener pulsado, visto desde la ventana con UIKit: mira los toques sin quedárselos, así que deslizar sobre una
+/// portada o una fila sigue desplazando la lista. Con `LongPressGesture` de SwiftUI encima de los botones, la
+/// cuadrícula de Playlists no se desplazaba si el dedo empezaba en una portada (lo vio la CI del 17-12-2026).
+/// Abre el menú de la vista con menú más pequeña que hay bajo el dedo.
+final class PulsacionLargaMenus: UILongPressGestureRecognizer, UIGestureRecognizerDelegate {
+    static let shared = PulsacionLargaMenus()
+    fileprivate static let anclas = NSHashTable<AnclaMenuVista.Instalador>.weakObjects()
+
+    private init() {
+        super.init(target: nil, action: nil)
+        addTarget(self, action: #selector(cambia))
+        minimumPressDuration = Pulsacion.larga
+        allowableMovement = 10
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        delegate = self
+    }
+
+    static func install(on window: UIWindow) {
+        guard shared.view !== window else { return }
+        shared.view?.removeGestureRecognizer(shared)
+        window.addGestureRecognizer(shared)
+    }
+
+    @objc private func cambia() {
+        guard state == .began, MenuPropio.shared.abierto == nil, let ventana = view as? UIWindow else { return }
+        let p = location(in: ventana)
+        let bajo = Self.anclas.allObjects.filter { v in
+            guard v.window === ventana, v.ancla?.alMantener != nil, v.seVe else { return false }
+            return v.convert(v.bounds, to: nil).contains(p)
+        }
+        let elegida = bajo.min { a, b in a.bounds.width * a.bounds.height < b.bounds.width * b.bounds.height }
+        elegida?.ancla?.alMantener?()
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otro: UIGestureRecognizer) -> Bool { true }
 }
 
 private struct AnclaMenuVista: UIViewRepresentable {
@@ -480,14 +521,29 @@ private struct AnclaMenuVista: UIViewRepresentable {
         let v = Instalador()
         v.isUserInteractionEnabled = false
         v.backgroundColor = .clear
+        v.ancla = ancla
         ancla.vista = v
+        PulsacionLargaMenus.anclas.add(v)
         return v
     }
-    func updateUIView(_ v: UIView, context: Context) { ancla.vista = v }
-    private final class Instalador: UIView {
+    func updateUIView(_ v: UIView, context: Context) {
+        ancla.vista = v
+        (v as? Instalador)?.ancla = ancla
+    }
+    final class Instalador: UIView {
+        weak var ancla: AnclaMenu?
+        /// En pantalla de verdad: ni escondida ni transparente (las pantallas de detrás de la pila siguen en la ventana).
+        var seVe: Bool {
+            var v: UIView? = self
+            while let cur = v {
+                if cur.isHidden || cur.alpha < 0.01 { return false }
+                v = cur.superview
+            }
+            return window?.bounds.intersects(convert(bounds, to: nil)) == true
+        }
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if let window { FingerTracker.install(on: window) }
+            if let window { FingerTracker.install(on: window); PulsacionLargaMenus.install(on: window) }
         }
     }
 }
@@ -501,18 +557,21 @@ private struct MenuAlMantener: ViewModifier {
     @State private var ancla = AnclaMenu()
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
+    /// Lo que hace mantener pulsado (lo dispara `PulsacionLargaMenus`), con las entradas de ahora.
+    private func alMantener() -> Bool {
+        let ancla = ancla, entradas = entradas, arrastre = arrastre
+        ancla.alMantener = {
+            guard let v = ancla.vista else { return }
+            MenuPropio.shared.abrir(entradas(), ancla: v, arrastre: arrastre)
+        }
+        return true
+    }
+
     func body(content: Content) -> some View {
         if activo {
+            let _ = alMantener()
             content
                 .background(AnclaMenuVista(ancla: ancla))
-                .simultaneousGesture(
-                    LongPressGesture(minimumDuration: Pulsacion.larga)
-                        .onChanged { _ in MenuPropio.shared.preparar() }
-                        .onEnded { _ in
-                            guard let v = ancla.vista else { return }
-                            MenuPropio.shared.abrir(entradas(), ancla: v, arrastre: arrastre)
-                        }
-                )
                 .modifier(AccionesDeMenu(activo: voiceOver, entradas: entradas))
         } else {
             content

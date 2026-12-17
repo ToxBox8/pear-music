@@ -104,9 +104,10 @@ final class BibliotecaUITests: XCTestCase {
         if pressCreate { create.tap() }
     }
 
-    /// La playlist recién creada se abre: se ve su nombre y el texto de «añade canciones».
+    /// La playlist recién creada se abre: se ve su nombre y, vacía, sólo «Añadir canciones» (DECISIONS 129).
     private func assertOpened(_ name: String) {
-        let empty = any("Mantén pulsada una canción").waitForExistence(timeout: 5)
+        let empty = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Añadir canciones")).firstMatch
+            .waitForExistence(timeout: 5)
         shot("abierta")
         XCTAssertTrue(empty && any(name).exists, "Al crear «\(name)» no se abre la playlist")
     }
@@ -960,8 +961,9 @@ final class BibliotecaUITests: XCTestCase {
         shot("1-albumes")
     }
 
-    /// El lápiz de Fijados: entra en «Ordenar» de Fijados y, mientras tanto, no queda «Ordenar» de «Tu música».
-    func testElLapizDeFijados() {
+    /// Fijados no lleva lápiz (DECISIONS 131, como Android): su camino a la vista es Biblioteca › ⋯ › «Editar fijados»,
+    /// que entra en la edición de Fijados y, mientras tanto, sólo queda «Hecho» (ni el ⋯ ni otro lápiz).
+    func testFijadosSinLapizYEditarFijados() {
         launch("01_biblioteca_cristal")
         openPlaylists()
         XCTAssertTrue(any("Noche").waitForExistence(timeout: 5))
@@ -973,7 +975,12 @@ final class BibliotecaUITests: XCTestCase {
         sleep(1)
         back()
         XCTAssertTrue(any("Fijados").waitForExistence(timeout: 5))
-        tapPencil("Fijados")
+        XCTAssertFalse(app.buttons["lapiz-ordenar"].exists, "Fijados ya no lleva lápiz (DECISIONS 131)")
+        app.buttons["bibliotecaMas"].tap()
+        let editar = enMenu("Editar fijados")
+        XCTAssertTrue(editar.waitForExistence(timeout: 3), "El ⋯ de Biblioteca no ofrece «Editar fijados»")
+        editar.tap()
+        XCTAssertTrue(app.buttons["Hecho"].firstMatch.waitForExistence(timeout: 5), "«Editar fijados» no entra en la edición")
         shot("1-fijados")
         XCTAssertFalse(app.buttons["bibliotecaMas"].exists, "Con Fijados ordenándose, el ⋯ sigue ahí: sólo «Hecho»")
         app.buttons["Hecho"].firstMatch.tap()

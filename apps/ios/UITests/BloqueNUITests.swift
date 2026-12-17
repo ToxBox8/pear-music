@@ -142,10 +142,11 @@ final class BloqueNUITests: XCTestCase {
     func testUnaCancionSeArrastraDesdeSuMenu() {
         launch("01_biblioteca_cristal", ["-fotoMitad", "YES"])
         abrirViajeALaPlaya()
-        let de = any("Levitating"), a = any("Flowers")
-        XCTAssertTrue(de.exists && a.exists)
+        // Las dos primeras, que se ven sin desplazar (la cabecera de la playlist es alta).
+        let de = any("Levitating"), a = any("Quevedo")
+        XCTAssertTrue(de.exists && a.exists, "No se ven «Levitating» y «Quevedo»")
         let antes = de.frame.minY < a.frame.minY
-        XCTAssertTrue(antes, "Al empezar, «Levitating» va antes que «Flowers»")
+        XCTAssertTrue(antes, "Al empezar, «Levitating» va antes que «Quevedo»")
         let desde = de.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let hasta = a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
         desde.press(forDuration: 0.9, thenDragTo: hasta, withVelocity: .slow, thenHoldForDuration: 0.6)
@@ -155,7 +156,7 @@ final class BloqueNUITests: XCTestCase {
         captura("bn-arrastre-soltada")
         XCTAssertFalse(app.buttons["Ver más"].exists, "El menú sigue abierto tras arrastrar; \(log)")
         XCTAssertTrue(log.contains("coge") && log.contains("suelta"), "La canción no se cogió y soltó desde el menú; \(log)")
-        XCTAssertGreaterThan(de.frame.minY, a.frame.minY, "Arrastrar «Levitating» hasta «Flowers» no la deja debajo; \(log)")
+        XCTAssertGreaterThan(de.frame.minY, a.frame.minY, "Arrastrar «Levitating» hasta «Quevedo» no la deja debajo; \(log)")
         let hecho = app.buttons["Hecho"].firstMatch
         XCTAssertTrue(hecho.exists, "Arrastrando se entra en la edición, con «Hecho»")
         hecho.tap()

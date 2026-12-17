@@ -89,7 +89,7 @@ jobs:
   uitests:
     if: inputs.version == ''
     runs-on: macos-latest
-    timeout-minutes: 60 # 40 se quedaba corto: Biblioteca sola tarda ~27-50 min (Pulir 2 #5); con `solo_tests`, mucho menos
+    timeout-minutes: 110 # 60 se quedaba corto con todas las clases juntas (17-12-2026: Biblioteca 36 min, Cuenta ~25, bloque N); con `solo_tests`, mucho menos
     defaults:
       run:
         working-directory: apps/ios
