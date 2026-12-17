@@ -470,8 +470,14 @@ final class OrderLift<ID: Hashable>: ObservableObject {
         let text = OrderLog.lift(asked: asked, started: started, fail: lastFail, cells: frames.count, order: order.count)
             + "ancla=\(anchor.attached ? "si" : "no") listas=\(anchor.scrollViews.count) movimientos=\(moves) "
             + "inicio=\(startLocal == nil ? "no" : "si") soltados=\(ended)"
+            + " dedo=\(ultimoDedo.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-") desde=\(startLocal.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-")"
+            + " marcos=\(order.prefix(2).compactMap { frames[$0] }.map { "\(Int($0.minX)),\(Int($0.minY)),\(Int($0.width))" }.joined(separator: "|"))"
+            + " hueco=\(drag.map { "\($0.start)>\(order.firstIndex(of: $0.id) ?? -1)" } ?? "-")" // i18n: no
         if text != debug { debug = text }
     }
+
+    /// Sólo el registro de los tests: el último dedo, en las coordenadas de la cuadrícula.
+    private var ultimoDedo: CGPoint?
 
     init() { scroller.onTick = { [weak self] in self?.follow() } }
 
@@ -557,6 +563,7 @@ final class OrderLift<ID: Hashable>: ObservableObject {
     /// del desplazamiento al borde, con el dedo quieto.
     private func follow() {
         guard holding, var d = drag, let w = scroller.finger, let p = anchor.local(w), let s = startLocal else { return }
+        ultimoDedo = p
         let moved = CGSize(width: p.x - s.x, height: p.y - s.y)
         let before = d.into
         let next = d.move(to: p, translation: moved, order: order, now: CACurrentMediaTime(), canDropInto: canDropInto, canSwap: canSwap)

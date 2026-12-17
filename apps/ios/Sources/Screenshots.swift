@@ -295,17 +295,23 @@ enum Demo {
     /// Sólo los tests (`-fotoMitad YES`): la app se fotografía a sí misma (todas sus ventanas, también la capa del
     /// arrastre y los menús) en un momento que el test no puede pillar, porque XCTest no hace capturas mientras el
     /// dedo sigue apretado. Va a /tmp/jiyu-uitests/paridad-<nombre>.png (el simulador escribe en el disco del Mac).
-    @MainActor static func fotoMitad(_ nombre: String) {
-        guard isActive, UserDefaults.standard.bool(forKey: "fotoMitad"),
-              let escena = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+    /// Devuelve qué pasó («foto-ok», «foto-apagada», «foto-sin-ventana» o el error), para el registro del test.
+    @MainActor @discardableResult static func fotoMitad(_ nombre: String) -> String {
+        guard isActive, UserDefaults.standard.bool(forKey: "fotoMitad") else { return "foto-apagada" }
+        guard let escena = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return "foto-sin-escena" }
         let ventanas = escena.windows.filter { !$0.isHidden }.sorted { $0.windowLevel.rawValue < $1.windowLevel.rawValue }
-        guard let base = ventanas.first else { return }
+        guard let base = ventanas.first else { return "foto-sin-ventana" }
         let png = UIGraphicsImageRenderer(bounds: base.bounds).pngData { _ in
             ventanas.forEach { $0.drawHierarchy(in: $0.frame, afterScreenUpdates: false) }
         }
         let carpeta = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
-        try? FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
-        try? png.write(to: carpeta.appendingPathComponent("paridad-\(nombre).png"))
+        do {
+            try FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
+            try png.write(to: carpeta.appendingPathComponent("paridad-\(nombre).png"))
+            return "foto-ok"
+        } catch {
+            return "foto-error-\((error as NSError).code)"
+        }
     }
 
     /// Sólo los tests: el menú propio se queda en este punto de su apertura (0–1), para la captura a mitad.

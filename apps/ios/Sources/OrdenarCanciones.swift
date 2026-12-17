@@ -71,7 +71,7 @@ final class OrdenCanciones: ObservableObject {
     func mover(_ p: CGPoint) {
         guard cogida != nil else { return }
         // Sólo los tests: la foto del arrastre a mitad, una vez, cuando la fila ya ha bajado 60 pt.
-        if !fotoHecha && abs(p.y - inicioY) > 60 { fotoHecha = true; Demo.fotoMitad("bn-arrastre-mitad") }
+        if !fotoHecha && abs(p.y - inicioY) > 40 { fotoHecha = true; apunta(Demo.fotoMitad("bn-arrastre-mitad")) }
         dedo = p
         borde.finger = p
         seguir()
