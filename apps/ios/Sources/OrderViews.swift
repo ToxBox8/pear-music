@@ -478,6 +478,7 @@ final class OrderLift<ID: Hashable>: ObservableObject {
             + " dedo=\(ultimoDedo.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-") desde=\(startLocal.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-")"
             + " marcos=\(order.prefix(2).compactMap { frames[$0] }.map { "\(Int($0.minX)),\(Int($0.minY)),\(Int($0.width))" }.joined(separator: "|"))"
             + " hueco=\(drag.map { "\($0.start)>\(order.firstIndex(of: $0.id) ?? -1)" } ?? "-")" // i18n: no
+            + " ventana=\(scroller.finger.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-") cero=\(anchor.local(.zero).map { "\(Int($0.x)),\(Int($0.y))" } ?? "-")" // i18n: no
         if text != debug { debug = text }
     }
 

@@ -342,7 +342,9 @@ final class BibliotecaUITests: XCTestCase {
     @discardableResult
     private func arrastrarDesdeElMenu(_ name: String, to: XCUICoordinate? = nil, dy: CGFloat = 14) -> Bool {
         let desde = center(name)
-        desde.press(forDuration: 0.9, thenDragTo: to ?? desde.withOffset(CGVector(dx: 0, dy: dy)), withVelocity: .slow, thenHoldForDuration: 0.4)
+        let destino = to ?? desde.withOffset(CGVector(dx: 0, dy: dy))
+        note("puntos-\(name.filter { $0.isLetter })", "\(desde.screenPoint) -> \(destino.screenPoint)")
+        desde.press(forDuration: 0.9, thenDragTo: destino, withVelocity: .slow, thenHoldForDuration: 0.4)
         sleep(1)
         let menu = app.descendants(matching: .any)["menu-propio"].firstMatch
         note("menu-\(name.filter { $0.isLetter })", menu.exists ? menu.label : "sin registro del menú")
