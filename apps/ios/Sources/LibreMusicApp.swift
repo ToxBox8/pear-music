@@ -244,12 +244,6 @@ struct RootView: View {
             case "reproductor": player.showFullPlayer = true
             default: break
             }
-            // El zoom del sistema (iOS 18) no se frena con `layer.speed`: la app se fotografía a sí misma mientras
-            // crece (con `-fotoMitad`), como el arrastre.
-            for i in 0..<14 {
-                try? await Task.sleep(nanoseconds: 40_000_000)
-                Demo.fotoMitad(String(format: "bn-zoom-%@-%02d", que, i)) // i18n: no
-            }
         }
         // La guía y el recorrido de novedades empiezan en Ajustes, que se abre desde Inicio.
         .onChange(of: guide.active) { g in

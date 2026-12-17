@@ -833,6 +833,7 @@ private struct CollectionDetailV11<Cover: View>: View {
 
     @EnvironmentObject var downloads: DownloadStore
     @EnvironmentObject var library: Library
+    @EnvironmentObject var player: Player
     @ObservedObject private var musica = LocalMusic.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var filter: SongFilter = .all
@@ -990,22 +991,28 @@ private struct CollectionDetailV11<Cover: View>: View {
         }
     }
 
-    /// La canción cogida, encima de la lista y bajo el dedo, sin animación.
-    @ViewBuilder private var copiaCogida: some View {
-        if let orden, let id = orden.cogida, let s = songs.first(where: { $0.id == id }), let marco = orden.marcos[id] {
-            GeometryReader { g in
-                let origen = g.frame(in: .global).origin
-                SongRowV11(song: s, context: songs, editando: true)
-                    .frame(width: marco.width, height: marco.height)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
-                    .scaleEffect(reduceMotion ? 1 : 1.02)
-                    .rotationEffect(.degrees(reduceMotion ? 0 : -1))
-                    .shadow(color: .black.opacity(0.28), radius: 14, y: 8)
-                    .offset(x: marco.minX - origen.x, y: orden.dedo.y - orden.agarre.height - origen.y)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
+    /// La canción cogida, bajo el dedo y sin animación, en `CapaArrastre`: por encima de todo, también de la barra de
+    /// pestañas y del mini reproductor (como en Android). Todo en coordenadas de la ventana.
+    private var copiaCogida: some View {
+        EnCapaArrastre(vista: filaCogida).frame(width: 0, height: 0).allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private var filaCogida: AnyView? {
+        guard let orden, let id = orden.cogida, let s = songs.first(where: { $0.id == id }), let marco = orden.marcos[id] else { return nil }
+        return AnyView(
+            SongRowV11(song: s, context: songs, editando: true)
+                .frame(width: marco.width, height: marco.height)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+                .scaleEffect(reduceMotion ? 1 : 1.02)
+                .rotationEffect(.degrees(reduceMotion ? 0 : -1))
+                .shadow(color: .black.opacity(0.28), radius: 14, y: 8)
+                .offset(x: marco.minX, y: orden.dedo.y - orden.agarre.height)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .ignoresSafeArea()
+                .environmentObject(player)
+                .environmentObject(library)
+                .environmentObject(downloads)
+        )
     }
 
     @ViewBuilder private var emptyMessage: some View {

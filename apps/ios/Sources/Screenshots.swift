@@ -304,21 +304,10 @@ enum Demo {
         let png = UIGraphicsImageRenderer(bounds: base.bounds).pngData { _ in
             ventanas.forEach { $0.drawHierarchy(in: $0.frame, afterScreenUpdates: false) }
         }
-        // Además, lo que se ve en este instante (capas de presentación): `drawHierarchy` pinta cada capa ya en su sitio
-        // final, y a mitad de una transición del sistema (el zoom) sólo daba el antes o el después.
-        let enCurso = UIGraphicsImageRenderer(bounds: base.bounds).pngData { ctx in
-            for v in ventanas {
-                ctx.cgContext.saveGState()
-                ctx.cgContext.translateBy(x: v.frame.minX, y: v.frame.minY)
-                (v.layer.presentation() ?? v.layer).render(in: ctx.cgContext)
-                ctx.cgContext.restoreGState()
-            }
-        }
         let carpeta = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
             try png.write(to: carpeta.appendingPathComponent("paridad-\(nombre).png"))
-            try enCurso.write(to: carpeta.appendingPathComponent("paridad-\(nombre)-en-curso.png"))
             return "foto-ok"
         } catch {
             return "foto-error-\((error as NSError).code)"

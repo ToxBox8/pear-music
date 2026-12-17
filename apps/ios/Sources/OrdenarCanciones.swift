@@ -207,3 +207,56 @@ struct AvisoOrdenar: View {
         .accessibilityIdentifier("avisoOrdenar")
     }
 }
+
+/// La fila cogida va en una ventana propia por encima de todo (barra de pestañas y mini reproductor incluidos), como en
+/// Android: dentro de la pestaña, la barra del sistema la tapaba. No recibe toques (el dedo sigue en la ventana de la app,
+/// `FingerTracker`) y lo que pinta va en coordenadas de la ventana.
+@MainActor
+final class CapaArrastre {
+    static let shared = CapaArrastre()
+    private var ventana: UIWindow?
+    private var host: UIHostingController<AnyView>?
+
+    func mostrar(_ vista: AnyView, sobre app: UIWindow?) {
+        guard let escena = app?.windowScene else { return }
+        if ventana?.windowScene !== escena {
+            let w = UIWindow(windowScene: escena)
+            w.windowLevel = .normal + 50
+            w.backgroundColor = .clear
+            w.isUserInteractionEnabled = false
+            let h = UIHostingController(rootView: vista)
+            h.view.backgroundColor = .clear
+            h.view.isUserInteractionEnabled = false
+            w.rootViewController = h
+            ventana = w
+            host = h
+        } else {
+            host?.rootView = vista
+        }
+        ventana?.overrideUserInterfaceStyle = app?.traitCollection.userInterfaceStyle ?? .unspecified
+        ventana?.isHidden = false
+    }
+
+    func ocultar() {
+        ventana?.isHidden = true
+        host?.rootView = AnyView(EmptyView())
+    }
+}
+
+/// Pasa a `CapaArrastre` lo que hay que pintar encima de todo (nil: nada).
+struct EnCapaArrastre: UIViewRepresentable {
+    let vista: AnyView?
+
+    func makeUIView(context: Context) -> UIView { let v = UIView(); v.isUserInteractionEnabled = false; return v }
+
+    func updateUIView(_ v: UIView, context: Context) {
+        let vista = vista
+        DispatchQueue.main.async {
+            if let vista { CapaArrastre.shared.mostrar(vista, sobre: v.window) } else { CapaArrastre.shared.ocultar() }
+        }
+    }
+
+    static func dismantleUIView(_ v: UIView, coordinator: ()) {
+        DispatchQueue.main.async { CapaArrastre.shared.ocultar() }
+    }
+}
