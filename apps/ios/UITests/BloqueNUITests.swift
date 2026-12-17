@@ -5,7 +5,8 @@ import XCTest
 ///
 /// Las «a mitad» no se pueden sacar tocando: XCTest espera a que acabe la animación antes de seguir. Por eso la app,
 /// con `-camaraLenta 0.05` (20 veces más lenta) y `-abrirSolo <qué>`, abre la hoja ella sola a los 4 s, y el test va
-/// haciendo fotos seguidas (`zoom-<nombre>-NN.png`); en la hoja iOS | Android se elige la de la mitad.
+/// haciendo fotos seguidas (`zoom-<nombre>-NN.png`); en la hoja iOS | Android se elige la de la mitad. El zoom del
+/// sistema (iOS 18) no hace caso a la capa: lo frena `-UIAnimationDragCoefficient 20`, el «Slow Animations» del simulador.
 final class BloqueNUITests: XCTestCase {
     private var app: XCUIApplication!
     private static let out = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
@@ -53,7 +54,7 @@ final class BloqueNUITests: XCTestCase {
     // MARK: El Jam crece desde el + de Biblioteca (no desde el botón de Inicio, que ahí no se ve)
 
     func testElJamDesdeElMasCreceDesdeElMas() {
-        launch("01_biblioteca_cristal", ["-camaraLenta", "0.05", "-abrirSolo", "jamMas", "-fotoMitad", "YES"])
+        launch("01_biblioteca_cristal", ["-camaraLenta", "0.05", "-UIAnimationDragCoefficient", "20", "-abrirSolo", "jamMas", "-fotoMitad", "YES"])
         // 4 s hasta que se abre y unos 10 s de zoom a cámara lenta.
         rafaga("jam-mas", segundos: 16)
         // Al final, la hoja del Jam está abierta (con la cámara lenta, el texto tarda en llegar).
@@ -63,7 +64,7 @@ final class BloqueNUITests: XCTestCase {
 
     /// Sin origen (un enlace o un QR), sube como una hoja normal: nunca un zoom desde un botón que no se ve.
     func testElJamSinOrigenSubeComoHoja() {
-        launch("01_biblioteca_cristal", ["-camaraLenta", "0.05", "-abrirSolo", "jamSinOrigen", "-fotoMitad", "YES"])
+        launch("01_biblioteca_cristal", ["-camaraLenta", "0.05", "-UIAnimationDragCoefficient", "20", "-abrirSolo", "jamSinOrigen", "-fotoMitad", "YES"])
         rafaga("jam-sin-origen", segundos: 14)
         XCTAssertTrue(any("Jam").waitForExistence(timeout: 30), "La hoja del Jam no se abrió sin origen")
     }
@@ -71,7 +72,7 @@ final class BloqueNUITests: XCTestCase {
     // MARK: Zoom a mitad en oscuro: el reproductor crece desde el mini
 
     func testElReproductorCreceDesdeElMiniEnOscuro() {
-        launch("02_biblioteca_cristal_oscuro", ["-camaraLenta", "0.05", "-abrirSolo", "reproductor", "-fotoMitad", "YES"])
+        launch("02_biblioteca_cristal_oscuro", ["-camaraLenta", "0.05", "-UIAnimationDragCoefficient", "20", "-abrirSolo", "reproductor", "-fotoMitad", "YES"])
         rafaga("reproductor-oscuro", segundos: 16)
         captura("bn-reproductor-oscuro")
     }
