@@ -10,6 +10,11 @@ final class BibliotecaUITests: XCTestCase {
     private var app: XCUIApplication!
     private static let out = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
 
+    override func tearDown() {
+        volcarSiFalla(app)
+        super.tearDown()
+    }
+
     override func setUp() {
         continueAfterFailure = true
         try? FileManager.default.createDirectory(at: Self.out, withIntermediateDirectories: true)
@@ -60,6 +65,11 @@ final class BibliotecaUITests: XCTestCase {
             let a = any($0).frame, b = any($1).frame
             return abs(a.minY - b.minY) > 40 ? a.minY < b.minY : a.minX < b.minX
         }
+    }
+
+    /// Una opción del menú abierto (no de la pantalla de detrás, donde el lápiz también se llama «Ordenar»).
+    private func enMenu(_ t: String) -> XCUIElement {
+        app.descendants(matching: .any)["menuAbierto"].buttons[t]
     }
 
     private func openPlaylists() {
@@ -352,7 +362,7 @@ final class BibliotecaUITests: XCTestCase {
         for item in ["Abrir", "Mover a…", "Fijar arriba", "Editar", "Eliminar…"] {
             XCTAssertTrue(app.buttons[item].exists, "Al menú de una playlist le falta «\(item)»")
         }
-        XCTAssertFalse(app.buttons["Ordenar"].exists, "«Ordenar» ya no va en el menú de una playlist (DECISIONS 132)")
+        XCTAssertFalse(enMenu("Ordenar").exists, "«Ordenar» ya no va en el menú de una playlist (DECISIONS 132)")
         // Cerrar tocando fuera del menú.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.62)).tap()
         XCTAssertTrue(app.buttons["Mover a…"].waitForNonExistence(timeout: 5), "El menú no se cierra al tocar fuera")
@@ -593,7 +603,7 @@ final class BibliotecaUITests: XCTestCase {
         any(before[0]).press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["Soltar de arriba"].waitForExistence(timeout: 3), "Mantener pulsado un fijado no abre su menú")
         shot("2-menu")
-        XCTAssertFalse(app.buttons["Ordenar"].exists, "«Ordenar» ya no va en el menú de un fijado (DECISIONS 132)")
+        XCTAssertFalse(enMenu("Ordenar").exists, "«Ordenar» ya no va en el menú de un fijado (DECISIONS 132)")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap()
         sleep(1)
         // Biblioteca › ⋯ › «Editar fijados».
@@ -730,7 +740,7 @@ final class BibliotecaUITests: XCTestCase {
         for item in ["Abrir", "Fijar arriba", "Eliminar…"] {
             XCTAssertTrue(app.buttons[item].exists, "Al menú de un álbum le falta «\(item)»")
         }
-        XCTAssertFalse(app.buttons["Ordenar"].exists, "«Ordenar» ya no va en el menú de un álbum (DECISIONS 132)")
+        XCTAssertFalse(enMenu("Ordenar").exists, "«Ordenar» ya no va en el menú de un álbum (DECISIONS 132)")
         for item in ["Editar", "Mover a…"] {
             XCTAssertFalse(app.buttons[item].exists, "El menú de un álbum ofrece «\(item)»")
         }

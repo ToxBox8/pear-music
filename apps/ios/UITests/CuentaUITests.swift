@@ -6,6 +6,11 @@ final class CuentaUITests: XCTestCase {
     private var app: XCUIApplication!
     private static let out = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
 
+    override func tearDown() {
+        volcarSiFalla(app)
+        super.tearDown()
+    }
+
     override func setUp() {
         continueAfterFailure = true
         try? FileManager.default.createDirectory(at: Self.out, withIntermediateDirectories: true)

@@ -322,6 +322,7 @@ private struct CapaMenuPropio: View {
             .padding(.top, c.debajo ? c.y : 0)
             .padding(.bottom, c.debajo ? 0 : UIScreen.main.bounds.height - c.y)
             .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("menuAbierto")
             .accessibilityAddTraits(.isModal)
             .accessibilityAction(.escape) { modelo.cerrar() }
     }
