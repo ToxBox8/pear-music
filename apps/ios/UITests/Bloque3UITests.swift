@@ -175,7 +175,10 @@ final class Bloque3UITests: XCTestCase {
         XCTAssertFalse(marcaSonando(), "«\(titulo)» no suena antes de pulsarla")
         let antes = titulos()
         fila.press(forDuration: 2.0) // 2 s: el simulador de la CI va lento
-        let sale = app.buttons["Cambiar portada"].waitForExistence(timeout: 8)
+        // Bloque N: el menú de canción lleva cuatro opciones y «Ver más», donde están «Cambiar portada» y el resto.
+        let menu = app.descendants(matching: .any)["menuAbierto"]
+        if menu.waitForExistence(timeout: 8), menu.buttons["Ver más"].exists { menu.buttons["Ver más"].tap() }
+        let sale = app.buttons["Cambiar portada"].waitForExistence(timeout: 5)
         captura(nombre)
         let suena = marcaSonando() || titulos() > antes
         if !sale || suena {

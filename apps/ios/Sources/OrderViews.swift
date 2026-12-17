@@ -110,6 +110,8 @@ final class FingerTracker: UIGestureRecognizer, UIGestureRecognizerDelegate {
     private var onMove: ((CGPoint) -> Void)?
     /// `cancelled`: el sistema canceló el toque (no se levantó el dedo).
     private var onEnd: ((_ cancelled: Bool) -> Void)?
+    /// Lo que espera a que no quede ningún dedo puesto (el menú propio vuelve a dejar desplazar las listas).
+    private var sinDedos: [() -> Void] = []
 
     private init() {
         super.init(target: nil, action: nil)
@@ -141,6 +143,17 @@ final class FingerTracker: UIGestureRecognizer, UIGestureRecognizerDelegate {
         return true
     }
 
+    /// Hace `f` cuando se levanten todos los dedos (al momento si no hay ninguno).
+    func cuandoNoHayaDedos(_ f: @escaping () -> Void) {
+        if live.isEmpty { f() } else { sinDedos.append(f) }
+    }
+
+    private func vaciarSinDedos() {
+        let fs = sinDedos
+        sinDedos = []
+        fs.forEach { $0() }
+    }
+
     private func release(cancelled: Bool) {
         let end = onEnd
         followed = nil; onMove = nil; onEnd = nil
@@ -157,12 +170,13 @@ final class FingerTracker: UIGestureRecognizer, UIGestureRecognizerDelegate {
         live.subtract(touches)
         if let f = followed, touches.contains(f) { release(cancelled: cancelled) }
         // Sin dedos puestos, se reinicia para el siguiente toque.
-        if live.isEmpty { state = .failed }
+        if live.isEmpty { state = .failed; vaciarSinDedos() }
     }
     override func reset() {
         super.reset()
         live.removeAll()
         if followed != nil { release(cancelled: true) }
+        vaciarSinDedos()
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }

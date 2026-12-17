@@ -297,10 +297,15 @@ final class CuentaUITests: XCTestCase {
     /// «Tengo un código» (3-B): desde Pulsos (segundo nivel), «Canjear» apagado hasta que el código cuadra (acepta
     /// minúsculas y espacios); con una errata lo dice sin red; atrás vuelve a Pulsos. Como NavegacionCuentaTest.
     func testTengoUnCodigo() {
-        launch("73_inicio_cabecera", ready: "Más opciones") // desde «Tu perfil», el único sitio de Pulsos (bloque N)
-        pulsosDesdeElPerfil("perfilSaldo")
+        // Desde «Tu perfil», el único sitio de Pulsos (bloque N), y sin el marco Fundador: con él, Pulsos enseña
+        // «Lo que tienes» en vez de «Tengo un código».
+        launch("75b_perfil_sin_nombre", ready: "pulsos")
+        let saldo = id("perfilSaldo")
+        XCTAssertTrue(saldo.waitForExistence(timeout: 10), "«Tu perfil» no tiene el saldo")
+        abrir(saldo, espera: titulo("Pulsos"))
         XCTAssertTrue(titulo("Pulsos").waitForExistence(timeout: 5))
         let fila = id("filaTengoCodigo")
+        bajarHasta(fila)
         XCTAssertTrue(fila.waitForExistence(timeout: 5), "Pulsos ofrece «Tengo un código»")
         fila.tap()
         XCTAssertTrue(titulo("Tengo un código").waitForExistence(timeout: 5), "Abre «Tengo un código» con su título")

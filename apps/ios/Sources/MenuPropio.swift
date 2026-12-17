@@ -167,6 +167,9 @@ final class MenuPropio: ObservableObject {
     private var pausadas: [UIScrollView] = []
     private var inicioDedo: CGPoint?
     private var cerrando = false
+    /// Al pasar al arrastre, las listas siguen quietas hasta que se levante el dedo: si no, la de detrás se desplazaba
+    /// con el mismo dedo y lo arrastrado no cambiaba de sitio (CI del 17-12-2026).
+    private var pausaHastaSoltar = false
     /// Vibración: se prepara al empezar a pulsar para que no llegue tarde.
     private let golpe = UIImpactFeedbackGenerator(style: .medium)
 
@@ -205,6 +208,7 @@ final class MenuPropio: ObservableObject {
             guard let inicio = self.inicioDedo else { self.inicioDedo = p; return }
             guard hypot(p.x - inicio.x, p.y - inicio.y) > OrderGesture.slop, let arrastre = self.abierto?.arrastre else { return }
             self.apunta("arrastra")
+            self.pausaHastaSoltar = true
             self.cerrar(rapido: true)
             arrastre(p)
         }, onEnd: { _ in })
@@ -214,8 +218,14 @@ final class MenuPropio: ObservableObject {
     func cerrar(rapido: Bool = false, despues: (() -> Void)? = nil) {
         guard abierto != nil, !cerrando else { return }
         cerrando = true
-        pausadas.forEach { $0.isScrollEnabled = true }
+        let listas = pausadas
         pausadas = []
+        if pausaHastaSoltar {
+            pausaHastaSoltar = false
+            FingerTracker.shared.cuandoNoHayaDedos { listas.forEach { $0.isScrollEnabled = true } }
+        } else {
+            listas.forEach { $0.isScrollEnabled = true }
+        }
         let reducir = UIAccessibility.isReduceMotionEnabled
         let dura = rapido || reducir ? Tokens.Motion.fast : Tokens.Motion.back * 0.7
         withAnimation(reducir ? .easeOut(duration: dura) : .uiEaseOut(dura)) { salida = 0 }
