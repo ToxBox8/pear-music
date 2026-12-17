@@ -4,7 +4,7 @@ import XCTest
 /// saber por qué sin repetirlo (el registro de xcodebuild no lo trae).
 extension XCTestCase {
     func volcarSiFalla(_ app: XCUIApplication?) {
-        guard let app, let run = testRun, !run.hasSucceeded, app.state == .runningForeground else { return }
+        guard let app, let run = testRun, run.failureCount + run.unexpectedExceptionCount > 0, app.state == .runningForeground else { return }
         let carpeta = URL(fileURLWithPath: "/tmp/jiyu-uitests", isDirectory: true)
         try? FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
         let nombre = "fallo-" + name.replacingOccurrences(of: "-[LibreMusicUITests.", with: "")

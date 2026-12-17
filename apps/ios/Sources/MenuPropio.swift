@@ -291,14 +291,20 @@ private struct CapaMenuPropio: View {
             }
         }
         .ignoresSafeArea()
+        // La primera vez, la capa nace con el menú ya abierto y `onChange` no salta: sin `onAppear` se quedaba
+        // transparente (en el árbol, pero sin verse ni poder tocarse).
+        .onAppear { if modelo.abierto != nil { crecer() } }
         .onChange(of: modelo.abierto?.id) { id in
-            guard id != nil else { return }
-            modelo.salida = 0
-            // Sólo los tests (`-menuProgreso 0.5`): el menú se queda a mitad de crecer, para la captura a mitad.
-            if let quieto = Demo.menuProgreso { modelo.salida = quieto; return }
-            DispatchQueue.main.async {
-                withAnimation(reducir ? .easeOut(duration: Tokens.Motion.fast) : .uiEaseOut(Tokens.Motion.normal)) { modelo.salida = 1 }
-            }
+            if id != nil { crecer() }
+        }
+    }
+
+    private func crecer() {
+        modelo.salida = 0
+        // Sólo los tests (`-menuProgreso 0.5`): el menú se queda a mitad de crecer, para la captura a mitad.
+        if let quieto = Demo.menuProgreso { modelo.salida = quieto; return }
+        DispatchQueue.main.async {
+            withAnimation(reducir ? .easeOut(duration: Tokens.Motion.fast) : .uiEaseOut(Tokens.Motion.normal)) { modelo.salida = 1 }
         }
     }
 
