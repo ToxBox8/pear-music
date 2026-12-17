@@ -65,8 +65,16 @@ final class OrderAnchor {
     /// La vista existe y está en pantalla.
     var attached: Bool { view?.window != nil }
 
+    /// Dónde está la cuadrícula en la ventana, medido por SwiftUI (`.global`), si se ha medido. Manda sobre la vista
+    /// de UIKit: la de fondo no siempre cae en el origen del espacio en que se miden las portadas (en «Ordenar» la CI
+    /// la vio 175 pt a la derecha, y lo arrastrado desde el menú no cambiaba de sitio).
+    var origen: CGPoint?
+
     /// El dedo en coordenadas de la cuadrícula.
-    func local(_ window: CGPoint) -> CGPoint? { view.map { $0.convert(window, from: nil) } }
+    func local(_ window: CGPoint) -> CGPoint? {
+        if let o = origen, view?.window != nil { return CGPoint(x: window.x - o.x, y: window.y - o.y) }
+        return view.map { $0.convert(window, from: nil) }
+    }
 
     /// Los `UIScrollView` que la contienen, del más cercano al más lejano.
     var scrollViews: [UIScrollView] {

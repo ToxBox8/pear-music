@@ -770,6 +770,12 @@ struct ReorderGrid<Item: Identifiable, Destination: View, Cell: View>: View {
         .destinoAbierto($abierta) { id in if let p = items.first(where: { $0.id == id }) { destination(p) } }
         .coordinateSpace(name: space)
         .background(OrderAnchorView(anchor: lift.anchor))
+        .background(GeometryReader { g in
+            let o = g.frame(in: .global).origin
+            Color.clear
+                .onAppear { lift.anchor.origen = o }
+                .onChange(of: o) { lift.anchor.origen = $0 }
+        })
         .onPreferenceChange(OrderFrameKey<Item.ID>.self) { lift.frames = $0; tryAdopt() }
         .overlay(alignment: .topLeading) { liftedCopy(byID) }
         .overlay(alignment: .topLeading) { if ordering { OrderDebugLabel(text: lift.debug) } }
