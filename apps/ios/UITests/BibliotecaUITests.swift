@@ -548,6 +548,8 @@ final class BibliotecaUITests: XCTestCase {
         app.swipeUp()
         sleep(1)
         guard let name = visibleList(lowest: true) else { return XCTFail("Tras desplazar no se ve ninguna «Lista NN»") }
+        // La más baja puede quedar bajo la barra de pestañas: se sube lo justo para pulsarla a ella y no a la barra.
+        liftAboveBars(name)
         arrastrarDesdeElMenu(name)
         XCTAssertTrue(app.buttons["Hecho"].firstMatch.waitForExistence(timeout: 5), "Arrastrar desde el menú no entra en el modo de ordenar")
         sleep(1)

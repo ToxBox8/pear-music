@@ -70,8 +70,16 @@ final class OrderAnchor {
     /// la vio 175 pt a la derecha, y lo arrastrado desde el menú no cambiaba de sitio).
     var origen: CGPoint?
 
+    /// Lo que se corrige al recoger una portada (del menú o de una carpeta): el dedo se cuenta desde donde se cogió,
+    /// no desde el origen medido, que justo tras cerrarse el menú la CI vio una columna desviado.
+    var ajuste: CGPoint = .zero
+
     /// El dedo en coordenadas de la cuadrícula.
     func local(_ window: CGPoint) -> CGPoint? {
+        crudo(window).map { CGPoint(x: $0.x - ajuste.x, y: $0.y - ajuste.y) }
+    }
+
+    func crudo(_ window: CGPoint) -> CGPoint? {
         if let o = origen, view?.window != nil { return CGPoint(x: window.x - o.x, y: window.y - o.y) }
         return view.map { $0.convert(window, from: nil) }
     }
@@ -497,7 +505,7 @@ final class OrderLift<ID: Hashable>: ObservableObject {
             + " dedo=\(ultimoDedo.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-") desde=\(startLocal.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-")"
             + " marcos=\(order.prefix(2).compactMap { frames[$0] }.map { "\(Int($0.minX)),\(Int($0.minY)),\(Int($0.width))" }.joined(separator: "|"))"
             + " hueco=\(drag.map { "\($0.start)>\(order.firstIndex(of: $0.id) ?? -1)" } ?? "-")" // i18n: no
-            + " ventana=\(scroller.finger.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-") cero=\(anchor.local(.zero).map { "\(Int($0.x)),\(Int($0.y))" } ?? "-")" // i18n: no
+            + " ventana=\(scroller.finger.map { "\(Int($0.x)),\(Int($0.y))" } ?? "-") cero=\(anchor.crudo(.zero).map { "\(Int($0.x)),\(Int($0.y))" } ?? "-") ajuste=\(Int(anchor.ajuste.x)),\(Int(anchor.ajuste.y))" // i18n: no
         if text != debug { debug = text }
     }
 
@@ -523,6 +531,7 @@ final class OrderLift<ID: Hashable>: ObservableObject {
         self.canDropInto = canDropInto
         self.canSwap = canSwap
         startLocal = nil
+        anchor.ajuste = .zero
         shift = .zero
         drag = OrderDrag(id: id, slots: slots, start: start)
         // Mientras se arrastra no se desplaza nada con el dedo: en el carrusel, tampoco la Biblioteca de debajo.
@@ -557,7 +566,10 @@ final class OrderLift<ID: Hashable>: ObservableObject {
         self.reduceMotion = reduceMotion
         self.canDropInto = canDropInto
         self.canSwap = canSwap
-        startLocal = CGPoint(x: slot.minX + grab.width, y: slot.minY + grab.height)
+        let cogida = CGPoint(x: slot.minX + grab.width, y: slot.minY + grab.height)
+        startLocal = cogida
+        // El dedo está ahora en `cogida`: desde aquí sólo cuenta cuánto se mueve (y lo que se desplace la lista).
+        anchor.ajuste = anchor.crudo(finger).map { CGPoint(x: $0.x - cogida.x, y: $0.y - cogida.y) } ?? .zero
         drag = OrderDrag(id: id, slots: slots, start: start)
         let views = anchor.scrollViews
         paused = Array(views.prefix(axis == .vertical ? 1 : 2)).filter(\.isScrollEnabled)
