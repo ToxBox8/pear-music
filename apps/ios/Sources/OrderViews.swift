@@ -84,16 +84,27 @@ struct OrderAnchorView: UIViewRepresentable {
         let v = TrackerInstaller()
         v.isUserInteractionEnabled = false
         v.backgroundColor = .clear
+        v.anchor = anchor
         anchor.view = v
         return v
     }
-    func updateUIView(_ v: UIView, context: Context) { anchor.view = v }
+    /// Gana la vista más nueva que está en la ventana: al entrar en «Ordenar» la cuadrícula se vuelve a crear y la de
+    /// antes sigue un momento en pantalla mientras se va; si volvía a ponerse de ancla, el dedo se pasaba a sus
+    /// coordenadas y lo arrastrado desde el menú no cambiaba de sitio (CI del 17-12-2026).
+    func updateUIView(_ v: UIView, context: Context) {
+        (v as? TrackerInstaller)?.anchor = anchor
+        if anchor.view?.window == nil || anchor.view === v { anchor.view = v }
+    }
 
     /// Pone `FingerTracker` en la ventana en cuanto la cuadrícula está en pantalla, antes de que nadie la toque.
     private final class TrackerInstaller: UIView {
+        weak var anchor: OrderAnchor?
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if let window { FingerTracker.install(on: window) }
+            if let window {
+                FingerTracker.install(on: window)
+                anchor?.view = self
+            }
         }
     }
 }
