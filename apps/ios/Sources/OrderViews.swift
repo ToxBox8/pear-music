@@ -168,7 +168,12 @@ final class FingerTracker: UIGestureRecognizer, UIGestureRecognizerDelegate {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches, cancelled: true) }
     private func lift(_ touches: Set<UITouch>, cancelled: Bool) {
         live.subtract(touches)
-        if let f = followed, touches.contains(f) { release(cancelled: cancelled) }
+        if let f = followed, touches.contains(f) {
+            // Donde se levanta cuenta: si el hilo principal iba atrasado, el último movimiento sólo llega aquí (en la CI,
+            // la portada arrastrada desde el menú se soltaba en su sitio de antes).
+            if !cancelled { onMove?(f.location(in: nil)) }
+            release(cancelled: cancelled)
+        }
         // Sin dedos puestos, se reinicia para el siguiente toque.
         if live.isEmpty { state = .failed; vaciarSinDedos() }
     }

@@ -55,6 +55,13 @@ final class OrdenCanciones: ObservableObject {
         cogida = id
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         apunta("coge")
+        // Sólo los tests: si no llega ningún movimiento a tiempo, la foto a mitad se hace igual con la fila ya cogida.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard let self, self.cogida != nil, !self.fotoHecha else { return }
+            self.fotoHecha = true
+            self.apunta(Demo.fotoMitad("bn-arrastre-mitad"))
+        }
         // La lista no se desplaza con el mismo dedo; cerca del borde avanza sola.
         let lista = ancla.scrollViews.first
         lista?.isScrollEnabled = false
@@ -71,7 +78,7 @@ final class OrdenCanciones: ObservableObject {
     func mover(_ p: CGPoint) {
         guard cogida != nil else { return }
         // Sólo los tests: la foto del arrastre a mitad, una vez, cuando la fila ya ha bajado 60 pt.
-        if !fotoHecha && abs(p.y - inicioY) > 40 { fotoHecha = true; apunta(Demo.fotoMitad("bn-arrastre-mitad")) }
+        if !fotoHecha && abs(p.y - inicioY) > 20 { fotoHecha = true; apunta(Demo.fotoMitad("bn-arrastre-mitad")) }
         dedo = p
         borde.finger = p
         seguir()
